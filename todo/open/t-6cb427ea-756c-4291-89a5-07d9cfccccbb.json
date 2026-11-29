@@ -1,0 +1,16 @@
+{
+  "tadu": 2,
+  "id": "t-6cb427ea-756c-4291-89a5-07d9cfccccbb",
+  "title": "Upgrade opentelemetry-api to 1.45.2 so pip-audit passes",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "created": "2026-11-29",
+  "notes": [
+    "pip-audit in codeality-py gate reports CVE-2026-126360 on opentelemetry-api 1.45.1, pulled in by mcp 2.3.0; fix version 1.45.2; pre-existing, found during the 0.3.0 rollout, blocks pre-push and CI"
+  ],
+  "done_when": [
+    "uv run codeality-py gate exits 0"
+  ]
+}

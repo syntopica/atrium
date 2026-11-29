@@ -1,0 +1,25 @@
+# Affected tests run only for code changes; docs and backlog commits skip them.
+# The full gate runs once before a push, and CI keeps it too.
+pre-commit:
+  piped: true
+  commands:
+    1-secrets:
+      run: gitleaks git --pre-commit --staged --no-banner --redact
+    2-format:
+      glob: "*.py"
+      run: uv run ruff format --check {staged_files}
+    3-lint:
+      glob: "*.py"
+      run: uv run ruff check {staged_files}
+    4-affected:
+      glob: "*.{py,toml,lock,cfg,ini,json,yml,yaml,sql}"
+      exclude: "{docs/**,todo/**,TODO_HISTORY_INDEX.jsonl}"
+      run: uv run codeality-py affected
+
+pre-push:
+  piped: true
+  commands:
+    1-secrets:
+      run: gitleaks detect --no-banner --redact
+    2-gate:
+      run: uv run codeality-py gate

@@ -1,0 +1,6 @@
+0cfe2260dc66d48fc53f20845ea6e36375690e98:tests/test_redact_sensitive_text.py:aws-access-token:24
+7e646edde1cb840befd496d76607d553f7fde051:tests/test_redact_sensitive_text.py:aws-access-token:24
+8e5891befcc233d397d5fa85874a4bf3006a17fa:tests/test_vendor_token_redaction.py:generic-api-key:69
+8e5891befcc233d397d5fa85874a4bf3006a17fa:tests/test_vendor_token_redaction.py:generic-api-key:71
+9b6e30c7aed68e33d98b1c61fe609894e7fb4cb1:tests/test_vendor_token_redaction.py:generic-api-key:69
+9b6e30c7aed68e33d98b1c61fe609894e7fb4cb1:tests/test_vendor_token_redaction.py:generic-api-key:71

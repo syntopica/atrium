@@ -20,6 +20,7 @@ from atrium.context.read_retirements import read_retirements
 from atrium.context.rerank_populations import rerank_populations
 from atrium.context.rerank_warnings import rerank_warnings
 from atrium.context.retired_mentions import retired_mentions
+from atrium.context.route_pass_to_words import route_pass_to_words
 from atrium.context.select_evidence import select_evidence as select
 from atrium.context.timed import timed
 from atrium.context.validate_request import validate_request
@@ -80,8 +81,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
                     else vector_presence(connection, curated=curated, workspace=workspace)
                 )
                 if not present:
-                    response["route"][f"{name}_lane"] = "words"
-                    response["warnings"].append(f"{name}_vectors_missing_lexical_fallback")
+                    route_pass_to_words(response, connection, name, curated, workspace)
         active_embedder = embedder if embedder is not None else LazyEmbedder()
         # The word lane's broad pass runs under a wall-clock budget, and an
         # exhausted budget returns nothing. Reported, that is "retrieval ran out

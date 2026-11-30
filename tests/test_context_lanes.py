@@ -3,7 +3,9 @@
 from context_corpus import corpus as corpus  # noqa: PLC0414 -- explicit pytest fixture export
 
 from atrium.context.retrieve_context import retrieve_context
+from atrium.record import Record
 from atrium.store.open_store import open_store
+from atrium.store.write_conversation import write_conversation
 
 
 def test_no_vectors_degrades_each_requested_semantic_pass(corpus):
@@ -16,8 +18,46 @@ def test_no_vectors_degrades_each_requested_semantic_pass(corpus):
         "curated_lane": "words",
     }
     assert "curated_vectors_missing_lexical_fallback" in result["warnings"]
-    assert "history_vectors_missing_lexical_fallback" in result["warnings"]
     assert any(item["via"] == "history" for item in result["evidence"])
+
+
+def test_history_with_nothing_to_embed_is_not_a_degraded_answer(corpus):
+    # The fixture's history is raw turns only: no synthesized session, so no
+    # record a vector could exist for. Its notes do earn vectors and have
+    # none, so the answer as a whole stays degraded on the curated pass.
+    connection, project, state, _ = corpus
+    result = retrieve_context(connection, "Server-a", project=project, state=state)
+    assert result["route"]["history_lane"] == "words"
+    assert "history_semantic_layer_empty" in result["warnings"]
+    assert "history_vectors_missing_lexical_fallback" not in result["warnings"]
+
+
+def test_a_synthesized_session_without_a_vector_still_degrades(corpus):
+    connection, project, state, _ = corpus
+    with connection:
+        write_conversation(
+            connection,
+            "synthesis/episode",
+            [
+                Record(
+                    "episode",
+                    "episode",
+                    "synthesis/episode",
+                    "b" * 64,
+                    "synthesis",
+                    "synthesis",
+                    "Server-a mail routing was moved to the documented account.",
+                    "2026-09-02T00:00:00Z",
+                    str(project),
+                    None,
+                    0,
+                )
+            ],
+        )
+    result = retrieve_context(connection, "Server-a", project=project, state=state)
+    assert "history_vectors_missing_lexical_fallback" in result["warnings"]
+    assert "history_semantic_layer_empty" not in result["warnings"]
+    assert result["degraded"] is True
 
 
 def test_another_index_does_not_inherit_selected_instances_freshness(corpus, tmp_path):

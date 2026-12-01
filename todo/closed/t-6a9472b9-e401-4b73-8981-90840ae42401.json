@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-6a9472b9-e401-4b73-8981-90840ae42401",
   "title": "Confirm no PLUGINS_DROPPED in sync-all-safe.log on both Macs, then close the enabledPlugins drop investigation",
-  "state": "pending",
+  "state": "done",
   "category": "self-improvement",
   "type": "bug",
   "priority": "normal",
@@ -39,5 +39,10 @@
     "    unproven; close this after a week with no `PLUGINS_DROPPED` in",
     "    `~/.local/state/sync-all-safe.log` on either Mac.",
     "2026-11-24 audit: verified on this Mac: settings.json has atrium-context@atrium true, installed_plugins.json lists it, dotfiles 73bec09 (2026-11-08) exists, prompt_retrieval_missing.py hook present (de2174f), and ~/.local/state/sync-all-safe.log has 0 PLUGINS_DROPPED lines (16 days since the fix, over the one-week bar). Not verified: the Mac mini log (other machine). Left: read the mini sync-all-safe.log for PLUGINS_DROPPED; if none, close (root cause of the 2026-10-18 rewrite stays unproven). Smallest next step: ssh to the mini and grep the log."
+  ],
+  "closed": "2026-12-01",
+  "result": "Confirm no PLUGINS_DROPPED in sync-all-safe.log on both Macs, then close the enabledPlugins drop investigation",
+  "evidence": [
+    "2026-12-01: grep -c PLUGINS_DROPPED ~/.local/state/sync-all-safe.log = 0 on MacBook (last run 14:02) and mini (last run 20:01). Root cause of the 2026-10-18 rewrite stays unproven."
   ]
 }

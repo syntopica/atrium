@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-fb90c1e6-4d6d-4486-a2a8-9e0eeaebe617",
+  "title": "Make the index the single record of the last ingested segment generation; drop the atrium-refresh segment-generation shell file",
+  "state": "pending",
+  "category": "ingest-store",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "related": [
+    "t-14d56d99-44e1-4e2d-ba8f-b5c491d363b6"
+  ],
+  "notes": [
+    "Observation (2026-12-08, verified twice): the generation is recorded twice with no reconciliation: dotfiles bin/atrium/atrium-refresh writes segment-generation (lines 65, 238) with a plain echo, and atrium writes the archive_generation row (atrium/commands/run_ingest.py:108). The shell file lives under the gitignored instance atrium/ directory, so it is per-Mac.",
+    "Smallest next step: expose the stored generation through an existing read path (atrium/store read_archive_generation) and have atrium-refresh ask the index instead of the file. Design: docs/designs/archive-v2-writer-cursor.md."
+  ]
+}

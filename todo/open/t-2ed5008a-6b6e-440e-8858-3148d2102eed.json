@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-2ed5008a-6b6e-440e-8858-3148d2102eed",
+  "title": "Stop shared-brain notes from replacing hub notes with the same relative path (wiki README.md is missing from the index today)",
+  "state": "pending",
+  "category": "ingest-store",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-08",
+  "related": [
+    "t-da6acafa-b303-4f22-bb19-ddd27d111caf"
+  ],
+  "notes": [
+    "Observation (2026-12-08, read-only, confirmed by a second pass): a note id is the path relative to the indexed root with no provider, root or instance prefix; record_id is sha256(conversation_id NUL event_id) (atrium/store record_identity.py:21-23) and rows are replaced by conversation_id alone (atrium/store/write_conversation.py:62-68). The dotfiles atrium-refresh indexes the wiki root (:291-293) and then each shared clone (:301-307) with ids relative to the clone.",
+    "Live evidence (one read-only count query): README.md exists in the index only under provider brain-vibra (3 records); provider brain has 486 conversation ids against 487 files on disk. The sweep (delete_unseen_conversations.sql:1-2) is per provider and does not cross-delete; the loss comes from the replace.",
+    "Smallest next step: prefix shared-brain note ids with the mount path as designed in docs/designs/brain-pages-indexing.md; hub ids keep their form so nothing surviving is re-embedded (only the 12 Vibra notes get new ids). Test: two roots sharing README.md both stay retrievable."
+  ],
+  "done_when": [
+    "Both README.md notes are in the index after a refresh; a regression test covers two roots with one shared relative path."
+  ]
+}

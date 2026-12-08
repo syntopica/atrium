@@ -391,3 +391,5 @@ Corrected in this document:
 Journal design checks: concurrent appends are safe by the same `O_APPEND` single-write argument `append_query_event` uses (lines at most 1 KiB, local APFS); query text is a subset of what the query log holds; rotation is now bounded in every process.
 
 Unverified: the 400-byte record size and the sub-millisecond append cost (estimates, no measurement allowed); the mod SDK's timeout behaviour; whether `context-service.log` (107 KB today) rotates; behaviour of any host other than this Mac.
+
+Incomplete: the "Implementation outline and tests affected" section was added after this verification pass and has not been re-verified; a second pass over its citations, test verdicts and caller lists stopped on an account usage limit before editing this file. Its correction bullets may still disagree with the earlier Design text; where they do, the outline is the later reading but is unverified.

@@ -476,3 +476,5 @@ Corrected:
 Not verified: the 10 percent guard threshold; whether anything cites Vibra notes
 by their old ids; `git fetch` under the LaunchAgent's SSH agent; every
 acceptance check (all "not run").
+
+Incomplete: the "Implementation outline and tests affected" section (existing tests that pin current behaviour, new tests, ordered file-by-file changes, callers) was not written; the pass that would have added it stopped on an account usage limit before editing this file. Write it before implementation starts.

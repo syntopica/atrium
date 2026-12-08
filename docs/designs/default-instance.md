@@ -485,3 +485,5 @@ Not verified: that the test suite is the writer (no test was run); the Codex
 hooks' environment; whether the Claude Code mod passes its full environment to
 `$.process.run`; `~/.claude/hooks/atrium-refresh-on-session-end.sh`; whether
 `uv tool upgrade` would overwrite a symlinked `~/.local/bin/atrium`.
+
+Incomplete: the "Implementation outline and tests affected" section (existing tests that pin current behaviour, new tests, ordered file-by-file changes, callers) was not written; the pass that would have added it stopped on an account usage limit before editing this file. Write it before implementation starts.

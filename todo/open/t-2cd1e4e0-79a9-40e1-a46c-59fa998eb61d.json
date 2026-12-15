@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-2cd1e4e0-79a9-40e1-a46c-59fa998eb61d",
+  "title": "Make the pre-push gate find codeality-py after a plain uv run strips the quality group",
+  "state": "pending",
+  "category": "infrastructure",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-15",
+  "notes": [
+    "On 2026-12-15 `git push` of a backlog-only commit failed in lefthook `2-gate`: `uv run codeality-py gate` printed \"error: Failed to spawn: codeality-py, No such file or directory\". `.venv/bin` holds no codeality-py, ruff, mypy or pytest: they live in the `quality` dependency group, pyproject has no `[tool.uv] default-groups`, and every plain `uv run` (the context service runs one) syncs the venv without that group.",
+    "Smallest next step: change the hook to `uv run --group quality codeality-py gate` or declare `default-groups = [\"quality\"]`, then prove it with a push from a venv synced without the group. Also let a commit that changes only `todo/` skip the gate, as the workspace backlog rule asks."
+  ]
+}

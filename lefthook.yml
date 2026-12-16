@@ -22,4 +22,6 @@ pre-push:
     1-secrets:
       run: gitleaks detect --no-banner --redact
     2-gate:
+      glob: "*"
+      exclude: "{todo/**,TODO_HISTORY_INDEX.jsonl}"
       run: uv run codeality-py gate

@@ -69,6 +69,10 @@ include = ["atrium*"]
 [tool.setuptools.package-data]
 "atrium.sql" = ["**/*.sql"]
 
+# The hooks run `uv run codeality-py`, so a plain sync has to keep the group.
+[tool.uv]
+default-groups = ["quality"]
+
 [dependency-groups]
 quality = [
   "syntopica-codeality-py>=0.1,<1",

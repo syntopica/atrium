@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-0c2a9bb4-3d42-4af9-bd89-610eb96ace85",
+  "title": "Delete the frozen v1 conversation archive on both Macs",
+  "state": "blocked",
+  "category": "ops",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-17",
+  "blocked_by": [
+    "t-d79203e8-f51b-4a56-9b80-c2f4cf613ce4",
+    "t-0c7924e0-19db-46fc-ab64-8718d6dd1524"
+  ],
+  "notes": [
+    "2026-12-17: the owner asked to keep this as a task here. ~/p/wiki/conversations/archive.jsonl is 9,682,581,487 bytes on the MacBook and on the Mac mini, last written 2026-11-07 05:02; the segment store replaced it on 2026-11-05. Nothing in dotfiles reads it since e087eac. atrium status, a plain atrium doctor and atrium forget still name it.",
+    "Before deleting: confirm every v1 conversation is in the segment store (parity check), move atrium forget off the v1 file, and check that no process has it open. Delete with trash; the space is freed when the Trash is emptied, which is the owner's step."
+  ],
+  "done_when": [
+    "The file is gone from both Macs and atrium doctor, status and forget work without it."
+  ]
+}

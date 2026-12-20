@@ -202,9 +202,13 @@ export function register(on) {
   // prompt got never reaches it, and a SubagentStart hook cannot see the task
   // to retrieve for. Retrieve on the task itself and hand the evidence over
   // with it; a failure leaves the task as it was, and the subagent can still
-  // call atrium itself.
-  on('tool.call', { tool: 'Agent' }, async ($, e, next) => {
-    if (subagentSkip(e)) return next(e)
+  // call atrium itself. It runs on the spawn, not on the Agent tool call: in
+  // auto mode a hook that rewrites a tool call's input voids the classifier's
+  // verdict, so every subagent cost a refused call and a retry (measured
+  // 2026-12-20 on Orca bot chats). Workflow agents and resumed runs keep the
+  // task they were given.
+  on('agent.spawn', async ($, e, next) => {
+    if (e.resume || e.workflow || subagentSkip(e)) return next(e)
     let answer
     try {
       answer = await retrieve($, e.prompt)

@@ -410,29 +410,41 @@ test('a new prompt starts the brain count over', async ($, on) => {
 test('hands a subagent the evidence for its own task', async ($, on) => {
   const seen: any = {}
   healthy(on, seen)
-  on('tool.call', ($, e) => {
+  on('agent.spawn', ($, e) => {
     seen.agentPrompt = e.prompt
-    return { result: 'ok', text: 'report' }
+    return { model: 'haiku' }
   })
   const task = 'find where the stop hook records an episode in this repository'
-  await $.tool.call({ tool: 'Agent', description: 'find hook', prompt: task, subagent_type: 'Explore' })
+  await $.agent.spawn({ description: 'find hook', prompt: task, subagentType: 'Explore' })
   expect(seen.argv[2]).toBe(task)
   expect(seen.agentPrompt.startsWith(task + '\n\n# atrium context (retrieved for this prompt)')).toBe(true)
   expect(seen.agentPrompt).toContain('brain/topics/atrium.md')
 })
 
-test('leaves a fork and a failed retrieval to the subagent as given', async ($, on) => {
+test('leaves the Agent tool call input as written, so auto mode keeps its verdict', async ($, on) => {
   const seen: any = {}
-  stubs(on, { value: { exitCode: 1, stdout: '', stderr: 'boom' } }, seen)
+  healthy(on, seen)
   on('tool.call', ($, e) => {
-    seen.agentPrompt = e.prompt
+    seen.toolPrompt = e.prompt
     return { result: 'ok', text: 'report' }
   })
   const task = 'find where the stop hook records an episode in this repository'
   await $.tool.call({ tool: 'Agent', description: 'find hook', prompt: task, subagent_type: 'Explore' })
+  expect(seen.toolPrompt).toBe(task)
+})
+
+test('leaves a fork and a failed retrieval to the subagent as given', async ($, on) => {
+  const seen: any = {}
+  stubs(on, { value: { exitCode: 1, stdout: '', stderr: 'boom' } }, seen)
+  on('agent.spawn', ($, e) => {
+    seen.agentPrompt = e.prompt
+    return { model: 'haiku' }
+  })
+  const task = 'find where the stop hook records an episode in this repository'
+  await $.agent.spawn({ description: 'find hook', prompt: task, subagentType: 'Explore' })
   expect(seen.agentPrompt).toBe(task)
   seen.argv = undefined
-  await $.tool.call({ tool: 'Agent', description: 'fork', prompt: task, subagent_type: 'fork' })
+  await $.agent.spawn({ description: 'fork', prompt: task, subagentType: 'fork' })
   expect(seen.argv).toBeUndefined()
   expect(seen.agentPrompt).toBe(task)
 })

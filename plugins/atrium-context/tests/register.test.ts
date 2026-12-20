@@ -421,6 +421,16 @@ test('hands a subagent the evidence for its own task', async ($, on) => {
   expect(seen.agentPrompt).toContain('brain/topics/atrium.md')
 })
 
+test('retrieves for a subagent in the directory it was started in', async ($, on) => {
+  const seen: any = {}
+  healthy(on, seen)
+  on('agent.spawn', () => ({ model: 'haiku' }))
+  const task = 'find where the stop hook records an episode in this repository'
+  await $.agent.spawn({ description: 'find hook', prompt: task, subagentType: 'Explore', cwd: '/work/other' })
+  expect(seen.argv).toContain('/work/other')
+  expect(seen.argv).not.toContain('/work/repo')
+})
+
 test('leaves the Agent tool call input as written, so auto mode keeps its verdict', async ($, on) => {
   const seen: any = {}
   healthy(on, seen)

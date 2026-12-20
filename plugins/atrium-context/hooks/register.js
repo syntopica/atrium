@@ -211,7 +211,7 @@ export function register(on) {
     if (e.resume || e.workflow || subagentSkip(e)) return next(e)
     let answer
     try {
-      answer = await retrieve($, e.prompt)
+      answer = await retrieve($, e.prompt, undefined, e.cwd)
     } catch {
       return next(e)
     }
@@ -297,7 +297,8 @@ export function register(on) {
   })
 }
 
-// `atrium context` for a text, in the session's directory, run again after a
+// `atrium context` for a text, in the session's directory (or the one a
+// subagent was started in, so it gets that project's history), run again after a
 // short pause when it fails, since a saturated machine often answers the second
 // run; throws the last failure. Keeps the instance it served from, which is how
 // a file read is recognised as a note.
@@ -308,8 +309,8 @@ export function register(on) {
 // atrium and showed no line, which read as the mod not being installed
 // (2026-11-24). The refusal comes back in about 0.1 s, so the second run is
 // not a retry and waits for nothing.
-async function retrieve($, text, onRetry = () => {}) {
-  const cwd = await $.session.cwd()
+async function retrieve($, text, onRetry = () => {}, dir = undefined) {
+  const cwd = dir || (await $.session.cwd())
   let scope = cwd
   let answer
   for (let attempt = 1; ; attempt += 1) {

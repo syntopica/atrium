@@ -24,4 +24,4 @@ pre-push:
     2-gate:
       glob: "*"
       exclude: "{todo/**,TODO_HISTORY_INDEX.jsonl}"
-      run: uv run codeality-py gate
+      run: uv run --extra mcp codeality-py gate

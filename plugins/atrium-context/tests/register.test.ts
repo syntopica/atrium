@@ -459,6 +459,36 @@ test('leaves a fork and a failed retrieval to the subagent as given', async ($, 
   expect(seen.agentPrompt).toBe(task)
 })
 
+test('leaves a resumed subagent as given: its evidence is already in its conversation', async ($, on) => {
+  const seen: any = {}
+  healthy(on, seen)
+  on('agent.spawn', ($, e) => {
+    seen.agentPrompt = e.prompt
+    seen.resume = e.resume
+    return { model: 'haiku' }
+  })
+  const message = 'now also check where the prompt hook is registered in this repository'
+  await ($.agent.spawn as any)({ description: 'resume', prompt: message, subagentType: 'Explore', resume: { agentId: 'agent-1' } })
+  expect(seen.resume).toEqual({ agentId: 'agent-1' })
+  expect(seen.argv).toBeUndefined()
+  expect(seen.agentPrompt).toBe(message)
+})
+
+test('leaves a workflow agent as given: its script owns the prompt', async ($, on) => {
+  const seen: any = {}
+  healthy(on, seen)
+  on('agent.spawn', ($, e) => {
+    seen.agentPrompt = e.prompt
+    seen.workflow = e.workflow
+    return { model: 'haiku' }
+  })
+  const task = 'find where the stop hook records an episode in this repository'
+  await ($.agent.spawn as any)({ description: 'wf', prompt: task, subagentType: 'Explore', workflow: { runId: 'wf_1', agentIndex: 1 } })
+  expect(seen.workflow).toEqual({ runId: 'wf_1', agentIndex: 1 })
+  expect(seen.argv).toBeUndefined()
+  expect(seen.agentPrompt).toBe(task)
+})
+
 test('counts lookups that finish together, and drops one from a finished turn', async ($, on) => {
   const seen: any = {}
   healthy(on, seen)

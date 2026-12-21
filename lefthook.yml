@@ -20,7 +20,7 @@ pre-push:
   piped: true
   commands:
     1-secrets:
-      run: gitleaks detect --no-banner --redact
+      run: gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
     2-gate:
       glob: "*"
       exclude: "{todo/**,TODO_HISTORY_INDEX.jsonl}"

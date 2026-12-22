@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-f18f5f58-99a5-4edf-8224-f1d34df1baea",
   "title": "Point the direct agy lane at a Gemini model agy still serves",
-  "state": "pending",
+  "state": "done",
   "category": "bugs",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-22",
+  "started": "2026-12-22",
+  "assignees": [
+    "agent:lane-models"
+  ],
   "notes": [
     "2026-12-22: agy 1.6.1 rejects gemini-3.8-flash-*, gemini-4-argon-* and gemini-3.1-pro-high ('model ... is not recognized'); it lists Gemini 4 Neon, Carbon, Helium and Hydrogen. AGY_MODEL_ID in atrium/synthesize/agy_lane_call.py is still gemini-3.8-flash-medium. gemini-4-hydrogen-medium answered through the worker the same day. The recipe population name and active_recipe_priority.py change with it."
   ],
   "done_when": [
     "the lane answers with a listed model and its tests pass"
+  ],
+  "closed": "2026-12-22",
+  "result": "Point the direct agy lane at a Gemini model agy still serves",
+  "evidence": [
+    "The default lane answered a real call with gemini-4-hydrogen-medium under the population agy-gemini-4-hydrogen-medium; codeality-py gate exit 0, 892 tests passed. The live registry's active-recipe.json lists the new population."
   ]
 }

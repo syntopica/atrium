@@ -13,6 +13,7 @@ _DEFAULT_PRIORITY = [
     "claude-sonnet-5",
     "gemini-3.7-flash-medium",
     "agy-gemini-3.8-flash-medium",
+    "agy-gemini-4-hydrogen-medium",
 ]
 
 

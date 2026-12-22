@@ -10,11 +10,12 @@ from atrium.synthesize.parse_loose_json import parse_loose_json
 from atrium.synthesize.quota_exhausted_error import QuotaExhaustedError
 
 # The brain's routing rule: whole-corpus bulk goes to Gemini via agy -- its
-# quota is the one that survives it. Newest Flash at medium effort; synthesis
-# is extraction, not judgement, which is the one place the measured comparison
-# preferred Pro. 3.8 since 2026-10-15, when agy stopped listing 3.7; its runs
-# are the new population `agy-gemini-3.8-flash-medium`.
-AGY_MODEL_ID = "gemini-3.8-flash-medium"
+# quota is the one that survives it. Medium effort, because synthesis is
+# extraction, not judgement. Gemini 4 Hydrogen since 2026-12-22, when agy
+# stopped listing the 3.8 Flash models; its runs are the new population
+# `agy-gemini-4-hydrogen-medium`. A new model here also needs its population in
+# `_DEFAULT_PRIORITY` and in each registry's `active-recipe.json`.
+AGY_MODEL_ID = "gemini-4-hydrogen-medium"
 
 _JSON_BLOCK = re.compile(r"\{.*\}", re.DOTALL)
 _ATTEMPTS = 3

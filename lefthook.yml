@@ -16,12 +16,23 @@ pre-commit:
       exclude: "{docs/**,todo/**,TODO_HISTORY_INDEX.jsonl}"
       run: uv run codeality-py affected
 
+# lefthook lists only pushed files that still exist and skips a command when that
+# list is empty, so a push that deletes code ran nothing. `files` with `{files}`
+# makes each command run; the gate reads the real changes from git.
 pre-push:
   piped: true
   commands:
     1-secrets:
-      run: gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
-    2-gate:
-      glob: "*"
-      exclude: "{todo/**,TODO_HISTORY_INDEX.jsonl}"
-      run: uv run --extra mcp codeality-py gate
+      files: echo lefthook.yml
+      run: |
+        : {files}
+        gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
+    2-backlog:
+      files: echo lefthook.yml
+      run: ": {files} && tadu doctor ."
+    3-gate:
+      # A push that touches only the backlog needs no more than `tadu doctor`.
+      skip:
+        - run: git diff --name-only --no-renames "@{upstream}...HEAD" | awk '!/^(todo\/.*\.json|TODO_HISTORY_INDEX\.jsonl)$/ {code = 1} END {exit code || !NR}'
+      files: echo lefthook.yml
+      run: ": {files} && uv run --extra mcp codeality-py gate"

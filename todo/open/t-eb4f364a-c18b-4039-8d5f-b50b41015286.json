@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-eb4f364a-c18b-4039-8d5f-b50b41015286",
+  "title": "Name the project of a claim made in a .claude/worktrees checkout",
+  "state": "pending",
+  "category": "promotion-pipeline",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "notes": [
+    "atrium/curate/project_of_workspace.py:32-39 recognises only a path component named exactly `.worktrees`. For `[HOME]/p/proj/.claude/worktrees/b` it reaches the hidden-directory rule and returns None; for `[HOME]/p/proj.worktrees/c` and `[HOME]/orca/workspaces/proj/d` it returns the branch directory, `c` or `d`, which its docstring says must not happen.",
+    "Reproduced by calling the function on the five layouts. On the live index of 2026-12-24, 3,950 synthesis records carry a `.claude/worktrees` workspace, about as many as the 4,067 under `.worktrees` that resolve correctly, and 119 carry one of the two shapes that give a branch name. run_curate_extract_cli.py:51 writes the result into the claim, so claim_destination never offers those claims their project page, or looks for a page named after a branch.",
+    "Smallest next step: treat `.claude/worktrees` like `.worktrees` and strip a `.worktrees` suffix from the component before the branch. Rows already in the claims ledger keep the old value until the re-project step in the backlog exists (t-a2677619)."
+  ],
+  "done_when": [
+    "tests/test_curate_extraction.py asserts the project name for the .claude/worktrees, sibling and Orca layouts."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-56293524-1c18-43d2-889a-ba094ea1ddaf",
+  "title": "Return no aliases when workspace-aliases.json is not valid UTF-8",
+  "state": "pending",
+  "category": "ingest-store",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "notes": [
+    "atrium/ingest/workspace_aliases.py:39-42 reads the file with `read_text()` and catches `json.JSONDecodeError` and `OSError`. A byte that is not UTF-8 raises UnicodeDecodeError, a ValueError that is neither, so the call fails although its docstring says an unreadable or malformed file returns no aliases and ingest must not stop for it.",
+    "Reproduced with a one-entry JSON file saved as Latin-1 (`caf\\xe9` in the key): UnicodeDecodeError. commands/run_ingest.py:57 and synthesis_pass/conversations_in_workspace.py:18 call it with no guard, so a hand edit saved in another encoding stops every refresh. The live file is plain ASCII today.",
+    "Smallest next step: catch `(ValueError, OSError)`, which covers both decode errors, and read with `encoding=\"utf-8\"`."
+  ],
+  "done_when": [
+    "A test writes the file in Latin-1 and gets an empty mapping."
+  ]
+}

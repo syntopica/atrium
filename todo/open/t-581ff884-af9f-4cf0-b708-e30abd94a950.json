@@ -9,7 +9,7 @@
   "created": "2026-12-24",
   "notes": [
     "atrium/curate/protected_symbols.py:10-25 spells out >=, <=, ≠ and an ASCII minus, but not ≥ (U+2265), ≤ (U+2264) or − (U+2212); normalized_claim then folds them to a space.",
-    "Reproduced: 'Keep the retention window ≥ 30 days on nova' and the same sentence with ≤ share one identity, and so do 'offset −3 ...' and 'offset 3 ...'. screen_registry keeps one text and merges the sources, so opposite claims become one. 466 of the 288,844 live candidates contain one of these characters; no wrong merge was confirmed among them.",
+    "Reproduced: a sentence that keeps a retention window ≥ 30 days and the same sentence with ≤ share one identity, and so do 'offset −3 ...' and 'offset 3 ...'. screen_registry keeps one text and merges the sources, so opposite claims become one. 466 of the 288,844 live candidates contain one of these characters; no wrong merge was confirmed among them.",
     "Smallest next step: add the three characters to the existing patterns and to the collision cases in tests/test_curate_screening.py. Identities of affected claims change, so do it before the next curate-screen."
   ],
   "done_when": [

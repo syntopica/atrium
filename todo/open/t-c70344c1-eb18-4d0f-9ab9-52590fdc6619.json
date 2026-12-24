@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-c70344c1-eb18-4d0f-9ab9-52590fdc6619",
+  "title": "Keep the retrieval retry of a prompt sent while another prompt is still retrieving",
+  "state": "pending",
+  "category": "integrations",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "notes": [
+    "plugins/atrium-context/hooks/register.js:74 holds one `activity` for the whole module. `animate` (:371-384) sets it to null when its own prompt finishes, while the retry callback of another prompt (:163) writes `activity.kind` and its timer (:376) writes `activity.frame`. The engine fires `prompt.submit` at Enter for a prompt typed while a turn runs, so two can be in flight.",
+    "Reproduced by running the registered hook with a mock engine: a prompt whose first `atrium context` run exits 9 recovers on its second run when it is alone. With an earlier prompt that finishes in between, the callback throws \"Cannot set properties of null (setting 'kind')\" inside `retrieve`, the second run never starts, and the prompt goes out with the \"context unavailable\" notice. The footer timer throws on each tick as well. It needs a failed first run, which is when the machine is saturated.",
+    "Smallest next step: let `animate` keep its own local object, return a `retrying()` function beside `stop()`, and have `stop` clear the footer only if that object is still the current one."
+  ],
+  "done_when": [
+    "A test in plugins/atrium-context/tests/register.test.ts overlaps two prompts, fails the second one's first run, and finds its evidence in the context."
+  ]
+}

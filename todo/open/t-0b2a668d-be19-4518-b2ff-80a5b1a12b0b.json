@@ -1,0 +1,16 @@
+{
+  "tadu": 2,
+  "id": "t-0b2a668d-be19-4518-b2ff-80a5b1a12b0b",
+  "title": "Index notes whose filename uses decomposed Unicode on macOS",
+  "state": "pending",
+  "category": "ingest-store",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "2026-12-24 review. `atrium/ingest/read_notes.py:41` compares the on-disk name from rglob with the names `git ls-files` prints (`atrium/ingest/git_visible_paths.py:32`). With `core.precomposeunicode` true (the git default on macOS) git prints composed names, while a file created by a Cocoa app keeps the decomposed name on APFS, so an accented note is rejected as git-ignored and never indexed.",
+    "Proof: in a temporary repository with `canción.md` (decomposed), `niño.md` (composed) and `plain.md`, read_notes yields only the last two and the tally says `git-ignored: 1`. The live wiki has no decomposed names today (0 of 15,301 notes), hence the low priority.",
+    "Smallest next step: normalize both sides to NFC for the comparison and yield the composed path as identity; test with a decomposed name."
+  ]
+}

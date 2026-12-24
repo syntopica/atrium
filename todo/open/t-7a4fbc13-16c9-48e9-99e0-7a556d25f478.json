@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-7a4fbc13-16c9-48e9-99e0-7a556d25f478",
+  "title": "Redact quoted-key, lowercase underscore and bold-label credential assignments",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "2026-12-24 review, synthetic values only. `atrium/session/redact_sensitive_text.py` returns these unchanged: JSON or Python-dict quoted keys (`\"password\": \"...\"`, `\"client_secret\": \"...\"`, `\"token\": \"...\"`, also with escaped quotes), lowercase underscore names (`db_password=...`, `export db_password=...`, `aws_secret_access_key = ...`), camelCase `dbPassword: \"...\"`, bold Markdown labels (`- **Password:** ...`, `- **Contraseña**: ...`), `Authorization: Basic ...`, `curl -u user:...` and `--password ...` with a space.",
+    "Causes: `atrium/session/redact_assigned_secrets.py:10` wants a word boundary before the key and the separator right after it, so an underscore before or a quote after defeats it; `atrium/session/redact_environment_secret_assignments.py:10` accepts uppercase names only; `atrium/session/redact_labelled_inline_secrets.py:11` accepts only a colon directly after the label.",
+    "Reach: this is the only filter on served context, search and file-context output, note and synthesis ingest, session and remember records (synced in the registry) and the query log. A read-only count on the live index found about 130 records where a credential-shaped value in a quoted-key or snake_case assignment survives the filter (values never printed, not checked as live).",
+    "Scribe's `redactAssignedSecrets.ts` carries the same pattern, so the archive exporter probably has the same gap; that side was not tested.",
+    "Smallest next step: accept an optional quote (and escaped quote) between key and separator, a `[A-Za-z0-9]+[_-]` prefix in lowercase, and `**` around labels; add one synthetic sentinel case per shape to `tests/test_redact_sensitive_text.py`, plus negatives such as `max_token = 4096`; then re-count the index."
+  ]
+}

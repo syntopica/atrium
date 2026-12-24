@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-44f1f1e0-aea3-447c-a5d0-a24d9bc5f2b9",
+  "title": "Fall back to words when onnxruntime itself fails, as the serving path promises",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "normal",
+  "created": "2026-12-24",
+  "notes": [
+    "onnxruntime raises its own classes (InvalidProtobuf, NoSuchFile, Fail), which derive from Exception and not from RuntimeError. atrium/context/retrieve_context.py:118 catches only OSError, RuntimeError and ValueError around the semantic pass, atrium/context/score_until_deadline.py:25 the same plus TimeoutError around the reranker, and atrium/serve/serve_context.py:52 the same around the reranker warm-up.",
+    "Reproduced with onnxruntime loading a cut-short model file: an embedder that raises RuntimeError gives an answer with `semantic_unavailable_lexical_fallback`; one that raises the real InvalidProtobuf escapes retrieve_context, and escapes score_until_deadline too. So a damaged or unloadable model file, or a failed run, gives a traceback instead of the word-lane answer, in the CLI and when the service starts.",
+    "tests/test_context_safety.py:32 covers the fallback with a built-in exception only, and docs/reviews/2026-12-08-context-serving-under-load.md states that any raise from the embedder falls back.",
+    "Smallest next step: convert onnxruntime errors to RuntimeError inside Embedder and CrossEncoder (load and run), so every caller's existing handling applies."
+  ],
+  "done_when": [
+    "A test with an invalid model file gets a word-lane answer with the warning, and the service starts without the reranker."
+  ]
+}

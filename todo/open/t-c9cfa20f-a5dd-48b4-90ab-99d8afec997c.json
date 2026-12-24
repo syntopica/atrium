@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-c9cfa20f-a5dd-48b4-90ab-99d8afec997c",
+  "title": "Keep the curate holdout apart from claims already extracted",
+  "state": "pending",
+  "category": "promotion-pipeline",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "notes": [
+    "atrium/curate/run_curate_extract_cli.py:33-36 redraws the holdout and overwrites holdout.jsonl on every run, and never compares it with claims.jsonl. atrium/curate/sampled_candidates.py draws it right after the working set, so a different --size or a larger ledger moves claims across the line.",
+    "Reproduced on temporary ledgers. --size 500 then --size 1000 with the same ledger: all 100 old holdout claims become working claims. Ledger grown from 10,000 to 20,000 with new months: 50 of the 100 new holdout claims had been extracted already. The live files do not overlap (0 of 103). The docstring calls the holdout the only unbiased sample there is.",
+    "Smallest next step: read an existing holdout.jsonl back, exclude its ids from the working set, and draw a new holdout only on request and only from claims not extracted."
+  ],
+  "done_when": [
+    "A test runs the extraction with two sizes and finds no claim in both claims.jsonl and holdout.jsonl."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-6a0ca470-7d30-49ab-9caf-1c3f5aaab15a",
+  "title": "Run the private-name check before every push, backlog pushes included",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "high",
+  "created": "2026-12-24",
+  "notes": [
+    "tests/test_no_private_name_in_repo.py:38-40 skips when SYNTOPICA_PERSONAL_DATA_PATTERNS is unset, and nothing sets it: not lefthook.yml, not the workflows. A push that touches only todo/*.json skips the gate altogether (lefthook.yml, 3-gate), and gitleaks does not look for names. The repository is public.",
+    "Run on 2026-12-24 with the private instance's list: 44 tracked files match (atrium/, docs/, tests/, AGENTS.md, .gitignore and 18 backlog files among them), and so do 15 commit messages by the test's own comparison. A review session of that day pushed a backlog task naming a client project, a name the repository did not hold before (commit 35ce029, text corrected in 923282d); no check spoke.",
+    "Two faults in the test itself. The commit-message scan (:77-87) compares each line as literal text, while the file scan hands the same list to `rg` as regular expressions: 7 of its 60 patterns use regex syntax and can never match a message, and 7 more commits match when read as regular expressions. KNOWN_EXPOSED_COMMITS (:23-34) lists eight hashes, none of which is on main, so every commit it was meant to exempt fails.",
+    "Smallest next step: decide which of the 44 files hold names that may stay public and correct the rest; match messages with `re.search(..., re.IGNORECASE)`; exempt by the current hashes. Then add a pre-push command, outside the gate's skip, that scans the pushed files and messages and fails when the pattern file is missing. The syntopica/brain backlog has the same gap under \"Make the instance-data guard fail when it does not run, and add a pattern-free scan CI can always run\"."
+  ],
+  "done_when": [
+    "A push of one backlog file holding a listed name is refused, and the test passes on main with the variable set."
+  ]
+}

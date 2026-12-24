@@ -34,6 +34,12 @@ def test_a_slash_command_is_not_a_question(tmp_path: Path) -> None:
     )
 
 
+def test_an_automatic_notice_is_not_a_question(tmp_path: Path) -> None:
+    notice = "<task-notification>\n<task-id>b0fjfjgri</task-id>\n</task-notification>"
+    for prompt in (notice, f"[SYSTEM NOTIFICATION - NOT USER INPUT]\n{notice}"):
+        assert _run({"prompt": prompt, "cwd": str(tmp_path)}, {}) == ""
+
+
 def test_a_timeout_leaves_no_retrieval_running(tmp_path: Path) -> None:
     """`subprocess.run`'s timeout kills the child it started, not the tree."""
     (tmp_path / ".git").mkdir()

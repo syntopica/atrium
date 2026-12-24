@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 _MIN_PROMPT_CHARACTERS = 24
+# A background-task notice the harness submits as a prompt; nobody asked it.
+_AUTOMATIC_NOTICE_OPENINGS = ("<task-notification>", "[SYSTEM NOTIFICATION - NOT USER INPUT]")
 # Ten seconds. Five was chosen on 2026-09-16 because the dense lane answers in
 # 1-3s warm, but after a reboot the first prompts run against a cold 22 GB index
 # and timed out, so sessions saw the failure notice instead of evidence
@@ -35,8 +37,10 @@ _TRUST_LABEL = {"curated": "note", "synthesized": "episode", "history": "transcr
 
 
 def _skip(prompt: str) -> bool:
-    """Skip what retrieval cannot help: slash commands, shell escapes, asides."""
+    """Skip what retrieval cannot help: slash commands, shell escapes, asides, notices."""
     stripped = prompt.strip()
+    if stripped.startswith(_AUTOMATIC_NOTICE_OPENINGS):
+        return True
     return len(stripped) < _MIN_PROMPT_CHARACTERS or stripped[:1] in {"/", "!", "#"}
 
 

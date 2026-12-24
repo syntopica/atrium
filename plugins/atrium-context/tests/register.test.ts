@@ -207,6 +207,18 @@ test('skips slash commands and short asides without retrieving', async ($, on) =
   expect(seen.argv).toBeUndefined()
 })
 
+test('skips an automatic background-task notice, which nobody asked', async ($, on) => {
+  const seen: any = {}
+  stubs(on, { value: { exitCode: 0, stdout: JSON.stringify(ANSWER), stderr: '' } }, seen)
+  const notice = '<task-notification>\n<task-id>b0fjfjgri</task-id>\n<summary>Monitor event: "push gate"</summary>\n</task-notification>'
+  await $.prompt.submit({ text: notice })
+  await $.prompt.submit({ text: '[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated background-task event.\n' + notice })
+  expect(seen.argv).toBeUndefined()
+  expect(seen.context ?? []).toEqual([])
+  await $.prompt.submit({ text: 'why does a <task-notification> prompt retrieve context' })
+  expect(seen.runs).toBe(1)
+})
+
 test('names the service timeout instead of an exit code', async ($, on) => {
   const seen: any = {}
   const timedOut = { index_status: 'unavailable', evidence: [], warnings: ['context_service_timeout'] }

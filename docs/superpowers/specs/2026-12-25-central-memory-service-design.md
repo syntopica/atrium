@@ -1,9 +1,9 @@
 # Central memory service
 
-Status: draft, third version, 2026-12-25, waiting for the owner's approval. The
-first version is in the Git history; it needed several components and hosts and
-was too complex to install. This one includes the corrections of two external
-reviews that were confirmed in the code.
+Status: approved by the owner on 2026-12-25. The first version is in the Git
+history; it needed several components and hosts and was too complex to install.
+This one includes the corrections of two external reviews that were confirmed in
+the code.
 Host names, accounts, sizes and costs of a real installation belong in that
 installation's private notes, not here.
 

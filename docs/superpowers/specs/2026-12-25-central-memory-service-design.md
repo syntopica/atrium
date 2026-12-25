@@ -15,6 +15,9 @@ people.
 
 ## Goals
 
+- The service gives the same results as the current local Atrium and Brain:
+  same data, same code and models, same answers. Everything else in this
+  design is secondary to that.
 - Any authorized client can search curated pages, episodes and past
   conversations, and can save memories and edit pages.
 - The two computers stop exchanging memory with each other directly.
@@ -340,7 +343,30 @@ keeps answering those locally.
 Targets, to be measured on the real host with synthetic data at full size: an
 automatic prompt lookup under 2 s and an explicit search under 5 s in 95% of
 cases, and service memory under 6 GB, including during a rebuild. At most one
-reranking and two searches run at once. Under load, results skip reranking.
+reranking and two searches run at once, and the rest wait their turn.
+
+Reranking is part of the result, not an extra: earlier evaluations score
+clearly lower without it. The host is accepted only if it reranks as many
+candidates as a computer does today, within the time targets. If it cannot,
+the answer is a larger dedicated host, not a shallower search.
+
+## Heavy work
+
+Some jobs can take a whole machine: extraction with models, computing vectors,
+indexing, compacting and rebuilding.
+
+- Extraction and archive capture stay on the computers, under their existing
+  locks, low priority, stall guards and quota ceilings.
+- Only one computer prepares data for the server. It sends the vectors it has
+  already computed, so the server computes them only for what hosted clients
+  write.
+- Server indexing handles changed records only, as a separate low-priority
+  process, one job at a time, with a hard limit on processor and memory. If it
+  exceeds the limit, that job dies and the search service does not.
+- Compacting and rebuilding run at night on a second copy of the index, which
+  replaces the first only when it is complete and checked.
+- A job that stops making progress is stopped and reported. Free memory, disk
+  and the duration of each job are watched, with an alert.
 
 ## Phases
 
@@ -348,7 +374,7 @@ Each phase has its own plan and is approved before it starts.
 
 | Phase | Result | Done when | Way back |
 | --- | --- | --- | --- |
-| 1. Prepare the host | Clean dedicated server | Existing content reviewed and copied, owner confirms the wipe, base security checked | None after the wipe: the copy is the way back |
+| 1. Prepare the host | Clean dedicated server | Reranking speed measured on it with invented text before anything is wiped; existing content reviewed and copied; owner confirms the wipe; base security checked | None after the wipe: the copy is the way back |
 | 2. Synthetic service | Gateway and sign-in with invented data | Real hosted, phone and command-line clients can read and write; isolation, load and revocation tests pass | Delete it |
 | 3. Clean export | Local data rewritten; pages and episodes uploaded with manifest and backups | Gate passed, manifest equal, restore on an empty host works | Delete the server copy |
 | 4. One computer reads | Server answers compared in the background | Quality and speed targets met | Setting back to local |

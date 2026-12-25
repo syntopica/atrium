@@ -3,12 +3,16 @@
 from typing import Any
 
 from atrium.ingest.join_output_parts import join_output_parts
+from atrium.ingest.output_part_names import OUTPUT_PART_NAMES
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.sync.redact_strings import redact_strings
 
 
 def redact_output(output: dict[str, Any]) -> dict[str, Any] | None:
     """Return ``output`` redacted so the server indexes the local text, or ``None``.
+
+    Only the parts the index reads are sent: any other key the model wrote is
+    compared with nothing, so it stays here.
 
     The local index redacts the parts joined, so a label in one part and its
     value in the next are one secret there and none to a pass over each string.
@@ -17,6 +21,7 @@ def redact_output(output: dict[str, Any]) -> dict[str, Any] | None:
     the title does not survive the joining, a string still holds something to
     redact, or a part alone lost a word that the joined text keeps.
     """
+    output = {name: output[name] for name in OUTPUT_PART_NAMES if name in output}
     try:
         raw = join_output_parts(output)
         local = redact_sensitive_text(raw)

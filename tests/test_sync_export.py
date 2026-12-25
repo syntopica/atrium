@@ -141,6 +141,7 @@ def test_a_raw_registry_record_is_redacted_before_it_leaves(state, tmp_path):
 
     assert SECRET not in json.dumps(exported.record)
     assert "[REDACTED:" in exported.record["output"]["facts"][0]
+    assert "extra" not in exported.record["output"]
 
 
 TOKEN = "Zq7" * 8
@@ -185,6 +186,35 @@ def test_an_episode_with_nothing_split_keeps_its_structure(state, tmp_path):
     )
 
 
+def test_only_the_parts_the_index_reads_are_sent(state, tmp_path):
+    record = _record("conv", facts=["first"], open_ends=["third"])
+    record["output"]["title_note"] = "a harmless remark"
+    del record["output"]["summary"]
+    index = _build(state, tmp_path, [record])
+
+    (exported,) = _sent(index, state)
+
+    assert exported.record["output"] == {
+        "title": "Title",
+        "facts": ["first"],
+        "open_ends": ["third"],
+    }
+
+
+def test_a_secret_split_inside_a_stray_key_does_not_leave(state, tmp_path):
+    record = _record("conv")
+    record["output"]["__unparsedToolInput"] = ["Client secret:", f"`{TOKEN}`"]
+    index = _build(state, tmp_path, [record])
+
+    (exported,) = _sent(index, state)
+
+    assert TOKEN not in json.dumps(exported.record)
+    assert "__unparsedToolInput" not in exported.record["output"]
+    assert list(to_synthesis_records(exported.record, WORKSPACE)) == list(
+        to_synthesis_records(record, WORKSPACE)
+    )
+
+
 @pytest.mark.parametrize(
     "output",
     [
@@ -193,8 +223,12 @@ def test_an_episode_with_nothing_split_keeps_its_structure(state, tmp_path):
         # Joined, the row is a table header: only the part alone redacts it.
         {"facts": [f"| password | {TOKEN} |", "|---|---|"]},
         {"facts": 7},
+        # Collapsed, the summary alone is redacted further than inside the text.
+        {"title": f"{BEGIN}s", "summary": f"{PEM[:40]}{BEGIN}x", "facts": [END]},
+        # Collapsed, joining title and summary again is redacted further.
+        {"title": "Bearer", "summary": "user:pw@example.com"},
     ],
-    ids=["title", "kept by the local index", "not text"],
+    ids=["title", "kept by the local index", "not text", "a part changes", "the join changes"],
 )
 def test_an_episode_that_cannot_be_sent_safely_stays(state, tmp_path, output):
     record, other = _record("conv"), _record("other")

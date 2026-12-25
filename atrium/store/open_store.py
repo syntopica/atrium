@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from atrium.context.ensure_context_indexes import ensure_context_indexes
+from atrium.store.enable_wal import enable_wal
 from atrium.store.ensure_archive_generation import ensure_archive_generation
 from atrium.store.ensure_conversation_revisions import ensure_conversation_revisions
 from atrium.store.ensure_dense_generation import ensure_dense_generation
@@ -20,12 +21,6 @@ from atrium.store.verify_build_stamp import verify_build_stamp
 # database -- the SIGBUS crashes that forced WAL off there came from chromadb
 # holding a stale mmap across a checkpoint, and Atrium holds no such handle.
 _PRAGMAS = (
-    # busy_timeout first: until it is set, this connection has no patience at
-    # all, and two processes running their first `journal_mode = WAL` against
-    # the same fresh index race straight into `database is locked` (reproduced
-    # 43 times in 100 concurrent first-opens).
-    "PRAGMA busy_timeout = 30000",
-    "PRAGMA journal_mode = WAL",
     "PRAGMA synchronous = NORMAL",
     "PRAGMA foreign_keys = ON",
 )
@@ -51,6 +46,9 @@ def open_store(path: Path, *, read_only: bool = False) -> sqlite3.Connection:
 
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path)
+    # busy_timeout first: until it is set, this connection has no patience at all.
+    connection.execute("PRAGMA busy_timeout = 30000")
+    enable_wal(connection)
     for pragma in _PRAGMAS:
         connection.execute(pragma)
     connection.executescript(SCHEMA)

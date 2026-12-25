@@ -17,6 +17,10 @@ def verify_build_stamp(connection: sqlite3.Connection, *, stamp_if_empty: bool) 
     """
     try:
         stored = dict(connection.execute(load_sql("store/read_build_metadata")))
+        if not stored and stamp_if_empty:
+            # Read again under the write lock: another first open may have stamped.
+            connection.execute("BEGIN IMMEDIATE")
+            stored = dict(connection.execute(load_sql("store/read_build_metadata")))
     except sqlite3.OperationalError as error:
         # Only a missing table means "unversioned". Every other operational
         # fault -- a locked database, an unreadable file, a failing disk -- is

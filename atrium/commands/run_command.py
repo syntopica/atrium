@@ -17,13 +17,12 @@ from atrium.commands.run_recall import run_recall
 from atrium.commands.run_rekey_synthesis import run_rekey_synthesis
 from atrium.commands.run_repair_index import run_repair_index
 from atrium.commands.run_search import run_search
-from atrium.commands.run_status import run_status
+from atrium.commands.run_status_command import run_status_command
 from atrium.commands.run_synthesize import run_synthesize
 from atrium.commands.search_lane import search_lane
 from atrium.state.record_refresh import record_refresh
 from atrium.synthesize.default_registry import default_registry
 from atrium.telemetry.append_lane_event import append_lane_event
-from atrium.telemetry.run_lane_status import run_lane_status
 
 
 def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand; a dispatch table would hide the arg wiring this makes greppable, and the parser it dispatches on stays flat in cli_parser/build_parser.py
@@ -136,6 +135,10 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
         from atrium.serve.serve_context import serve_context
 
         return serve_context(args.index, state, args.interval)
+    if args.command == "server":
+        from atrium.commands.run_server import run_server
+
+        return run_server(args)
     if args.command == "gaps":
         from atrium.gaps.run_gaps_cli import run_gaps_cli
 
@@ -148,16 +151,4 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
     if args.command == "recall":
         append_lane_event(state, "cli.recall", "recent")
         return run_recall(args.index, args.cwd, args.limit, args.archive, args.refresh_stamp)
-    if args.lanes:
-        if not 1 <= args.days <= 365:  # noqa: PLR2004 -- documented retention window
-            parser.error("--days must be between 1 and 365")
-        return run_lane_status(state, args.days, args.json)
-    return run_status(
-        args.index,
-        args.archive,
-        args.refresh_stamp,
-        args.synthesis_registry,
-        coverage=args.coverage,
-        publish=state if args.publish else None,
-        as_json=args.json,
-    )
+    return run_status_command(args, parser, state)

@@ -41,3 +41,14 @@ def test_a_database_url_password_is_redacted() -> None:
         out = redact_sensitive_text(f"{scheme}://admin:{secret}@db.invalid/app")
         assert secret not in out
         assert f"{scheme}://[REDACTED:credentials]@db.invalid/app" in out
+
+
+def test_an_atrium_key_is_redacted_and_tool_names_are_not() -> None:
+    for key in ("atrium_" + "A" * 43, "atrium_" + "aB3_-" * 8 + "xYz"):
+        assert redact_sensitive_text(f"use {key} now") == "use [REDACTED:token] now"
+    text = (
+        "atrium_context atrium_remember "
+        "atrium_context_is_built_from_the_records_of_one_ok "
+        "atrium_the_name_of_a_long_ordinary_identifier_x_ok"
+    )
+    assert redact_sensitive_text(text) == text

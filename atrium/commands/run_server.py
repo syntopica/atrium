@@ -1,0 +1,43 @@
+"""The `server` handler of the atrium CLI."""
+
+import secrets
+import sys
+from argparse import Namespace
+
+from atrium.server.add_key import add_key
+from atrium.server.init_server import init_server
+from atrium.server.read_keys import read_keys
+from atrium.server.read_last_use import read_last_use
+from atrium.server.revoke_key import revoke_key
+from atrium.server.server_settings import ServerSettings
+
+
+def run_server(args: Namespace) -> int:
+    """Set the server folder up or manage its keys."""
+    try:
+        if args.action == "init":
+            settings = ServerSettings(
+                server_id=secrets.token_hex(16),
+                url=args.url,
+                port=args.port,
+                socket=args.socket,
+                threads=args.threads,
+                words_only=args.words_only,
+            )
+            print(init_server(args.data, settings))
+            return 0
+        # Refuses a folder that was never set up, before anything is written in it.
+        ServerSettings.read(args.data)
+        if args.key_action == "add":
+            print(add_key(args.data, args.name, frozenset(args.allow), source=args.source))
+        elif args.key_action == "revoke":
+            revoke_key(args.data, args.name)
+        else:
+            for key in read_keys(args.data).values():
+                permissions = ",".join(sorted(key.permissions))
+                last = read_last_use(args.data, key.key_id)
+                print(f"{key.name}\t{permissions}\t{key.created}\t{last}")
+    except (OSError, ValueError, TypeError) as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 1
+    return 0

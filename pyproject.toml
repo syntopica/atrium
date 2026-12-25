@@ -18,6 +18,7 @@ atrium-mcp = "atrium.adapters.mcp_server:main"
 # The MCP adapter is optional: the core must stay installable, and testable,
 # without the protocol SDK. An adapter is never allowed to become the engine.
 mcp = ["mcp>=2.1"]
+server = ["mcp>=2.3", "starlette>=1.8", "uvicorn>=0.54"]
 
 [tool.ruff]
 line-length = 100
@@ -47,7 +48,8 @@ extend_exclude = ["benchmarks"]
 known_first_party = ["atrium", "brain_use", "file_history", "instance_data", "touched_paths"]
 
 [tool.deptry.per_rule_ignores]
-DEP002 = []
+# The `server` extra is declared before the HTTP service that imports it.
+DEP002 = ["starlette", "uvicorn"]
 
 [tool.coverage.run]
 branch = true

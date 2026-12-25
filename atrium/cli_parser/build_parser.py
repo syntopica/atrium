@@ -26,6 +26,7 @@ from atrium.cli_parser.add_remember_parser import add_remember_parser
 from atrium.cli_parser.add_repair_index_parser import add_repair_index_parser
 from atrium.cli_parser.add_search_parser import add_search_parser
 from atrium.cli_parser.add_serve_context_parser import add_serve_context_parser
+from atrium.cli_parser.add_server_parser import add_server_parser
 from atrium.cli_parser.add_status_parser import add_status_parser
 from atrium.cli_parser.add_synthesis_parser import add_synthesis_parser
 from atrium.cli_parser.add_synthesize_parser import add_synthesize_parser
@@ -74,4 +75,5 @@ def build_parser(
     add_gaps_parser(subcommands)
     add_status_parser(subcommands, archive, refresh_stamp)
     add_synthesis_parser(subcommands)
+    add_server_parser(subcommands)
     return parser

@@ -9,6 +9,7 @@ import uvicorn
 
 from atrium.server.bind_socket import bind_socket
 from atrium.server.build_app import build_app
+from atrium.server.lock_socket import lock_socket
 from atrium.server.server_settings import ServerSettings
 
 
@@ -19,6 +20,7 @@ def start_server(data: Path) -> int:
     if settings.socket is None:
         listener = socket.create_server(("127.0.0.1", settings.port or 0))
     else:
+        lock_socket(Path(settings.socket))
         listener = bind_socket(Path(settings.socket))
     # uvicorn raises the signal again once it has drained; exit through `finally`.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))

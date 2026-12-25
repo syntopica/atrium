@@ -2,7 +2,9 @@
 
 import json
 import logging
+import os
 import stat
+from dataclasses import replace
 
 import pytest
 from starlette.testclient import TestClient
@@ -221,6 +223,41 @@ def test_a_damaged_key_file_refuses_everyone(client, data, reader):
     assert client.get("/anything", headers=_auth(reader)).status_code == 404
     (data / "keys.jsonl").unlink()
     assert client.get("/anything", headers=_auth(reader)).status_code == 503
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads any file")
+def test_a_key_file_that_can_no_longer_be_read_gives_503(client, data, reader):
+    assert client.get("/anything", headers=_auth(reader)).status_code == 404
+    (data / "keys.jsonl").chmod(0o000)
+    try:
+        assert client.get("/anything", headers=_auth(reader)).status_code == 503
+    finally:
+        (data / "keys.jsonl").chmod(0o600)
+
+
+@pytest.mark.parametrize(
+    ("url", "host", "status"),
+    [
+        ("https://memory.example.com", "memory.example.com:443", 200),
+        ("https://memory.example.com", "Memory.Example.COM", 200),
+        ("https://Memory.Example.com", "memory.example.com", 200),
+        ("https://memory.example.com:443", "memory.example.com", 200),
+        ("http://localhost", "localhost:80", 200),
+        ("https://memory.example.com:8443", "MEMORY.example.com:8443", 200),
+        ("https://memory.example.com", "memory.example.com:80", 421),
+        ("https://memory.example.com", "memory.example.com:8443", 421),
+        ("https://memory.example.com", "memory.example.com.evil.example.org", 421),
+        ("https://memory.example.com:8443", "memory.example.com", 421),
+        ("https://memory.example.com:8443", "memory.example.com:443", 421),
+    ],
+)
+def test_the_host_ignores_case_and_the_default_port(data, url, host, status):
+    headers = {**_auth(add_key(data, "all", frozenset({"read", "sync"}))), "Host": host}
+    with TestClient(build_app(data, replace(SETTINGS, url=url)), base_url=url.lower()) as opened:
+        assert opened.get("/sync/state", headers=headers).status_code == status
+        # ``/mcp`` checks the Host a second time, inside the MCP library.
+        listed = _rpc(opened, headers["Authorization"][7:], "tools/list", {}, {"Host": host})
+        assert listed.status_code == status
 
 
 def test_key_without_read_cannot_search(client, index, sync_only):

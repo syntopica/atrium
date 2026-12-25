@@ -30,7 +30,7 @@ class KeyGate:
         self.attempts = FailedAttempts()
         self.receipts = Receipts(data)
         self.keys: dict[str, AccessKey] = {}
-        self.seen: tuple[int, int, int] | None = None
+        self.seen: tuple[int, ...] | None = None
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Check the key of one request."""
@@ -65,7 +65,8 @@ class KeyGate:
 
     def _active_keys(self) -> dict[str, AccessKey]:
         status = (self.data / "keys.jsonl").stat()
-        current = (status.st_mtime_ns, status.st_size, status.st_ino)
+        # ctime: chmod and chown change nothing else here.
+        current = (status.st_mtime_ns, status.st_ctime_ns, status.st_size, status.st_ino)
         if current != self.seen:
             self.keys = read_keys(self.data)
             self.seen = current

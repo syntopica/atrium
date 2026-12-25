@@ -16,6 +16,7 @@ import pytest
 import uvicorn
 
 from atrium.cli import main
+from atrium.server.add_key import add_key
 from atrium.server.bind_socket import bind_socket
 from atrium.server.init_server import init_server
 from atrium.server.server_settings import ServerSettings
@@ -89,7 +90,7 @@ def test_socket_is_never_open_to_everyone(folder, umask):
         os.umask(old)
 
 
-@pytest.mark.parametrize("mode", [0o755, 0o701, 0o1777])
+@pytest.mark.parametrize("mode", [0o755, 0o701, 0o1777, 0o770, 0o2730])
 def test_socket_folder_open_to_others_is_refused(folder, mode):
     folder.chmod(mode)
     with pytest.raises(PermissionError, match="open to others"):
@@ -145,6 +146,87 @@ def test_the_started_server_asks_for_a_key_and_stops_cleanly(folder):
         process.kill()
     assert (process.returncode, output) == (0, ("", ""))
     assert not path.exists()
+
+
+def _send(path, request):
+    client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    client.settimeout(10)
+    client.connect(str(path))
+    client.sendall(request.encode())
+    return client
+
+
+def _post(key, body, length, extra=""):
+    return (
+        "POST /mcp HTTP/1.1\r\nHost: localhost\r\n"
+        f"Authorization: Bearer {key}\r\n"
+        "Accept: application/json, text/event-stream\r\n"
+        "Content-Type: application/json\r\n"
+        f"{extra}Content-Length: {length}\r\nConnection: close\r\n\r\n{body}"
+    )
+
+
+def test_a_subscription_is_refused_at_once(folder):
+    path = folder / "a.sock"
+    init_server(folder / "data", _settings(path))
+    key = add_key(folder / "data", "pusher", frozenset({"sync"}))
+    version = "2026-07-28"
+    meta = {
+        "io.modelcontextprotocol/protocolVersion": version,
+        "io.modelcontextprotocol/clientInfo": {"name": "t", "version": "1"},
+        "io.modelcontextprotocol/clientCapabilities": {},
+    }
+    params = {"notifications": {"toolsListChanged": True}, "_meta": meta}
+    body = json.dumps(
+        {"jsonrpc": "2.0", "id": 1, "method": "subscriptions/listen", "params": params}
+    )
+    extra = f"MCP-Protocol-Version: {version}\r\nMcp-Method: subscriptions/listen\r\n"
+    process = _serve(folder / "data")
+    try:
+        _wait_until_served(process, path)
+        with _send(path, _post(key, body, len(body), extra)) as client:
+            client.settimeout(5)
+            # Read to the end: an open stream times out here.
+            answer = b"".join(iter(lambda: client.recv(65536), b""))
+    finally:
+        process.kill()
+        process.communicate()
+    assert b"-32601" in answer, answer
+
+
+def test_a_draining_server_keeps_its_socket_to_itself(folder):
+    path = folder / "a.sock"
+    key = init_server(folder / "data", _settings(path))
+    first = _serve(folder / "data")
+    second = third = None
+    try:
+        _wait_until_served(first, path)
+        # Half a body: the server waits for the rest while it drains.
+        with _send(path, _post(key, "{", 100)):
+            time.sleep(0.5)
+            first.send_signal(signal.SIGTERM)
+            deadline = time.monotonic() + 10
+            while True:
+                try:
+                    _get(path)
+                except OSError:
+                    break
+                assert time.monotonic() < deadline, "the first server still listens"
+                time.sleep(0.05)
+            assert first.poll() is None
+            second = _serve(folder / "data")
+            _, errors = second.communicate(timeout=8)
+            assert second.returncode == 1
+            assert errors.startswith("refused:") and errors.count("\n") == 1
+            assert "already served" in errors
+        first.communicate(timeout=30)
+        third = _serve(folder / "data")
+        assert _wait_until_served(third, path)[0] == 401
+    finally:
+        for process in (first, second, third):
+            if process is not None:
+                process.kill()
+                process.communicate()
 
 
 def test_a_port_listens_on_this_machine_only(folder, monkeypatch):

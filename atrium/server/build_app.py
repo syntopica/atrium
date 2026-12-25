@@ -21,8 +21,12 @@ from atrium.server.tools.hosted_app import hosted_app
 def build_app(data: Path, settings: ServerSettings) -> Starlette:
     """Return the application that serves the folder ``data``."""
     url = urlsplit(settings.url)
+    port = 443 if url.scheme == "https" else 80
+    bare = url.netloc.lower().removesuffix(f":{port}")
+    # A port left in ``bare`` is not the default one, so it stays required.
+    hosts = [bare] if url.port not in (None, port) else [bare, f"{bare}:{port}"]
     security = TransportSecuritySettings(
-        allowed_hosts=[url.netloc], allowed_origins=[f"{url.scheme}://{url.netloc}"]
+        allowed_hosts=hosts, allowed_origins=[f"{url.scheme}://{host}" for host in hosts]
     )
     app = hosted_app(data).streamable_http_app(
         streamable_http_path="/mcp",

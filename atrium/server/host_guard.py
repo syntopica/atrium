@@ -16,6 +16,9 @@ class HostGuard:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Check the headers of one request."""
         if scope["type"] == "http":
+            # Host names ignore case; the MCP library checks again, byte for byte.
+            headers = [(n, v.lower() if n == b"host" else v) for n, v in scope["headers"]]
+            scope = {**scope, "headers": headers}
             refusal = await self.security.validate_request(Request(scope))
             if refusal is not None:
                 await refusal(scope, receive, send)

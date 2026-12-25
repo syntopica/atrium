@@ -15,8 +15,10 @@ def bind_socket(path: Path) -> socket.socket:
         PermissionError: others have access to the folder of ``path``.
         OSError: ``path`` is served already, or is something else than a socket.
     """
-    if path.parent.stat().st_mode & 0o007:
-        raise PermissionError(f"{path.parent} is open to others; close it (mode 2710 or 0700)")
+    if path.parent.stat().st_mode & 0o027:
+        raise PermissionError(
+            f"{path.parent} is group-writable or open to others; close it (mode 2710 or 0700)"
+        )
     if path.is_symlink() or path.exists():
         if not stat.S_ISSOCK(path.lstat().st_mode):
             raise OSError(f"{path} exists and is not a socket")

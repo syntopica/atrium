@@ -20,6 +20,9 @@ from atrium.server.resolve_project import resolve_project
 from atrium.sync.redact_output import redact_output
 from atrium.synthesize.record_path import record_path
 
+# Every later /sync/hosted answer carries the record, and redaction can grow it past the request.
+_MAX_RECORD_BYTES = 1024 * 1024
+
 
 def save_hosted_memory(
     data: Path,
@@ -32,7 +35,8 @@ def save_hosted_memory(
 
     Raises:
         InvalidSynthesisError: the statement is not the four memory fields.
-        HostedRefusalError: the project is unclear, or the owner keeps this statement out.
+        HostedRefusalError: the project is unclear, or the owner keeps this statement out,
+            or its record is over 1 MiB.
     """
     try:
         json.dumps(payload, ensure_ascii=False).encode()
@@ -49,6 +53,9 @@ def save_hosted_memory(
     writer = {"key": key.key_id, "name": key.name}
     record = build_remembered_record(output, workspace, [], authored_at, writer)
     del record["output_sha256"]
+    content = json.dumps(record, ensure_ascii=False, sort_keys=True).encode()
+    if len(content) > _MAX_RECORD_BYTES:
+        raise HostedRefusalError("it is over 1 MiB once redacted; write a shorter one")
     conversation_id = record["conversation_id"]
     record_id = record_identity(f"synthesis/{conversation_id}", record["episode_id"])
     with hold_data_lock(data):
@@ -61,7 +68,6 @@ def save_hosted_memory(
         existed = path.exists()
         mark_pending(data, records=[record["job_key"]])
         if not existed:
-            content = json.dumps(record, ensure_ascii=False, sort_keys=True).encode()
             publish_bytes_atomically(data, path, content)
         index_pending(data, connection)
     return {

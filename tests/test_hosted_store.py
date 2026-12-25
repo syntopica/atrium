@@ -74,11 +74,11 @@ def test_one_answer_stays_under_the_size_a_computer_reads(tmp_path, monkeypatch)
     send(tmp_path, [exported("seed")])
     connection = open_store(tmp_path / "index.sqlite3")
     try:
-        for number in range(5):
+        for number in range(12):
             save_hosted_memory(
                 tmp_path,
                 connection,
-                {"title": "T", "summary": f"{number} " + "word " * 500_000},
+                {"title": "T", "summary": f"{number} " + "word " * 180_000},
                 "demo",
                 access_key(),
             )
@@ -87,6 +87,6 @@ def test_one_answer_stays_under_the_size_a_computer_reads(tmp_path, monkeypatch)
 
     last, records = hosted_since(tmp_path, 0)
 
-    assert last == len(records) < 5
+    assert last == len(records) < 12
     assert len(json.dumps(records)) < 16 * 1024 * 1024
     assert hosted_since(tmp_path, last)[1]

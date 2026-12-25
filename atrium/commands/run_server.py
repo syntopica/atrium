@@ -3,6 +3,7 @@
 import secrets
 import sys
 from argparse import Namespace
+from pathlib import Path
 
 from atrium.server.add_key import add_key
 from atrium.server.init_server import init_server
@@ -13,14 +14,14 @@ from atrium.server.server_settings import ServerSettings
 
 
 def run_server(args: Namespace) -> int:
-    """Set the server folder up or manage its keys."""
+    """Set the server folder up, serve it or manage its keys."""
     try:
         if args.action == "init":
             settings = ServerSettings(
                 server_id=secrets.token_hex(16),
                 url=args.url,
                 port=args.port,
-                socket=args.socket,
+                socket=str(Path(args.socket).absolute()) if args.socket else args.socket,
                 threads=args.threads,
                 words_only=args.words_only,
             )
@@ -28,6 +29,11 @@ def run_server(args: Namespace) -> int:
             return 0
         # Refuses a folder that was never set up, before anything is written in it.
         ServerSettings.read(args.data)
+        if args.action == "start":
+            # Imported here: only this action needs the `server` extra.
+            from atrium.server.start_server import start_server
+
+            return start_server(args.data)
         if args.key_action == "add":
             print(add_key(args.data, args.name, frozenset(args.allow), source=args.source))
         elif args.key_action == "revoke":
@@ -37,7 +43,7 @@ def run_server(args: Namespace) -> int:
                 permissions = ",".join(sorted(key.permissions))
                 last = read_last_use(args.data, key.key_id)
                 print(f"{key.name}\t{permissions}\t{key.created}\t{last}")
-    except (OSError, ValueError, TypeError) as error:
+    except (ImportError, OSError, ValueError, TypeError) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 1
     return 0

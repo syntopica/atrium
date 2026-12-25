@@ -47,10 +47,6 @@ extend_exclude = ["benchmarks"]
 # The cached Codex package runs these sibling modules as standalone hooks.
 known_first_party = ["atrium", "brain_use", "file_history", "instance_data", "touched_paths"]
 
-[tool.deptry.per_rule_ignores]
-# The `server` extra is declared before the HTTP service that imports it.
-DEP002 = ["starlette", "uvicorn"]
-
 [tool.coverage.run]
 branch = true
 

@@ -279,14 +279,14 @@ def _pages(index, root, held_back=frozenset()):
         connection.close()
 
 
-def test_a_page_is_redacted_and_keeps_the_original_hash(state, tmp_path):
+def test_a_page_is_redacted_and_carries_the_hash_of_what_is_sent(state, tmp_path):
     text = f"# Deploy\n\n{LONG} {SECRET}\n\n## Second\n\n{LONG}\n"
     index, root = _notes(state, tmp_path, {"a/deploy.md": text})
 
     (page,) = _pages(index, root)
 
     assert (page.provider, page.role, page.path) == ("brain", "note", "a/deploy.md")
-    assert page.sha256 == hashlib.sha256(text.encode()).hexdigest()
+    assert page.sha256 == hashlib.sha256(page.text.encode()).hexdigest()
     assert SECRET not in page.text and "[REDACTED:" in page.text
 
 

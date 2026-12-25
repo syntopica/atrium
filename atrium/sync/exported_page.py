@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ExportedPage:
-    """A redacted page; ``sha256`` is the original file's, ``path`` is inside its root."""
+    """A redacted page; ``sha256`` is that of ``text``, ``path`` is inside its root."""
 
     provider: str
     role: str

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from atrium.ledger.read_record_file import read_record_file
 from atrium.sync.exported_record import ExportedRecord
-from atrium.sync.redact_output import redact_output
+from atrium.sync.sent_record import sent_record
 from atrium.sync.served_rows import served_rows
 from atrium.synthesize.record_path import record_path
 
@@ -18,14 +18,12 @@ def served_records(
 
     ``served_rows`` chooses them. A record file that is missing or damaged is
     passed over, and so is one whose output cannot be redacted safely
-    (``redact_output``).
+    (``sent_record``).
     """
     for job_key, project in served_rows(connection, held_back):
         record = read_record_file(record_path(registry, job_key))
         if record is None or not isinstance(record.get("output"), dict):
             continue
-        output = redact_output(record["output"])
-        if output is None:
-            continue
-        record["output"] = output
-        yield ExportedRecord(job_key, record, project)
+        exported = sent_record(job_key, record, project)
+        if exported is not None:
+            yield exported

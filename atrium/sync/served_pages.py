@@ -33,4 +33,4 @@ def served_pages(
         if hashlib.sha256(raw).hexdigest() != sha256:
             continue
         text = redact_sensitive_text(raw.decode("utf-8", errors="replace"))
-        yield ExportedPage(provider, role, path, sha256, text)
+        yield ExportedPage(provider, role, path, hashlib.sha256(text.encode()).hexdigest(), text)

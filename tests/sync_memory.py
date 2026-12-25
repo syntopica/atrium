@@ -12,6 +12,7 @@ from atrium.server.build_app import build_app
 from atrium.server.init_server import init_server
 from atrium.server.server_settings import ServerSettings
 from atrium.sync.connect import connect
+from atrium.sync.export_sync import export_sync
 from atrium.sync.run_sync_pass import run_sync_pass
 from atrium.synthesize.record_path import record_path
 from atrium.synthesize.write_record import write_record
@@ -89,6 +90,10 @@ class Computer:
     def sync(self, **options):
         self.use()
         return run_sync_pass(self.state, self.index, **options)
+
+    def export(self, target):
+        self.use()
+        export_sync(self.state, self.index, target)
 
     def saved(self):
         return (self.state / "sync" / "state.json").read_bytes()

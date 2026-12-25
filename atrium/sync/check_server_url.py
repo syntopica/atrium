@@ -6,7 +6,7 @@ from atrium.sync.sync_error import SyncError
 
 
 def check_server_url(url: str) -> str:
-    """Return ``url`` without a final slash.
+    """Return ``url`` with its scheme in lower case and without a final slash.
 
     Raises:
         SyncError: not HTTPS (plain HTTP is for this machine only), or with a
@@ -33,4 +33,4 @@ def check_server_url(url: str) -> str:
             "the server address must be https://, or http:// for localhost, 127.0.0.1 or ::1, "
             "with no user, password, query or fragment"
         )
-    return url.rstrip("/")
+    return (parts.scheme + url[len(parts.scheme) :]).rstrip("/")

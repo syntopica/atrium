@@ -5,6 +5,7 @@ import re
 from http.client import HTTPException
 from typing import Any
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 from atrium.sync.connection import Connection
@@ -28,7 +29,7 @@ def server_request(connection: Connection, method: str, path: str, body: Any = N
     if data is not None and len(data) > 4 * 1024 * 1024:
         raise SyncError(f"the request for {path} is over the server's 4 MiB limit")
     handlers: list[Any] = [RefuseRedirect()]
-    if connection.url.startswith("http:"):
+    if urlsplit(connection.url).scheme == "http":
         handlers.append(ProxyHandler({}))  # plain HTTP is for this machine, never for a proxy
     try:
         request = Request(connection.url + path, data=data, method=method)

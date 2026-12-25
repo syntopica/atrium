@@ -186,3 +186,50 @@ def test_connect_refuses_a_pages_folder_that_is_not_there(server, tmp_path, monk
     assert main(["connect", server.url, "--pages", f"brain={tmp_path / 'none'}"]) == 1
     assert not (one.state / "connect.json").exists()
     assert "folder" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("scheme", ["http", "HTTP", "HtTp"])
+def test_the_key_never_reaches_a_proxy(computer, server, monkeypatch, scheme):
+    computer.records()
+    proxy = _bad(200)
+    monkeypatch.setenv("http_proxy", f"http://127.0.0.1:{proxy.server_port}")
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    url = server.url.replace("http", scheme, 1)
+    try:
+        server_request(Connection(url, server.key, {}), "GET", "/sync/state")
+        # A connect.json edited by hand.
+        path = computer.state / "connect.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "url": url}))
+        computer.sync()
+        connect(computer.state, url, server.key, {})
+    finally:
+        proxy.shutdown()
+
+    assert proxy.seen == []
+    assert json.loads(path.read_text())["url"] == server.url
+
+
+def test_connecting_again_keeps_the_page_folders(computer, server, monkeypatch, capsys):
+    computer.pages(kettle="The kettle is blue.")
+    computer.sync()
+    monkeypatch.setattr("sys.stdin", io.StringIO(server.key))
+    capsys.readouterr()
+
+    assert main(["connect", server.url]) == 0
+
+    output = capsys.readouterr().out
+    assert "brain" in output
+    assert str(computer.notes) not in output
+    assert computer.sync().pages_removed == 0
+    stored = json.loads((computer.state / "connect.json").read_text())["pages"]
+    assert stored == {"brain": str(computer.notes)}
+
+
+def test_new_page_folders_replace_the_earlier_ones(computer, server, tmp_path, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO(server.key))
+
+    assert main(["connect", server.url, "--pages", f"other={tmp_path}"]) == 0
+
+    stored = json.loads((computer.state / "connect.json").read_text())["pages"]
+    assert stored == {"other": str(tmp_path)}

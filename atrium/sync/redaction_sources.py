@@ -7,7 +7,7 @@ from pathlib import Path
 
 def redaction_sources() -> list[Path]:
     """Follow the imports of the redaction and the digest through ``atrium``."""
-    pending = ["atrium.sync.redact_output", "atrium.sync.record_digest"]
+    pending = ["atrium.sync.sent_record", "atrium.sync.record_digest"]
     found: dict[str, Path] = {}
     while pending:
         name = pending.pop()

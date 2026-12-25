@@ -103,6 +103,7 @@ def test_the_stamp_covers_the_code_that_redacts():
     names = {path.stem for path in redaction_sources()}
 
     assert {
+        "sent_record",
         "redact_output",
         "redact_sensitive_text",
         "redact_private_key_blocks",
@@ -268,7 +269,7 @@ def test_a_lost_answer_is_sent_again(computer, server, monkeypatch):
 
 def test_an_episode_held_back_by_redaction_is_counted(computer, monkeypatch, capsys):
     computer.records(exported("conv"))
-    monkeypatch.setattr("atrium.sync.pending_records.redact_output", lambda _output: None)
+    monkeypatch.setattr("atrium.sync.sent_record.redact_output", lambda _output: None)
 
     assert computer.sync().held_back == 1
     assert computer.sync().held_back == 1
@@ -380,3 +381,17 @@ def test_a_file_error_is_reported_without_its_path(computer, monkeypatch, capsys
 
     assert main(["sync"]) == 1
     assert capsys.readouterr().err == "sync: Permission denied\n"
+
+
+@pytest.mark.parametrize("name", ["forget", "review", "excluded", "recipes"])
+def test_a_decision_file_over_the_limit_stops_the_pass(computer, server, monkeypatch, name):
+    computer.records(exported("conv"))
+    computer.pages(kettle="The kettle is blue.")
+    content = b"x" * (4 * 1024 * 1024 + 1)
+    monkeypatch.setattr("atrium.sync.run_sync_pass.source_files", lambda *_args: {name: content})
+    server.requests.clear()
+
+    with pytest.raises(SyncError, match=rf"{name}.*4 MiB"):
+        computer.sync()
+
+    assert (server.posts("/sync/records"), server.posts("/sync/pages/list")) == (0, 0)

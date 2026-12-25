@@ -60,7 +60,7 @@ def run_sync_pass(
     memory.records = {key: entry for key, entry in memory.records.items() if key in served}
     try:
         if source:
-            send_source_files(connection, files, report)
+            send_source_files(connection, files)
             send_pages(connection, listed, pages, report, confirm_removal=confirm_removal)
             memory.pages = listed
         # A day-old comparison also repairs what the state wrongly holds as sent.

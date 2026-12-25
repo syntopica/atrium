@@ -19,7 +19,8 @@ def served_pages(
     read, resolves outside its folder, or no longer has the indexed hash: a
     changed page waits for the next ingest.
     """
-    for provider, role, path, sha256 in connection.execute(load_sql("sync/served_notes")):
+    notes = connection.execute(load_sql("sync/served_notes")).fetchall()
+    for provider, role, path, sha256 in notes:
         if provider not in roots or f"{provider}/{path}" in held_back:
             continue
         try:

@@ -19,4 +19,5 @@ WRITER_COMMANDS = (
     "curate-neighbours",
     "curate-publishable",
     "curate-propose",
+    "sync",
 )

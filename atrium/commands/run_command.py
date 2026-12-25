@@ -139,6 +139,14 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
         from atrium.commands.run_server import run_server
 
         return run_server(args)
+    if args.command == "connect":
+        from atrium.commands.run_connect import run_connect
+
+        return run_connect(args, state)
+    if args.command == "sync":
+        from atrium.commands.run_sync import run_sync
+
+        return run_sync(args, state)
     if args.command == "gaps":
         from atrium.gaps.run_gaps_cli import run_gaps_cli
 

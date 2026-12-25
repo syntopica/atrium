@@ -1,6 +1,7 @@
 """The `search` tool of the memory server."""
 
-import contextlib
+import logging
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -48,8 +49,7 @@ def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
                 hits = None
                 if engine.embedder is not None:
                     embedder = LockedEmbedder(engine.embedder, engine.lock)
-                    # As `context` does: a failed embedder leaves the words.
-                    with contextlib.suppress(OSError, RuntimeError, ValueError):
+                    try:
                         hits = search(
                             connection,
                             query,
@@ -57,6 +57,13 @@ def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
                             "auto",
                             embedder=embedder,
                             workspace=workspace,
+                        )
+                    except sqlite3.Error:
+                        raise
+                    except Exception as error:
+                        # The words still answer; the text of the error can quote the question.
+                        logging.getLogger(__name__).error(
+                            "semantic search failed: %s", type(error).__name__
                         )
                 if hits is None:
                     hits = search(connection, query, limit, "words", workspace=workspace)

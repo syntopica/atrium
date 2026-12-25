@@ -12,6 +12,7 @@ from atrium.serve.dense_matrix_file import dense_matrix_file
 from atrium.serve.dense_matrix_holder import DenseMatrixHolder
 from atrium.serve.live_dense_generation import live_dense_generation
 from atrium.serve.watch_dense_generation import watch_dense_generation
+from atrium.server.drop_dense_matrix import drop_dense_matrix
 from atrium.server.server_settings import ServerSettings
 from atrium.server.turn_lock import TurnLock
 
@@ -33,7 +34,7 @@ class Engine:
         self.embedder: LazyEmbedder | None = None
         self.reranker: CrossEncoder | None = None
         # A saved matrix may belong to an index deleted since, at the same generation.
-        dense_matrix_file(data).unlink(missing_ok=True)
+        drop_dense_matrix(data)
         if settings.words_only:
             return
         self.holder = DenseMatrixHolder(self.index, dense_matrix_file(data))

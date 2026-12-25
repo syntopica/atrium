@@ -4,7 +4,7 @@ from pathlib import Path
 
 from atrium.ingest.record_identity import record_identity
 from atrium.ledger.read_record_file import read_record_file
-from atrium.serve.dense_matrix_file import dense_matrix_file
+from atrium.server.drop_dense_matrix import drop_dense_matrix
 from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.index_conversation import index_conversation
 from atrium.server.inside_folder import inside_folder
@@ -40,4 +40,4 @@ def remove_unwanted(data: Path) -> None:
             for path in paths:
                 inside_folder(data, path).unlink()
         # A vector can spell out its text: the saved copy goes with the records.
-        dense_matrix_file(data).unlink(missing_ok=True)
+        drop_dense_matrix(data)

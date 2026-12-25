@@ -7,7 +7,7 @@ from atrium.ingest.record_identity import record_identity
 from atrium.ledger.read_record_file import read_record_file
 from atrium.review.review_ledger_file import review_ledger_file
 from atrium.review.review_states import review_states
-from atrium.serve.dense_matrix_file import dense_matrix_file
+from atrium.server.drop_dense_matrix import drop_dense_matrix
 from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.index_pending import index_pending
 from atrium.server.mark_pending import mark_pending
@@ -54,4 +54,4 @@ def apply_reviews(data: Path) -> None:
             finally:
                 connection.close()
             # A withdrawn record's vector must not stay in the saved matrix.
-            dense_matrix_file(data).unlink(missing_ok=True)
+            drop_dense_matrix(data)

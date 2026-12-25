@@ -96,17 +96,24 @@ def test_maintenance_refreshes_the_served_matrix_at_once(tmp_path, monkeypatch):
 def test_only_one_question_is_scored_at_a_time(tmp_path, reranker):
     server = EngineServer(filled(tmp_path / "data"))
     try:
+        lock = server.app.state.engine.lock
         asked = [
             threading.Thread(target=server.call, args=("context",), kwargs={"query": "beta"})
             for _ in range(3)
         ]
+        reranker.gate.clear()
         for one in asked:
             one.start()
+        # All three arrived: one holds the lock and is inside, two wait for it.
+        waited(lambda: lock._taken - lock._serving == 3 and reranker.inside == 1)
+        assert (reranker.inside, reranker.questions) == (1, 1)
+        reranker.gate.set()
         for one in asked:
             one.join(20)
         assert reranker.questions >= 3
         assert reranker.most == 1
     finally:
+        reranker.gate.set()
         server.stop()
 
 

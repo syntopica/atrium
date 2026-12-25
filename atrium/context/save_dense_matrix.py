@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from atrium.context.dense_matrix import DenseMatrix
+from atrium.context.partial_matrix_file import partial_matrix_file
 
 
 def save_dense_matrix(matrix: DenseMatrix, path: Path) -> None:
@@ -14,7 +15,7 @@ def save_dense_matrix(matrix: DenseMatrix, path: Path) -> None:
     The file is derived and per machine, like the index it copies: never sync
     it, rebuild it.
     """
-    partial = path.with_name(path.name + ".partial")
+    partial = partial_matrix_file(path)
     # Owner only, whatever the umask: a server keeps the vectors of memories here.
     partial.unlink(missing_ok=True)
     with open(partial, "wb", opener=lambda name, flags: os.open(name, flags, 0o600)) as handle:

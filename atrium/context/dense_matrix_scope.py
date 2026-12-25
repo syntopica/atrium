@@ -9,7 +9,8 @@ def dense_matrix_scope(matrix: DenseMatrix, *, curated: bool, workspace: str | N
     """Return a boolean mask with the same role and workspace rules as the SQL path.
 
     Curated notes ignore the workspace; history excludes notes, third-party
-    sources and unreviewed memories and, when scoped, keeps the workspace itself and everything under it.
+    sources and unreviewed memories and, when scoped, keeps the workspace itself
+    and everything under it.
     """
     if curated:
         notes: np.ndarray = matrix.roles == "note"

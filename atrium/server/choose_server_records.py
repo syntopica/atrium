@@ -18,11 +18,9 @@ def choose_server_records(
     priority = read_recipe_priority(data / "synthesis")
     sources = source_key_ids(data)
     choose = partial(choose_served_records, priority=priority)
-    return choose_reviewed_records(
-        records,
-        reviews,
-        lambda group: (
-            choose(group)
-            | choose([record for record in group if record.get("received_from") in sources])
-        ),
-    )
+
+    def among(group: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        held = list(group)
+        return choose(held) | choose([r for r in held if r.get("received_from") in sources])
+
+    return choose_reviewed_records(records, reviews, among)

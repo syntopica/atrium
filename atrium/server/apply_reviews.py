@@ -11,22 +11,26 @@ from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.index_pending import index_pending
 from atrium.server.mark_pending import mark_pending
 from atrium.server.publish_bytes_atomically import publish_bytes_atomically
+from atrium.server.read_applied_reviews import read_applied_reviews
 from atrium.store.open_store import open_store
 
 
 def apply_reviews(data: Path) -> None:
     """Index again each conversation holding a record whose decision changed.
 
-    The job keys come from the registry, because a withdrawn record left the
-    index and nothing there leads back to it. The journal names them before
-    the index changes, so a start after a crash finishes the work.
+    ``reviewed.json`` holds the decisions every index write reads, so the index
+    cannot disagree with it, however the ledger moves meanwhile. The journal
+    names the records before that file changes, so a start after a crash
+    finishes the work. The job keys come from the registry, because a withdrawn
+    record left the index and nothing there leads back to it. Without a readable
+    ``reviewed.json``, every hosted record is indexed again.
     """
     with hold_data_lock(data):
         states = review_states(review_ledger_file({"ATRIUM_STATE": str(data)}))
-        saved = data / "reviewed.json"
-        applied = json.loads(saved.read_bytes()) if saved.exists() else {}
-        changed = {record_id for record_id, _ in states.items() ^ applied.items()}
-        if changed:
+        applied = read_applied_reviews(data)
+        changed = {record_id for record_id, _ in states.items() ^ (applied or {}).items()}
+        reindex = applied is None or bool(changed)
+        if reindex:
             job_keys: dict[str, set[str]] = {}
             affected: set[str] = set()
             for path in (data / "synthesis" / "records").glob("*.json"):
@@ -36,12 +40,14 @@ def apply_reviews(data: Path) -> None:
                 conversation_id = record["conversation_id"]
                 job_keys.setdefault(conversation_id, set()).add(path.stem)
                 index_id = f"synthesis/{conversation_id}"
-                if record_identity(index_id, record["episode_id"]) in changed:
+                unknown = applied is None and "writer" in record
+                if unknown or record_identity(index_id, record["episode_id"]) in changed:
                     affected.add(conversation_id)
             mark_pending(data, records=[key for name in affected for key in job_keys[name]])
+        publish_bytes_atomically(data, data / "reviewed.json", json.dumps(states).encode())
+        if reindex:
             connection = open_store(data / "index.sqlite3")
             try:
                 index_pending(data, connection)
             finally:
                 connection.close()
-        publish_bytes_atomically(data, saved, json.dumps(states).encode())

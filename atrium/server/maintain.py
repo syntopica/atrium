@@ -8,8 +8,7 @@ from pathlib import Path
 
 from atrium.erase.erased_conversations_file import erased_conversations_file
 from atrium.forget.forget_ledger_file import forget_ledger_file
-from atrium.review.review_ledger_file import review_ledger_file
-from atrium.server.apply_reviews import apply_reviews
+from atrium.server.apply_reviews_when_changed import apply_reviews_when_changed
 from atrium.server.apply_when_changed import apply_when_changed
 from atrium.server.embed_received import embed_received
 from atrium.server.rebuild_index import rebuild_index
@@ -25,12 +24,11 @@ def maintain(data: Path, engine_lock: threading.Lock, words_only: bool) -> None:
     """
     ledger = forget_ledger_file({"ATRIUM_STATE": str(data)})
     removals = [ledger, erased_conversations_file(data)]
-    reviews = [review_ledger_file({"ATRIUM_STATE": str(data)})]
     recipes = data / "synthesis" / "active-recipe.json"
     steps: list[tuple[str, Callable[[], object]]] = [
         ("replay", partial(replay_pending, data)),
         ("removals", partial(apply_when_changed, data, "removals", removals, remove_unwanted)),
-        ("reviews", partial(apply_when_changed, data, "reviews", reviews, apply_reviews)),
+        ("reviews", partial(apply_reviews_when_changed, data)),
         ("recipes", partial(apply_when_changed, data, "recipes", [recipes], rebuild_index)),
     ]
     if not words_only:

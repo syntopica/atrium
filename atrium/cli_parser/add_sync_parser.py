@@ -14,7 +14,9 @@ def add_sync_parser(subcommands: SubParsers) -> None:
         action="store_true",
         help="Allow removing more than a tenth of the server's pages",
     )
-    sync.add_argument("--full", action="store_true", help="Read and compare every record")
+    sync.add_argument(
+        "--full", action="store_true", help="Compare every record, receive hosted ones again"
+    )
     sync.add_argument("--limit", type=positive_limit, help="Most records to send in this pass")
     sync.add_argument(
         "--export",

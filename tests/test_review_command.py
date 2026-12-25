@@ -78,6 +78,22 @@ def test_review_lists_what_waits_as_quoted_data(computer, server, capsys):
     assert "\nnext line" not in output
 
 
+def test_review_prints_one_quoted_line_per_field(computer, server, capsys):
+    remembered(server, session_key(server), summary="One.\nTwo.", facts=["a\nb"], open_ends=["c"])
+    computer.sync()
+    capsys.readouterr()
+
+    _review(computer)
+
+    quoted = [line for line in capsys.readouterr().out.splitlines() if line.startswith(">")]
+    assert quoted == [
+        "> title: Kettle shelf",
+        "> summary: One.\\nTwo.",
+        "> fact: a\\nb",
+        "> open end: c",
+    ]
+
+
 def test_accepting_on_the_source_computer_reaches_the_server_at_the_next_sync(
     computer, server, capsys
 ):

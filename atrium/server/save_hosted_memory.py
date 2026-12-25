@@ -34,6 +34,12 @@ def save_hosted_memory(
         InvalidSynthesisError: the statement is not the four memory fields.
         HostedRefusalError: the project is unclear, or the owner keeps this statement out.
     """
+    try:
+        json.dumps(payload, ensure_ascii=False).encode()
+    except UnicodeEncodeError as error:
+        raise HostedRefusalError(
+            "it holds text that cannot be stored (a lone surrogate)"
+        ) from error
     # Redacted as a computer would send it, so a secret split over two fields is not stored.
     output = redact_output(remember_payload(payload))
     if output is None:

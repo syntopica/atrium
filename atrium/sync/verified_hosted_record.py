@@ -41,6 +41,8 @@ def verified_hosted_record(record: Any) -> dict[str, Any]:
         )
         and isinstance(workspace, str)
         and isinstance(authored_at, str)
+        # The date is not hashed, and fromisoformat takes any character as its separator.
+        and authored_at.isprintable()
     ):
         raise refused
     datetime.fromisoformat(authored_at)

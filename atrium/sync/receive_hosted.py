@@ -32,20 +32,28 @@ def receive_hosted(
         store.close()
     forgotten = forgotten_ids(forget_ledger_file())
     reviews = review_states(review_ledger_file())
-    restarted = False
+    refused = SyncError("the server's answer to the hosted memories is not understood")
+    restarted = passed = False
     while True:
         after = memory.hosted_after
         answer = server_request(connection, "GET", f"/sync/hosted?after={after}")
         last = answer.get("last") if isinstance(answer, dict) else None
         items = answer.get("records") if isinstance(answer, dict) else None
-        if not isinstance(last, int) or not isinstance(items, list) or (items and last <= after):
-            raise SyncError("the server's answer to the hosted memories is not understood")
+        # The server takes a position of 18 digits at most: a longer one must never be saved.
+        if type(last) is not int or not 0 <= last < 10**18 or not isinstance(items, list):
+            raise refused
+        if items and last <= after:
+            raise refused
         if last < after:
             # The server was restored from an older copy: read it all again, once.
             if restarted:
-                raise SyncError("the server's answer to the hosted memories is not understood")
-            restarted, memory.hosted_after = True, 0
+                raise refused
+            restarted, passed, memory.hosted_after = True, False, 0
             continue
+        # An answer without records was read to the end, so only one in a row can move.
+        if passed and not items and last > after:
+            raise refused
+        passed = not items and last > after
         for item in items:
             received = item.get("record") if isinstance(item, dict) else None
             keep_hosted_record(
@@ -57,8 +65,9 @@ def receive_hosted(
                 reviews=reviews,
                 report=report,
             )
-        if last != after:
-            memory.hosted_after = last
+        memory.hosted_after = last
+        # A position that moved without records is saved once the next answer is good.
+        if items or last == after:
             memory.save()
-        elif not items:
+        if not items and last == after:
             return

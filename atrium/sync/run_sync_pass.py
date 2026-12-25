@@ -43,8 +43,8 @@ def run_sync_pass(
     listed: dict[str, str] = {}
     pages: dict[str, ExportedPage] = {}
     report = SyncReport()
-    # A position belongs to one server.
-    if server_id != memory.server_id:
+    # A position belongs to one server, and ``full`` recovers from one restored from a backup.
+    if full or server_id != memory.server_id:
         memory.hosted_after = 0
     # First, so what a hosted session saved is here before anything is read to be sent.
     receive_hosted(connection, state, index, memory, report)

@@ -16,7 +16,7 @@ from atrium.synthesize.record_path import record_path
 
 def wanted_records(data: Path, digests: dict[str, str], key: AccessKey) -> list[str]:
     """Return the keys that are missing, or differ and ``key`` could replace."""
-    forgotten, excluded = read_unwanted(data)
+    forgotten, excluded, _ = read_unwanted(data)
     sources = source_key_ids(data)
     wanted = []
     for job_key, digest in digests.items():

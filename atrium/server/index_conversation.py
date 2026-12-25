@@ -1,6 +1,7 @@
 """Index one conversation whole, from the records the server stores."""
 
 import sqlite3
+from collections.abc import Mapping
 from pathlib import Path
 
 from atrium.ingest.record_identity import record_identity
@@ -23,10 +24,10 @@ def index_conversation(
     connection: sqlite3.Connection,
     conversation_id: str,
     job_keys: set[str],
-    unwanted: tuple[frozenset[str], frozenset[str]] | None = None,
+    unwanted: tuple[frozenset[str], frozenset[str], Mapping[str, str]] | None = None,
 ) -> None:
     """Write the episodes of ``job_keys`` and of the keys already indexed; the caller commits."""
-    forgotten, excluded = unwanted or read_unwanted(data)
+    forgotten, excluded, reviews = unwanted or read_unwanted(data)
     registry = data / "synthesis"
     index_id = f"synthesis/{conversation_id}"
     indexed = connection.execute(load_sql("server/conversation_job_keys"), (index_id,))
@@ -39,14 +40,14 @@ def index_conversation(
                 records.append(record)
     chosen = [
         record
-        for record in choose_server_records(data, records).values()
+        for record in choose_server_records(data, records, reviews).values()
         if record_identity(index_id, record["episode_id"]) not in forgotten
     ]
-    rows = [row for r in chosen for row in to_synthesis_records(r, r.get("workspace"))]
+    rows = [row for r in chosen for row in to_synthesis_records(r, r.get("workspace"), reviews)]
     write_conversation(connection, index_id, rows)
     if rows:
         revision = Revision(rows_sha256(rows), rows[-1].workspace, "indexed")
         upsert_revision(connection, index_id, "synthesis", revision)
     else:
         connection.execute(load_sql("store/delete_revision"), (index_id,))
-    write_declarations(connection, index_id, supersession_rows(chosen))
+    write_declarations(connection, index_id, supersession_rows(chosen, reviews))

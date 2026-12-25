@@ -32,7 +32,10 @@ def run_search(index: Path, query: str, limit: int, lane: str, project: Path | N
         return 0
     for position, hit in enumerate(hits, start=1):
         stamp = (hit.authored_at or "")[:10]
-        origin = "  UNTRUSTED THIRD-PARTY TEXT" if hit.role == "source" else ""
+        origin = {
+            "source": "  UNTRUSTED THIRD-PARTY TEXT",
+            "unreviewed": "  unreviewed: not accepted by the owner",
+        }.get(hit.role, "")
         print(
             f"\n  [{position}] {hit.provider} {stamp}  "
             f"score={hit.score:.3f} lane={hit.lane}{origin}"

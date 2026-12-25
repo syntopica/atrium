@@ -6,6 +6,7 @@ def trust_for_role(role: str) -> str:
     return {
         "note": "curated",
         "source": "untrusted",
+        "unreviewed": "unreviewed",
         "user": "history",
         "assistant": "history",
         "episode": "synthesized",

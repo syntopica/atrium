@@ -17,7 +17,8 @@ def remove_unwanted(data: Path) -> None:
     In that order a crash leaves the files, and the next scan finds them again.
     """
     with hold_data_lock(data):
-        unwanted = forgotten, excluded = read_unwanted(data)
+        unwanted = read_unwanted(data)
+        forgotten, excluded, _ = unwanted
         doomed: dict[str, list[Path]] = {}
         for path in (data / "synthesis" / "records").glob("*.json"):
             record = read_record_file(path)

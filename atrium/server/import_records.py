@@ -35,7 +35,7 @@ def import_records(
     results: dict[str, str] = {}
     with hold_data_lock(data):
         mark_pending(data, records=[r.job_key for r in records if valid_job_key(r.job_key)])
-        forgotten, excluded = read_unwanted(data)
+        forgotten, excluded, _ = read_unwanted(data)
         sources = source_key_ids(data)
         for exported in records:
             name = exported.job_key if valid_job_key(exported.job_key) else ""

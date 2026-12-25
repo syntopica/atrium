@@ -2,10 +2,10 @@
 
 
 def context_scope(curated: bool, workspace: str | None) -> tuple[str, tuple[str, ...]]:
-    """Keep curated notes independent of workspaces and exclude third-party text."""
+    """Keep curated notes independent of workspaces and exclude untrusted text."""
     if curated:
         return " AND r.role = 'note'", ()
-    scope = " AND r.role NOT IN ('source', 'note')"
+    scope = " AND r.role NOT IN ('source', 'note', 'unreviewed')"
     if workspace is None:
         return scope, ()
     prefix = workspace.rstrip("/") + "/"

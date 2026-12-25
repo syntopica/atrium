@@ -1,15 +1,19 @@
 """Turn one synthesis-registry record into retrievable index records."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
+from types import MappingProxyType
 from typing import Any
 
 from atrium.ingest.join_output_parts import join_output_parts
 from atrium.ingest.record_identity import record_identity
 from atrium.record import Record
+from atrium.review.reviewed_role import reviewed_role
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 
 
-def to_synthesis_records(record: dict[str, Any], workspace: str | None) -> Iterator[Record]:
+def to_synthesis_records(
+    record: dict[str, Any], workspace: str | None, reviews: Mapping[str, str] = MappingProxyType({})
+) -> Iterator[Record]:
     """Yield one index record per synthesized episode.
 
     The index-side conversation id is namespaced (`synthesis/<source id>`):
@@ -28,10 +32,14 @@ def to_synthesis_records(record: dict[str, Any], workspace: str | None) -> Itera
     The text is redacted like a note's: model output paraphrases what the
     transcript held, and 80 served records still carried credential values on
     2026-11-05 although every output surface redacts too.
+
+    The role comes from ``reviews``: without them a hosted record is
+    ``unreviewed``, and a withdrawn one yields nothing.
     """
     output = record.get("output") or {}
     text = redact_sensitive_text(join_output_parts(output))
-    if not text:
+    role = reviewed_role(record, reviews)
+    if not text or role is None:
         return
     conversation_id = f"synthesis/{record['conversation_id']}"
     yield Record(
@@ -40,7 +48,7 @@ def to_synthesis_records(record: dict[str, Any], workspace: str | None) -> Itera
         conversation_id=conversation_id,
         source_sha256=record["job_key"],
         provider="synthesis",
-        role="synthesis",
+        role=role,
         text=text,
         authored_at=record.get("authored_at"),
         workspace=workspace,

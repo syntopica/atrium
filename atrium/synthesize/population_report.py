@@ -1,9 +1,12 @@
 """What each synthesis population holds, and how much of it the index serves."""
 
+from collections.abc import Mapping
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 from atrium.ingest.record_identity import record_identity
+from atrium.review.reviewed_role import reviewed_role
 from atrium.synthesize.choose_served_records import choose_served_records
 from atrium.synthesize.read_recipe_priority import read_recipe_priority
 from atrium.synthesize.read_records import read_records
@@ -14,6 +17,7 @@ def population_report(
     indexed_episodes: set[str] | None = None,
     excluded_conversations: frozenset[str] | set[str] = frozenset(),
     forgotten: frozenset[str] = frozenset(),
+    reviews: Mapping[str, str] = MappingProxyType({}),
 ) -> list[dict[str, Any]]:
     """Return one row per population: records, episodes, intended, indexed.
 
@@ -34,7 +38,8 @@ def population_report(
     not intended: the synthesis ingest drops them on purpose, and counting them
     would print a deliberate exclusion as drift. ``excluded`` says how many.
     Episodes whose index record the forget ledger holds (``forgotten``, record
-    ids) are left out the same way and counted as ``forgotten``.
+    ids) are left out the same way and counted as ``forgotten``. A record
+    ``reviews`` withdrew is not intended either.
     """
     if not (registry / "records").is_dir():
         return []
@@ -56,6 +61,8 @@ def population_report(
             in forgotten
         ):
             dropped.setdefault(model, set()).add(record["episode_id"])
+            continue
+        if reviewed_role(record, reviews) is None:
             continue
         projections.append(
             {"episode_id": record["episode_id"], "model_requested": record.get("model_requested")}

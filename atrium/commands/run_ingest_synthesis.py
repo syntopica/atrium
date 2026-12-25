@@ -6,6 +6,8 @@ from atrium.forget.forget_ledger_file import forget_ledger_file
 from atrium.forget.forgotten_ids import forgotten_ids
 from atrium.ingest.supersession_rows import supersession_rows
 from atrium.record import Record
+from atrium.review.review_ledger_file import review_ledger_file
+from atrium.review.review_states import review_states
 from atrium.store.delete_absent_conversations import delete_absent_conversations
 from atrium.store.delete_absent_revisions import delete_absent_revisions
 from atrium.store.open_store import open_store
@@ -37,13 +39,10 @@ def run_ingest_synthesis(index: Path) -> int:
     from atrium.ingest.conversation_workspaces import conversation_workspaces
     from atrium.ingest.rows_sha256 import rows_sha256
     from atrium.ingest.to_synthesis_records import to_synthesis_records
-    from atrium.synthesize.active_recipe_priority import active_recipe_priority
-    from atrium.synthesize.choose_served_records import choose_served_records
-    from atrium.synthesize.read_records import read_records
+    from atrium.synthesize.read_chosen_records import read_chosen_records
 
-    chosen = choose_served_records(
-        read_records(default_registry()), active_recipe_priority(default_registry())
-    )
+    reviews = review_states(review_ledger_file())
+    chosen = read_chosen_records(default_registry(), reviews)
 
     connection = open_store(index)
     total = 0
@@ -88,7 +87,7 @@ def run_ingest_synthesis(index: Path) -> int:
                 if record["conversation_id"] in workspaces
                 else canonical_workspace(record.get("workspace"))
             )
-            for row in to_synthesis_records(record, workspace):
+            for row in to_synthesis_records(record, workspace, reviews):
                 if row.record_id in forgotten:
                     continue
                 by_conversation.setdefault(row.conversation_id, []).append(row)
@@ -106,7 +105,7 @@ def run_ingest_synthesis(index: Path) -> int:
                 total += max(written, 0)
             removed = delete_absent_conversations(connection, "synthesis", seen)
             delete_absent_revisions(connection, "synthesis", seen)
-            replace_supersessions(connection, supersession_rows(chosen.values()))
+            replace_supersessions(connection, supersession_rows(chosen.values(), reviews))
     finally:
         connection.close()
     swept = f", {removed} absent removed" if removed else ""

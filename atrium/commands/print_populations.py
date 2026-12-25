@@ -4,6 +4,8 @@ from pathlib import Path
 
 from atrium.forget.forget_ledger_file import forget_ledger_file
 from atrium.forget.forgotten_ids import forgotten_ids
+from atrium.review.review_ledger_file import review_ledger_file
+from atrium.review.review_states import review_states
 from atrium.synthesize.default_registry import default_registry
 
 
@@ -25,6 +27,7 @@ def print_populations(
         indexed_episodes,
         excluded_conversations,
         forgotten_ids(forget_ledger_file()),
+        review_states(review_ledger_file()),
     )
     if not rows:
         return

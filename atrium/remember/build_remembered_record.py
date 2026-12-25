@@ -13,13 +13,18 @@ from atrium.synthesize.synthesis_schema import OUTPUT_SCHEMA_VERSION
 
 
 def build_remembered_record(
-    output: dict[str, Any], workspace: str | None, supersedes: list[str], authored_at: str
+    output: dict[str, Any],
+    workspace: str | None,
+    supersedes: list[str],
+    authored_at: str,
+    writer: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Return the record dict; every string is redacted, as a session record's is.
 
     The statement comes from a model's own words, not from the archive, so it
     would otherwise bypass the exporter's redaction. ``supersedes`` names the
     index records this statement replaces; they stay searchable as history.
+    ``writer`` (``key`` and ``name``) marks a statement a hosted session saved.
     """
     redacted = {
         "title": redact_sensitive_text(output["title"]),
@@ -29,8 +34,9 @@ def build_remembered_record(
     }
     output_json = json.dumps(redacted, ensure_ascii=False, sort_keys=True)
     targets = sorted(set(supersedes))
-    conversation_id = remembered_conversation_id(workspace, output_json, targets)
-    return {
+    writer_id = None if writer is None else writer["key"]
+    conversation_id = remembered_conversation_id(workspace, output_json, targets, writer_id)
+    record = {
         "job_key": conversation_id[:32],
         "conversation_id": conversation_id,
         "source": "remember",
@@ -52,3 +58,4 @@ def build_remembered_record(
         "output": redacted,
         "output_sha256": hashlib.sha256(output_json.encode()).hexdigest(),
     }
+    return record if writer is None else {**record, "writer": writer}

@@ -10,6 +10,9 @@ from atrium.curate.normalized_claim import normalized_claim
 from atrium.curate.record_facts import record_facts
 from atrium.curate.runtime_debris import runtime_debris
 from atrium.curate.screening_report import ScreeningReport
+from atrium.review.review_ledger_file import review_ledger_file
+from atrium.review.review_states import review_states
+from atrium.review.reviewed_role import reviewed_role
 from atrium.synthesize.read_records import read_records
 
 
@@ -24,7 +27,11 @@ def screen_registry(registry: Path) -> ScreeningReport:
     quarantined: list[dict[str, str]] = []
     reasons: Counter[str] = Counter()
     records = facts = 0
+    reviews = review_states(review_ledger_file())
     for record in read_records(registry):
+        # A claim from a memory nobody accepted must not be proposed for the brain.
+        if reviewed_role(record, reviews) != "synthesis":
+            continue
         records += 1
         job_key = record.get("job_key", "")
         episode_id = record.get("episode_id", "")

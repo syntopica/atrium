@@ -1,5 +1,7 @@
 """The session record passes through the archive's redaction policy."""
 
+import pytest
+
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 
 
@@ -50,5 +52,39 @@ def test_an_atrium_key_is_redacted_and_tool_names_are_not() -> None:
         "atrium_context atrium_remember "
         "atrium_context_is_built_from_the_records_of_one_ok "
         "atrium_the_name_of_a_long_ordinary_identifier_x_ok"
+    )
+    assert redact_sensitive_text(text) == text
+
+
+_KEY_BODY = "aB3_-" * 8 + "xYz"
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (r"line\n", ""),
+        (r"line\t", ""),
+        (r"line\r", ""),
+        (r"line\u0022", ""),
+        ("_", "_"),
+        ("__", "__"),
+        ("-", "-"),
+        ("", "-suffix"),
+        ("", "_suffix"),
+        ("", "Zz9"),
+    ],
+)
+def test_an_atrium_key_is_redacted_whatever_touches_it(before: str, after: str) -> None:
+    for body in (_KEY_BODY, "A" * 43):
+        out = redact_sensitive_text(before + "atrium_" + body + after)
+        assert out.startswith(before + "[REDACTED:token]")
+        assert body[:8] not in out
+        assert redact_sensitive_text(out) == out
+
+
+def test_long_lowercase_atrium_identifiers_stay() -> None:
+    text = (
+        r"atrium_remember_payload_with_a_long_descriptive_function_name "
+        r"_atrium_context_ \natrium_remember"
     )
     assert redact_sensitive_text(text) == text

@@ -13,6 +13,7 @@ from atrium.server.mark_pending import mark_pending
 from atrium.server.may_replace import may_replace
 from atrium.server.publish_bytes_atomically import publish_bytes_atomically
 from atrium.server.read_unwanted import read_unwanted
+from atrium.server.source_key_ids import source_key_ids
 from atrium.server.valid_job_key import valid_job_key
 from atrium.server.valid_record import valid_record
 from atrium.sync.exported_record import ExportedRecord
@@ -35,6 +36,7 @@ def import_records(
     with hold_data_lock(data):
         mark_pending(data, records=[r.job_key for r in records if valid_job_key(r.job_key)])
         forgotten, excluded = read_unwanted(data)
+        sources = source_key_ids(data)
         for exported in records:
             name = exported.job_key if valid_job_key(exported.job_key) else ""
             if not valid_record(exported):
@@ -53,8 +55,9 @@ def import_records(
             if stored is not None:
                 held = ExportedRecord(name, stored, stored.get("workspace"))
                 if record_digest(held) == record_digest(exported):
-                    # Only the source may replace what another key sent: it takes it over.
-                    if may_replace(stored, key) and stored.get("received_from") != key.key_id:
+                    # The source takes over what no source key, present or revoked, sent.
+                    owner = stored.get("received_from")
+                    if may_replace(stored, key) and owner != key.key_id and owner not in sources:
                         document = {**stored, "received_from": key.key_id}
                         content = json.dumps(document, ensure_ascii=False, sort_keys=True).encode()
                         publish_bytes_atomically(data, path, content)

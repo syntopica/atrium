@@ -58,5 +58,14 @@ def rows(index):
         connection.close()
 
 
+def marks(index):
+    """The supersession table."""
+    connection = open_store(index)
+    try:
+        return connection.execute(load_test_sql("server/supersessions")).fetchall()
+    finally:
+        connection.close()
+
+
 def found(index, word):
     return [row for row in rows(index) if word in row[1]]

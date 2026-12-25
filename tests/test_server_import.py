@@ -5,8 +5,7 @@ import threading
 from dataclasses import replace
 
 import pytest
-from load_test_sql import load_test_sql
-from server_memory import PROJECT, access_key, exported, found, rows, send
+from server_memory import PROJECT, access_key, exported, found, marks, rows, send
 
 from atrium.ingest.record_identity import record_identity
 from atrium.server import index_pending as pending
@@ -16,7 +15,6 @@ from atrium.server.maintain import maintain
 from atrium.server.remove_unwanted import remove_unwanted
 from atrium.server.valid_job_key import valid_job_key
 from atrium.server.wanted_records import wanted_records
-from atrium.store.open_store import open_store
 from atrium.sync.record_digest import record_digest
 
 FORGET = {"record_id": record_identity("synthesis/conv", "conv-ep-1"), "event": "forget"}
@@ -111,11 +109,7 @@ def test_a_replaced_record_drops_the_mark_it_no_longer_declares(data):
 
     send(data, [exported("new")])
 
-    connection = open_store(_index(data))
-    try:
-        assert connection.execute(load_test_sql("server/supersessions")).fetchall() == []
-    finally:
-        connection.close()
+    assert marks(_index(data)) == []
 
 
 def test_a_memory_a_hosted_session_wrote_is_never_replaced(data):
@@ -308,14 +302,114 @@ def test_a_correction_marks_what_it_supersedes(data):
     new.record["supersedes"] = [target]
     send(data, [old, new])
 
-    def marks():
-        connection = open_store(_index(data))
-        try:
-            return connection.execute(load_test_sql("server/supersessions")).fetchall()
-        finally:
-            connection.close()
-
-    assert marks() == [(target, record_identity("synthesis/new", "new-ep-1"))]
+    by = record_identity("synthesis/new", "new-ep-1")
+    assert marks(_index(data)) == [(target, by, "2026-10-01T00:00:00Z")]
     _ledger(data, {"record_id": record_identity("synthesis/new", "new-ep-1"), "event": "forget"})
     remove_unwanted(data)
-    assert marks() == []
+    assert marks(_index(data)) == []
+
+
+@pytest.mark.parametrize("order", ["valid first", "invalid first"])
+def test_an_invalid_item_does_not_hide_the_answer_for_the_same_key(data, order):
+    good, bad = exported("conv"), exported("conv")
+    bad.record["output"] = "text"
+    batch = [good, bad] if order == "valid first" else [bad, good]
+
+    assert send(data, batch) == {good.job_key: "stored"}
+
+
+def test_a_job_key_that_is_no_job_key_is_not_echoed(data):
+    record = exported("conv")
+
+    assert send(data, [replace(record, job_key="\ud800")]) == {"": "invalid"}
+
+
+def test_only_the_source_may_send_a_memory_with_a_writer(data):
+    record = exported("conv")
+    record.record["writer"] = "phone"
+    other = access_key("other", source=False)
+
+    assert send(data, [record], other) == {record.job_key: "invalid"}
+    assert _records(data) == []
+    assert send(data, [record], access_key()) == {record.job_key: "stored"}
+    assert send(data, [record], other) == {record.job_key: "held"}
+
+
+def _moved(conversation_id, record):
+    """``record`` as it would be under another conversation, with the same job key."""
+    document = {**record.record, "conversation_id": conversation_id}
+    return replace(record, record=document)
+
+
+def test_the_source_takes_a_key_stored_under_another_episode(data):
+    other = access_key("other", source=False)
+    first = exported("wrong")
+    send(data, [first], other)
+    second = _moved("right", first)
+
+    assert send(data, [second], access_key()) == {first.job_key: "stored"}
+    assert [row[0] for row in rows(_index(data))] == ["synthesis"]
+    assert rows(_index(data))[0][4].startswith(record_identity("synthesis/right", "wrong-ep-1"))
+    assert send(data, [first], other) == {first.job_key: "invalid"}
+
+
+def test_a_crash_while_a_key_moves_leaves_neither_conversation_stale(data, monkeypatch):
+    first = exported("wrong")
+    send(data, [first])
+    real = pending.index_conversation
+    monkeypatch.setattr(pending, "index_conversation", lambda *args: (_ for _ in ()).throw(OSError))
+    with pytest.raises(OSError):
+        send(data, [_moved("right", first)])
+    monkeypatch.setattr(pending, "index_conversation", real)
+
+    maintain(data, threading.Lock(), words_only=True)
+
+    (row,) = rows(_index(data))
+    assert row[4].startswith(record_identity("synthesis/right", "wrong-ep-1"))
+
+
+def test_nobody_moves_the_key_of_a_memory_with_a_writer(data):
+    first = exported("conv")
+    first.record["writer"] = "phone"
+    send(data, [first])
+
+    assert send(data, [_moved("other", first)]) == {first.job_key: "invalid"}
+
+
+def test_the_source_becomes_the_owner_of_what_it_also_holds(data):
+    other, source = access_key("other", source=False), access_key()
+    record = exported("conv")
+    digests = {record.job_key: record_digest(record)}
+    send(data, [record], other)
+    assert wanted_records(data, digests, source) == [record.job_key]
+
+    assert send(data, [record], source) == {record.job_key: "held"}
+
+    assert wanted_records(data, digests, source) == []
+    changed = exported("conv", project="elsewhere")
+    assert send(data, [changed], other) == {record.job_key: "held"}
+
+
+def test_one_failing_step_does_not_stop_a_removal(data):
+    record = exported("conv")
+    send(data, [record])
+    _ledger(data, FORGET)
+    (data / "unindexed.json").write_text("damaged")
+
+    maintain(data, threading.Lock(), words_only=True)
+
+    assert _records(data) == []
+
+
+def test_a_failing_removal_does_not_stop_the_recipes(data, monkeypatch):
+    from atrium.server import maintain as module
+
+    ran = []
+    monkeypatch.setattr(module, "remove_unwanted", lambda _: (_ for _ in ()).throw(OSError))
+    monkeypatch.setattr(module, "rebuild_index", ran.append)
+    _ledger(data, FORGET)
+    import_source_file(data, "recipes", b'{"model_priority": []}')
+
+    maintain(data, threading.Lock(), words_only=True)
+
+    assert ran == [data]

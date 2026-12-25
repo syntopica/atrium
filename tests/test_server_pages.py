@@ -123,6 +123,11 @@ def test_the_list_asks_for_the_missing_and_the_changed_pages(data):
     assert result == {"wanted": ["brain/old.md", "brain/new.md"], "removed": []}
 
 
+@pytest.mark.parametrize("name", ["synthesis/x.md", "../x.md", "\ud800/b.md", "a b/x.md", "x.md"])
+def test_a_page_of_a_provider_that_is_never_stored_is_not_asked_for(data, name):
+    assert _call(data, list_pages, {name: _digest()}, False) == {"wanted": [], "removed": []}
+
+
 def test_a_list_that_removes_more_than_a_tenth_changes_nothing(data):
     pages = [_page(f"p{number:02}.md", f"page number {number}") for number in range(20)]
     _call(data, import_pages, pages)

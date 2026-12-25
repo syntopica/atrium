@@ -17,7 +17,7 @@ def index_pending(data: Path, connection: sqlite3.Connection) -> None:
     if not journal.exists():
         return
     pending = json.loads(journal.read_bytes())
-    conversations: dict[str, set[str]] = {}
+    conversations: dict[str, set[str]] = {name: set() for name in pending["conversations"]}
     for job_key in pending["records"]:
         record = read_record_file(record_path(data / "synthesis", job_key))
         if record is not None:

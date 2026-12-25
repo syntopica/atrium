@@ -8,13 +8,13 @@ from atrium.ingest.rows_sha256 import rows_sha256
 from atrium.ingest.supersession_rows import supersession_rows
 from atrium.ingest.to_synthesis_records import to_synthesis_records
 from atrium.ledger.read_record_file import read_record_file
+from atrium.server.choose_server_records import choose_server_records
 from atrium.server.read_unwanted import read_unwanted
+from atrium.server.write_declarations import write_declarations
 from atrium.sql.load_sql import load_sql
 from atrium.store.revision import Revision
 from atrium.store.upsert_revision import upsert_revision
 from atrium.store.write_conversation import write_conversation
-from atrium.synthesize.choose_served_records import choose_served_records
-from atrium.synthesize.read_recipe_priority import read_recipe_priority
 from atrium.synthesize.record_path import record_path
 
 
@@ -39,15 +39,14 @@ def index_conversation(
                 records.append(record)
     chosen = [
         record
-        for record in choose_served_records(records, read_recipe_priority(registry)).values()
+        for record in choose_server_records(data, records).values()
         if record_identity(index_id, record["episode_id"]) not in forgotten
     ]
     rows = [row for r in chosen for row in to_synthesis_records(r, r.get("workspace"))]
-    connection.execute(load_sql("server/delete_conversation_supersessions"), (index_id,))
     write_conversation(connection, index_id, rows)
     if rows:
         revision = Revision(rows_sha256(rows), rows[-1].workspace, "indexed")
         upsert_revision(connection, index_id, "synthesis", revision)
     else:
         connection.execute(load_sql("store/delete_revision"), (index_id,))
-    connection.executemany(load_sql("store/insert_supersession"), supersession_rows(chosen))
+    write_declarations(connection, index_id, supersession_rows(chosen))

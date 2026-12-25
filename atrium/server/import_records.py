@@ -31,14 +31,14 @@ def import_records(
     ``held`` changes no file: the server has this record already, or has another
     one that ``key`` may not replace. Its conversation is indexed all the same.
     """
-    results = {}
+    results: dict[str, str] = {}
     with hold_data_lock(data):
         mark_pending(data, records=[r.job_key for r in records if valid_job_key(r.job_key)])
         forgotten, excluded = read_unwanted(data)
         for exported in records:
-            name = exported.job_key if isinstance(exported.job_key, str) else ""
+            name = exported.job_key if valid_job_key(exported.job_key) else ""
             if not valid_record(exported):
-                results[name] = "invalid"
+                results.setdefault(name, "invalid")
                 continue
             record = exported.record
             identity = (record["conversation_id"], record["episode_id"])
@@ -53,15 +53,28 @@ def import_records(
             if stored is not None:
                 held = ExportedRecord(name, stored, stored.get("workspace"))
                 if record_digest(held) == record_digest(exported):
+                    # Only the source may replace what another key sent: it takes it over.
+                    if may_replace(stored, key) and stored.get("received_from") != key.key_id:
+                        document = {**stored, "received_from": key.key_id}
+                        content = json.dumps(document, ensure_ascii=False, sort_keys=True).encode()
+                        publish_bytes_atomically(data, path, content)
                     results[name] = "held"
                     continue
-                # A job key names one episode for good.
-                if (stored.get("conversation_id"), stored.get("episode_id")) != identity:
-                    results[name] = "invalid"
+            # A server set up again gets hosted memories back from the source alone.
+            if "writer" in record and not key.source:
+                results.setdefault(name, "invalid")
+                continue
+            if stored is not None:
+                moved = (stored.get("conversation_id"), stored.get("episode_id")) != identity
+                # For every other key a job key names one episode for good.
+                if moved and (not key.source or "writer" in stored):
+                    results.setdefault(name, "invalid")
                     continue
                 if not may_replace(stored, key):
                     results[name] = "held"
                     continue
+                if moved:
+                    mark_pending(data, conversations=[stored["conversation_id"]])
             document = {**record, "workspace": exported.project, "received_from": key.key_id}
             content = json.dumps(document, ensure_ascii=False, sort_keys=True).encode()
             publish_bytes_atomically(data, path, content)

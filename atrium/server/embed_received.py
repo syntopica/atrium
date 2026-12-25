@@ -34,7 +34,7 @@ def embed_received(data: Path, engine_lock: threading.Lock) -> int:
         embedder = Embedder(batch=True)
         written = 0
         for start in range(0, len(ids), 32):
-            with engine_lock, hold_data_lock(data):
+            with hold_data_lock(data), engine_lock:
                 batch = json.dumps(ids[start : start + 32])
                 found = connection.execute(load_sql("server/texts_of_records"), (batch,)).fetchall()
                 if not found:

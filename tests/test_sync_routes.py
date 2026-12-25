@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import json
 import time
 from dataclasses import asdict
 
@@ -123,6 +124,24 @@ def test_pages_are_listed_and_sent(call, data):
     assert len(found(data / "index.sqlite3", "kettle")) == 1
     refused = call("POST", "/sync/pages/list", json={"pages": {}, "confirm_removal": False})
     assert (refused.status_code, refused.json()) == (409, {"would_remove": 1})
+
+
+def test_a_lone_surrogate_does_not_cost_the_answer(call):
+    record = json.dumps(asdict(exported("conv"))).encode()
+    body = b'{"records": [{"job_key": "\\ud800"}, ' + record + b"]}"
+
+    response = call("POST", "/sync/records", content=body)
+
+    assert response.status_code == 200
+    assert response.json()["results"] == {"": "invalid", exported("conv").job_key: "stored"}
+
+
+def test_a_lone_surrogate_in_a_page_list_is_not_wanted(call):
+    body = b'{"pages": {"\\ud800/b.md": "0"}, "confirm_removal": false}'
+
+    response = call("POST", "/sync/pages/list", content=body)
+
+    assert (response.status_code, response.json()) == (200, {"wanted": [], "removed": []})
 
 
 def test_a_forget_ledger_removes_records_in_the_background(call, data):

@@ -29,7 +29,9 @@ def wanted_records(data: Path, digests: dict[str, str], key: AccessKey) -> list[
             if record_id in forgotten or conversation_id in excluded:
                 continue
             held = ExportedRecord(job_key, stored, stored.get("workspace"))
-            if record_digest(held) == digest or not may_replace(stored, key):
+            # The source is asked for what another key sent, to take it over.
+            settled = record_digest(held) == digest and stored.get("received_from") == key.key_id
+            if settled or not may_replace(stored, key):
                 continue
         wanted.append(job_key)
     return wanted

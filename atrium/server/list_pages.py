@@ -11,6 +11,7 @@ from atrium.server.inside_folder import inside_folder
 from atrium.server.mark_pending import mark_pending
 from atrium.server.page_files import page_files
 from atrium.server.valid_page_path import valid_page_path
+from atrium.server.valid_provider_name import valid_provider_name
 
 
 def list_pages(
@@ -34,7 +35,8 @@ def list_pages(
         wanted = [
             name
             for name, digest in listed.items()
-            if valid_page_path(name.partition("/")[2])
+            if valid_provider_name(name.partition("/")[0])
+            and valid_page_path(name.partition("/")[2])
             and digest
             not in {hashlib.sha256(f.read_bytes()).hexdigest() for f in held.get(name, [])}
         ]

@@ -7,12 +7,19 @@ from pathlib import Path
 from atrium.server.publish_bytes_atomically import publish_bytes_atomically
 
 
-def mark_pending(data: Path, records: Iterable[str] = (), pages: Iterable[str] = ()) -> None:
-    """Add job keys and page paths to ``unindexed.json``; call under the index lock."""
+def mark_pending(
+    data: Path,
+    records: Iterable[str] = (),
+    pages: Iterable[str] = (),
+    conversations: Iterable[str] = (),
+) -> None:
+    """Add to ``unindexed.json``; call under the index lock.
+
+    ``conversations`` names those about to lose a record, which no job key
+    leads to afterwards.
+    """
     journal = data / "unindexed.json"
-    old = json.loads(journal.read_bytes()) if journal.exists() else {"records": [], "pages": []}
-    pending = {
-        "records": sorted({*old["records"], *records}),
-        "pages": sorted({*old["pages"], *pages}),
-    }
+    added = {"records": records, "pages": pages, "conversations": conversations}
+    old = json.loads(journal.read_bytes()) if journal.exists() else {}
+    pending = {kind: sorted({*old.get(kind, ()), *names}) for kind, names in added.items()}
     publish_bytes_atomically(data, journal, json.dumps(pending).encode())

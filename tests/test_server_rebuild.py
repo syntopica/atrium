@@ -1,22 +1,34 @@
 """The index of a server folder: what it holds, rebuilt, and its vectors."""
 
 import threading
+import time
+from dataclasses import replace
 
 import numpy as np
 import pytest
 from load_test_sql import load_test_sql
-from server_memory import PROJECT, exported, rows, send
+from server_memory import PROJECT, access_key, exported, marks, rows, send
 
 from atrium.commands.run_ingest_notes import run_ingest_notes
 from atrium.commands.run_ingest_synthesis import run_ingest_synthesis
+from atrium.ingest.record_identity import record_identity
 from atrium.server import embed_received as embedding
+from atrium.server.add_key import add_key
 from atrium.server.embed_received import embed_received
+from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.import_pages import import_pages
+from atrium.server.import_source_file import import_source_file
+from atrium.server.init_server import init_server
 from atrium.server.maintain import maintain
+from atrium.server.read_keys import read_keys
 from atrium.server.rebuild_index import rebuild_index
+from atrium.server.remove_unwanted import remove_unwanted
+from atrium.server.revoke_key import revoke_key
+from atrium.server.server_settings import ServerSettings
 from atrium.store.open_store import open_store
 from atrium.sync.served_pages import served_pages
 from atrium.sync.served_records import served_records
+from atrium.synthesize.choose_served_records import choose_served_records
 from atrium.synthesize.write_record import write_record
 
 
@@ -154,3 +166,109 @@ def test_a_rebuild_that_fails_leaves_the_old_index(data, monkeypatch):
 
     assert rows(_index(data)) == before
     assert not (data / "rebuild").exists()
+
+
+def test_embedding_waits_for_a_writer_without_holding_the_engine(data, monkeypatch):
+    ready = threading.Event()
+
+    class Waiting(_Embedder):
+        def __init__(self, *args, **kwargs):
+            ready.set()
+
+    monkeypatch.setattr(embedding, "Embedder", Waiting)
+    send(data, [exported("conv")])
+    engine = threading.Lock()
+    worker = threading.Thread(target=embed_received, args=(data, engine))
+    with hold_data_lock(data):
+        worker.start()
+        assert ready.wait(10)
+        time.sleep(0.2)
+        free = engine.acquire(blocking=False)
+        if free:
+            engine.release()
+    worker.join(10)
+
+    assert free
+
+
+def _declaring(conversation_id, targets, at="2026-10-01T00:00:00Z", **kwargs):
+    record = exported(conversation_id, **kwargs)
+    record.record["supersedes"] = targets
+    record.record["authored_at"] = at
+    return record
+
+
+def _assert_marks_equal_a_rebuild(data):
+    before = marks(_index(data))
+    rebuild_index(data)
+    assert marks(_index(data)) == before
+    return [mark[:2] for mark in before]
+
+
+def _identity(conversation_id):
+    return record_identity(f"synthesis/{conversation_id}", f"{conversation_id}-ep-1")
+
+
+def test_the_marks_are_those_of_a_rebuild_after_every_path(data):
+    target = _identity("t")
+    import_source_file(data, "recipes", b'{"model_priority": ["model-a"]}')
+    first = _declaring("a", [target], "2026-10-01T00:00:00Z")
+    second = _declaring("b", [target], "2026-10-02T00:00:00Z")
+    send(data, [exported("t"), exported("keep"), first, second])
+    assert _assert_marks_equal_a_rebuild(data) == [(target, _identity("b"))]
+
+    # The winner withdraws its declaration: the other one marks again.
+    send(data, [exported("b")])
+    assert _assert_marks_equal_a_rebuild(data) == [(target, _identity("a"))]
+
+    # A variant that is not served declares nothing, also after a removal.
+    served = exported("v", model="model-a")
+    unserved = _declaring("v", [_identity("keep")], model="model-b")
+    send(data, [served, unserved, exported("gone")])
+    import_source_file(data, "excluded", b"gone\n")
+    remove_unwanted(data)
+    assert _assert_marks_equal_a_rebuild(data) == [(target, _identity("a"))]
+
+    # A key moving to another conversation takes its declaration with it.
+    moved = replace(first, record={**first.record, "conversation_id": "c", "episode_id": "c-ep-1"})
+    send(data, [moved])
+    assert _assert_marks_equal_a_rebuild(data) == [(target, _identity("c"))]
+
+    import_source_file(data, "excluded", b"c\ngone\n")
+    remove_unwanted(data)
+    assert _assert_marks_equal_a_rebuild(data) == []
+
+
+def test_a_record_of_the_source_is_chosen_before_any_other(data):
+    init_server(
+        data,
+        ServerSettings("0" * 32, "https://memory.example.com", 8765, None, words_only=True),
+    )
+    (old,) = read_keys(data).values()
+    import_source_file(data, "recipes", b'{"model_priority": ["model-b", "model-a"]}')
+    mine = exported("conv", model="model-a", summary="from the source")
+    theirs = exported("conv", model="model-b", summary="from another")
+    send(data, [theirs], access_key("other", source=False))
+    send(data, [mine], old)
+
+    def served():
+        return [row[1] for row in rows(_index(data))]
+
+    assert len(served()) == 1
+    assert "from the source" in served()[0]
+    # A replaced source key still counts, in an import, a removal and a rebuild.
+    revoke_key(data, "source")
+    add_key(data, "laptop", frozenset({"sync"}), source=True)
+    send(data, [theirs], access_key("other", source=False))
+    assert "from the source" in served()[0]
+    rebuild_index(data)
+    assert "from the source" in served()[0]
+
+
+def test_the_local_choice_does_not_prefer_a_sender(data):
+    records = [
+        {"episode_id": "e", "model_requested": "a", "received_from": "source"},
+        {"episode_id": "e", "model_requested": "b"},
+    ]
+
+    assert choose_served_records(records, ["b", "a"])["e"]["model_requested"] == "b"

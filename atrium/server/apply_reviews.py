@@ -18,12 +18,13 @@ from atrium.store.open_store import open_store
 def apply_reviews(data: Path) -> None:
     """Index again each conversation holding a record whose decision changed.
 
-    ``reviewed.json`` holds the decisions every index write reads, so the index
+    Every index write reads the decisions in ``reviewed.json``, so the index
     cannot disagree with it, however the ledger moves meanwhile. The journal
     names the records before that file changes, so a start after a crash
     finishes the work. The job keys come from the registry, because a withdrawn
     record left the index and nothing there leads back to it. Without a readable
-    ``reviewed.json``, every hosted record is indexed again.
+    ``reviewed.json``, writes follow the ledger and this indexes every hosted
+    record again.
     """
     with hold_data_lock(data):
         states = review_states(review_ledger_file({"ATRIUM_STATE": str(data)}))

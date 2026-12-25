@@ -14,8 +14,8 @@ from atrium.server.mark_pending import mark_pending
 from atrium.server.rebuild_index import rebuild_index
 
 
-def _hosted():
-    record = exported("conv")
+def _hosted(conversation="conv"):
+    record = exported(conversation)
     record.record["writer"] = {"key": "hosted-key", "name": "cloud"}
     return record
 
@@ -112,3 +112,39 @@ def test_trusted_records_stream_into_the_choice():
         records(), {}, lambda group: choose(group) if not pulled else {}
     )
     assert len(chosen) == 2
+
+
+def _withdrawn_and_accepted(data):
+    hosted = [_hosted(), _hosted("conv2")]
+    ids = [
+        record_identity(f"synthesis/{name}", item.record["episode_id"])
+        for name, item in zip(("conv", "conv2"), hosted, strict=True)
+    ]
+    send(data, hosted, access_key())
+    ledger = _ledger(ids[0], "withdraw") + _ledger(ids[1], "accept")
+    assert import_source_file(data, "review", ledger)
+    return hosted, ids
+
+
+@pytest.mark.parametrize("damage", [b"{", None], ids=["damaged", "missing"])
+@pytest.mark.parametrize(
+    "reindex",
+    [lambda data, hosted: send(data, hosted, access_key()), lambda data, _: rebuild_index(data)],
+    ids=["import", "rebuild"],
+)
+def test_without_an_applied_file_an_index_write_follows_the_ledger(tmp_path, reindex, damage):
+    data = tmp_path / "data"
+    hosted, (_, accepted_id) = _withdrawn_and_accepted(data)
+    maintain(data, threading.Lock(), words_only=True)
+    saved = data / "reviewed.json"
+    saved.unlink() if damage is None else saved.write_bytes(damage)
+    reindex(data, hosted)
+    assert _roles(data) == {accepted_id: "synthesis"}
+
+
+def test_an_empty_applied_file_still_means_no_decision_is_applied(tmp_path):
+    data = tmp_path / "data"
+    hosted, ids = _withdrawn_and_accepted(data)
+    (data / "reviewed.json").write_bytes(b"{}")
+    send(data, hosted, access_key())
+    assert _roles(data) == dict.fromkeys(ids, "unreviewed")

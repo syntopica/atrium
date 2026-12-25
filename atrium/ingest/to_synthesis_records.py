@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from typing import Any
 
+from atrium.ingest.join_output_parts import join_output_parts
 from atrium.ingest.record_identity import record_identity
 from atrium.record import Record
 from atrium.session.redact_sensitive_text import redact_sensitive_text
@@ -29,10 +30,7 @@ def to_synthesis_records(record: dict[str, Any], workspace: str | None) -> Itera
     2026-11-05 although every output surface redacts too.
     """
     output = record.get("output") or {}
-    parts = [output.get("title") or "", output.get("summary") or ""]
-    parts += output.get("facts") or []
-    parts += output.get("open_ends") or []
-    text = redact_sensitive_text("\n".join(part for part in parts if part).strip())
+    text = redact_sensitive_text(join_output_parts(output))
     if not text:
         return
     conversation_id = f"synthesis/{record['conversation_id']}"

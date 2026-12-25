@@ -7,7 +7,7 @@ from pathlib import Path
 from atrium.erase.read_erased import read_erased
 from atrium.forget.forget_ledger_file import forget_ledger_file
 from atrium.review.review_ledger_file import review_ledger_file
-from atrium.sql.load_sql import load_sql
+from atrium.store.read_excluded_conversations import read_excluded_conversations
 from atrium.sync.read_complete_lines import read_complete_lines
 from atrium.synthesize.read_recipe_priority import read_recipe_priority
 
@@ -18,8 +18,7 @@ def source_files(connection: sqlite3.Connection, state: Path) -> dict[str, bytes
     ``excluded`` holds one conversation id per line, sorted: automation verdicts
     and erasures. ``recipes`` is an ``active-recipe.json`` manifest.
     """
-    automation = connection.execute(load_sql("sync/excluded_conversations"))
-    excluded = sorted({row[0] for row in automation} | read_erased(state))
+    excluded = sorted(read_excluded_conversations(connection) | read_erased(state))
     priority = read_recipe_priority(state / "synthesis")
     return {
         "forget": read_complete_lines(forget_ledger_file()),

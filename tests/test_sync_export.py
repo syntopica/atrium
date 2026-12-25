@@ -13,6 +13,7 @@ from atrium.erase.remember_erased import remember_erased
 from atrium.forget.append_ledger import append_ledger
 from atrium.forget.forget_ledger_file import forget_ledger_file
 from atrium.ingest.record_identity import record_identity
+from atrium.ingest.to_synthesis_records import to_synthesis_records
 from atrium.review.review_ledger_file import review_ledger_file
 from atrium.store.open_store import open_store
 from atrium.sync.exported_record import ExportedRecord
@@ -140,6 +141,69 @@ def test_a_raw_registry_record_is_redacted_before_it_leaves(state, tmp_path):
 
     assert SECRET not in json.dumps(exported.record)
     assert "[REDACTED:" in exported.record["output"]["facts"][0]
+
+
+TOKEN = "Zq7" * 8
+PEM = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQ"
+# Assembled, so the secret scanner does not read the test as a key.
+BEGIN, END = (f"-----{edge} PRIVATE KEY-----" for edge in ("BEGIN", "END"))
+SPLIT_SECRETS = {
+    "label": ["Client secret:", f"`{TOKEN}`"],
+    "assignment": ["password =", TOKEN],
+    "bearer": ["Authorization: Bearer", TOKEN],
+    "table": ["| Service | Password |", "|---|---|", f"| db | {TOKEN} |"],
+    "table header apart": ["| Service | Password |\n|---|---|", f"| db | {TOKEN} |"],
+    "pem": [BEGIN, PEM, PEM, END],
+}
+
+
+@pytest.mark.parametrize("facts", SPLIT_SECRETS.values(), ids=SPLIT_SECRETS)
+def test_a_secret_split_across_parts_does_not_leave_and_rows_stay_equal(state, tmp_path, facts):
+    record = _record("conv", facts=facts)
+    record["output"]["extra"] = facts
+    index = _build(state, tmp_path, [record])
+
+    (exported,) = _sent(index, state)
+
+    sent = json.dumps(exported.record)
+    assert TOKEN not in sent and PEM not in sent
+    assert list(to_synthesis_records(exported.record, None)) == list(
+        to_synthesis_records(record, None)
+    )
+
+
+def test_an_episode_with_nothing_split_keeps_its_structure(state, tmp_path):
+    record = _record("conv", facts=[f"token {SECRET}", "second"], open_ends=["third"])
+    index = _build(state, tmp_path, [record])
+
+    (exported,) = _sent(index, state)
+
+    assert exported.record["output"]["facts"][1] == "second"
+    assert exported.record["output"]["open_ends"] == ["third"]
+    assert list(to_synthesis_records(exported.record, None)) == list(
+        to_synthesis_records(record, None)
+    )
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        # Joined, the title is redacted differently, so no collapsed form keeps it.
+        {"title": f"`{BEGIN}`", "summary": PEM},
+        # Joined, the row is a table header: only the part alone redacts it.
+        {"facts": [f"| password | {TOKEN} |", "|---|---|"]},
+        {"facts": 7},
+    ],
+    ids=["title", "kept by the local index", "not text"],
+)
+def test_an_episode_that_cannot_be_sent_safely_stays(state, tmp_path, output):
+    record, other = _record("conv"), _record("other")
+    index = _build(state, tmp_path, [record, other])
+    record["output"].update(output)
+    path = state / "synthesis" / "records" / f"{record['job_key']}.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+    assert [e.job_key for e in _sent(index, state)] == [other["job_key"]]
 
 
 def test_a_missing_or_damaged_record_does_not_stop_the_others(state, tmp_path):

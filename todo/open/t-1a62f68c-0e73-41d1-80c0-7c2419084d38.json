@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-1a62f68c-0e73-41d1-80c0-7c2419084d38",
+  "title": "Remove the partial dense matrix file when erasing records on a computer",
+  "state": "pending",
+  "category": "general",
+  "type": "untriaged",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "queue": "ready",
+  "notes": [
+    "atrium/commands/run_erase.py unlinks dense-matrix.npz only. A save cut off by a crash leaves dense-matrix.npz.partial, which keeps the vectors of erased records. The server already removes both files with atrium/server/drop_dense_matrix.py."
+  ],
+  "done_when": [
+    "atrium erase removes dense-matrix.npz.partial too, and a test proves it."
+  ]
+}

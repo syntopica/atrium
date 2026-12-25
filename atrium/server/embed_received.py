@@ -1,0 +1,49 @@
+"""Give a vector to the received records that lack one."""
+
+import json
+import threading
+from pathlib import Path
+
+from atrium.embed.embedder import Embedder
+from atrium.embed.semantic_roles import SEMANTIC_ROLES
+from atrium.server.hold_data_lock import hold_data_lock
+from atrium.sql.load_sql import load_sql
+from atrium.store.open_store import open_store
+from atrium.store.write_vectors import write_vectors
+
+
+def embed_received(data: Path, engine_lock: threading.Lock) -> int:
+    """Embed 32 records at a time and return how many vectors were written.
+
+    ``engine_lock`` is free between batches, so a search never waits for more
+    than one. The index lock is held with it: a text cannot change between its
+    reading and the writing of its vector.
+    """
+    if not (data / "index.sqlite3").exists():
+        return 0
+    connection = open_store(data / "index.sqlite3")
+    try:
+        ids = [
+            row[0]
+            for row in connection.execute(
+                load_sql("server/pending_vector_ids"), (json.dumps(SEMANTIC_ROLES),)
+            )
+        ]
+        if not ids:
+            return 0
+        embedder = Embedder(batch=True)
+        written = 0
+        for start in range(0, len(ids), 32):
+            with engine_lock, hold_data_lock(data):
+                batch = json.dumps(ids[start : start + 32])
+                found = connection.execute(load_sql("server/texts_of_records"), (batch,)).fetchall()
+                if not found:
+                    continue
+                matrix = embedder.embed([text for _, _, text in found])
+                with connection:
+                    written += write_vectors(
+                        connection, [(rid, sha) for rid, sha, _ in found], matrix
+                    )
+        return written
+    finally:
+        connection.close()

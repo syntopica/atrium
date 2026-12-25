@@ -1,0 +1,41 @@
+"""Compare the source's full list of pages with the ones the server holds."""
+
+import hashlib
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from atrium.server.hold_data_lock import hold_data_lock
+from atrium.server.index_pending import index_pending
+from atrium.server.inside_folder import inside_folder
+from atrium.server.mark_pending import mark_pending
+from atrium.server.page_files import page_files
+from atrium.server.valid_page_path import valid_page_path
+
+
+def list_pages(
+    data: Path, connection: sqlite3.Connection, listed: dict[str, str], confirm_removal: bool
+) -> dict[str, Any]:
+    """Remove the pages absent from ``listed`` and return what to send.
+
+    Without ``confirm_removal``, a list that would remove more than a tenth of
+    the held pages changes nothing and returns ``would_remove`` alone.
+    """
+    with hold_data_lock(data):
+        held = page_files(data)
+        removed = sorted(held.keys() - listed.keys())
+        if len(removed) * 10 > len(held) and not confirm_removal:
+            return {"would_remove": len(removed)}
+        mark_pending(data, pages=[name.split("/", 1)[1] for name in removed])
+        for name in removed:
+            for file in held[name]:
+                inside_folder(data, file).unlink()
+        index_pending(data, connection)
+        wanted = [
+            name
+            for name, digest in listed.items()
+            if valid_page_path(name.partition("/")[2])
+            and digest
+            not in {hashlib.sha256(f.read_bytes()).hexdigest() for f in held.get(name, [])}
+        ]
+    return {"wanted": wanted, "removed": removed}

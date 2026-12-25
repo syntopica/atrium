@@ -1,0 +1,70 @@
+"""Store the records a computer sent, then index their conversations."""
+
+import json
+import sqlite3
+from pathlib import Path
+
+from atrium.ingest.record_identity import record_identity
+from atrium.ledger.read_record_file import read_record_file
+from atrium.server.access_key import AccessKey
+from atrium.server.hold_data_lock import hold_data_lock
+from atrium.server.index_pending import index_pending
+from atrium.server.mark_pending import mark_pending
+from atrium.server.may_replace import may_replace
+from atrium.server.publish_bytes_atomically import publish_bytes_atomically
+from atrium.server.read_unwanted import read_unwanted
+from atrium.server.valid_job_key import valid_job_key
+from atrium.server.valid_record import valid_record
+from atrium.sync.exported_record import ExportedRecord
+from atrium.sync.record_digest import record_digest
+from atrium.synthesize.record_path import record_path
+
+
+def import_records(
+    data: Path,
+    connection: sqlite3.Connection,
+    records: list[ExportedRecord],
+    key: AccessKey,
+) -> dict[str, str]:
+    """Return one status per job key: stored, held, forgotten, excluded or invalid.
+
+    ``held`` changes no file: the server has this record already, or has another
+    one that ``key`` may not replace. Its conversation is indexed all the same.
+    """
+    results = {}
+    with hold_data_lock(data):
+        mark_pending(data, records=[r.job_key for r in records if valid_job_key(r.job_key)])
+        forgotten, excluded = read_unwanted(data)
+        for exported in records:
+            name = exported.job_key if isinstance(exported.job_key, str) else ""
+            if not valid_record(exported):
+                results[name] = "invalid"
+                continue
+            record = exported.record
+            identity = (record["conversation_id"], record["episode_id"])
+            if record_identity(f"synthesis/{identity[0]}", identity[1]) in forgotten:
+                results[name] = "forgotten"
+                continue
+            if identity[0] in excluded:
+                results[name] = "excluded"
+                continue
+            path = record_path(data / "synthesis", name)
+            stored = read_record_file(path)
+            if stored is not None:
+                held = ExportedRecord(name, stored, stored.get("workspace"))
+                if record_digest(held) == record_digest(exported):
+                    results[name] = "held"
+                    continue
+                # A job key names one episode for good.
+                if (stored.get("conversation_id"), stored.get("episode_id")) != identity:
+                    results[name] = "invalid"
+                    continue
+                if not may_replace(stored, key):
+                    results[name] = "held"
+                    continue
+            document = {**record, "workspace": exported.project, "received_from": key.key_id}
+            content = json.dumps(document, ensure_ascii=False, sort_keys=True).encode()
+            publish_bytes_atomically(data, path, content)
+            results[name] = "stored"
+        index_pending(data, connection)
+    return results

@@ -1,5 +1,7 @@
 """The server as one ASGI application."""
 
+import threading
+from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,10 +13,12 @@ from mcp.server.transport_security import (
 from starlette.applications import Starlette
 from starlette.routing import Route
 
+from atrium.server.background_runs import BackgroundRuns
 from atrium.server.host_guard import HostGuard
 from atrium.server.key_gate import KeyGate
+from atrium.server.maintain import maintain
 from atrium.server.server_settings import ServerSettings
-from atrium.server.sync_state_route import sync_state_route
+from atrium.server.sync_routes import sync_routes
 from atrium.server.tools.hosted_app import hosted_app
 
 
@@ -34,7 +38,13 @@ def build_app(data: Path, settings: ServerSettings) -> Starlette:
         json_response=True,
         transport_security=security,
     )
-    app.router.routes.append(sync_state_route(settings.server_id))
+    # Searches share this lock with the embedding of received records.
+    app.state.engine_lock = threading.Lock()
+    job = partial(maintain, data, app.state.engine_lock, settings.words_only)
+    background = BackgroundRuns(job)
+    # A start finishes what a crash or a stop interrupted.
+    background.kick()
+    app.router.routes.extend(sync_routes(data, settings, background.kick))
     for route in app.routes:
         # Without sessions a GET would hold a stream open that never says anything.
         if isinstance(route, Route) and route.path == "/mcp":

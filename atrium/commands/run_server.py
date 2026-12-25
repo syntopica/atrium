@@ -1,6 +1,7 @@
 """The `server` handler of the atrium CLI."""
 
 import secrets
+import sqlite3
 import sys
 from argparse import Namespace
 from pathlib import Path
@@ -14,7 +15,7 @@ from atrium.server.server_settings import ServerSettings
 
 
 def run_server(args: Namespace) -> int:
-    """Set the server folder up, serve it or manage its keys."""
+    """Set the server folder up, serve it, rebuild its index or manage its keys."""
     try:
         if args.action == "init":
             settings = ServerSettings(
@@ -34,6 +35,11 @@ def run_server(args: Namespace) -> int:
             from atrium.server.start_server import start_server
 
             return start_server(args.data)
+        if args.action == "rebuild":
+            from atrium.server.rebuild_index import rebuild_index
+
+            rebuild_index(args.data)
+            return 0
         if args.key_action == "add":
             print(add_key(args.data, args.name, frozenset(args.allow), source=args.source))
         elif args.key_action == "revoke":
@@ -43,7 +49,7 @@ def run_server(args: Namespace) -> int:
                 permissions = ",".join(sorted(key.permissions))
                 last = read_last_use(args.data, key.key_id)
                 print(f"{key.name}\t{permissions}\t{key.created}\t{last}")
-    except (ImportError, OSError, ValueError, TypeError) as error:
+    except (ImportError, OSError, ValueError, TypeError, sqlite3.Error) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 1
     return 0

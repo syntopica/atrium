@@ -350,6 +350,11 @@ clearly lower without it. The host is accepted only if it reranks as many
 candidates as a computer does today, within the time targets. If it cannot,
 the answer is a larger dedicated host, not a shallower search.
 
+The same reranking model gives slightly different scores on different
+processors, because the runtime picks different calculation routines. The
+acceptance check therefore compares how many questions are answered and how
+high the right answer appears, not the raw scores or an identical order.
+
 ## Heavy work
 
 Some jobs can take a whole machine: extraction with models, computing vectors,

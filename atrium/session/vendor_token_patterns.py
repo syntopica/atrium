@@ -52,15 +52,10 @@ VENDOR_TOKEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bpypi-AgEIcHlwaS5vcmc[\w-]{50,}"), "[REDACTED:token]"),
     # postman-api-token
     (re.compile(r"\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b"), "[REDACTED:token]"),
-    # atrium server key, redacting when in doubt: it may follow `_`, `-` or a JSON escape, and the
-    # whole run goes. The capital spares snake_case names; a random key lacks one 1 in 10^10.
-    (
-        re.compile(
-            r"(?:(?<![A-Za-z0-9])|(?<=\\[bfnrt])|(?<=\\u[0-9a-fA-F]{4}))"
-            r"atrium_(?=[a-z0-9_-]*[A-Z])[A-Za-z0-9_-]{43,}"
-        ),
-        "[REDACTED:token]",
-    ),
+    # atrium server key, redacting when in doubt: no left boundary, because an encoding may end in a
+    # letter or digit (`%20`, `=3D`), and the whole run goes. The capital spares snake_case names;
+    # a random key lacks one 1 in 10^10.
+    (re.compile(r"atrium_(?=[a-z0-9_-]*[A-Z])[A-Za-z0-9_-]{43,}"), "[REDACTED:token]"),
     # telegram-bot-api-token
     (re.compile(r"\b[0-9]{5,16}:AA[A-Za-z0-9_-]{33}\b"), "[REDACTED:token]"),
 ]

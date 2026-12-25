@@ -11,12 +11,14 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from atrium.server.access_key import AccessKey
+from atrium.server.answer_hosted import answer_hosted
 from atrium.server.import_pages import import_pages
 from atrium.server.import_records import import_records
 from atrium.server.import_source_file import import_source_file
 from atrium.server.invalid_request_error import InvalidRequestError
 from atrium.server.list_pages import list_pages
 from atrium.server.read_field import read_field
+from atrium.server.receipts import Receipts
 from atrium.server.server_settings import ServerSettings
 from atrium.server.valid_page import valid_page
 from atrium.server.wanted_records import wanted_records
@@ -25,7 +27,9 @@ from atrium.sync.exported_page import ExportedPage
 from atrium.sync.exported_record import ExportedRecord
 
 
-def sync_routes(data: Path, settings: ServerSettings, kick: Callable[[], None]) -> list[Route]:
+def sync_routes(
+    data: Path, settings: ServerSettings, kick: Callable[[], None], receipts: Receipts
+) -> list[Route]:
     """Return the routes over ``data``; ``kick`` asks for the background work."""
     index = data / "index.sqlite3"
 
@@ -42,7 +46,9 @@ def sync_routes(data: Path, settings: ServerSettings, kick: Callable[[], None]) 
                 return JSONResponse({"error": "forbidden"}, 403)
             body = await request.body()
             try:
-                return await run_in_threadpool(work, key, body, request.path_params)
+                return await run_in_threadpool(
+                    work, key, body, {**request.query_params, **request.path_params}
+                )
             except InvalidRequestError:
                 return JSONResponse({"error": "invalid request"}, 400)
             except Exception as error:
@@ -65,6 +71,9 @@ def sync_routes(data: Path, settings: ServerSettings, kick: Callable[[], None]) 
     def have(key: AccessKey, body: bytes, _params: dict[str, str]) -> Response:
         digests = read_field(body, "digests", dict, 5000)
         return JSONResponse({"wanted": wanted_records(data, digests, key)})
+
+    def hosted(key: AccessKey, _body: bytes, params: dict[str, str]) -> Response:
+        return JSONResponse(answer_hosted(data, receipts, key.key_id, params.get("after", "")))
 
     def records(key: AccessKey, body: bytes, _params: dict[str, str]) -> Response:
         sent = []
@@ -110,6 +119,7 @@ def sync_routes(data: Path, settings: ServerSettings, kick: Callable[[], None]) 
 
     return [
         route("/sync/state", "GET", state),
+        route("/sync/hosted", "GET", hosted),
         route("/sync/have", "POST", have),
         route("/sync/records", "POST", records),
         route("/sync/pages/list", "POST", page_list, source=True),

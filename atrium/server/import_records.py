@@ -7,6 +7,7 @@ from pathlib import Path
 from atrium.ingest.record_identity import record_identity
 from atrium.ledger.read_record_file import read_record_file
 from atrium.server.access_key import AccessKey
+from atrium.server.checked_export import checked_export
 from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.index_pending import index_pending
 from atrium.server.mark_pending import mark_pending
@@ -15,7 +16,6 @@ from atrium.server.publish_bytes_atomically import publish_bytes_atomically
 from atrium.server.read_unwanted import read_unwanted
 from atrium.server.source_key_ids import source_key_ids
 from atrium.server.valid_job_key import valid_job_key
-from atrium.server.valid_record import valid_record
 from atrium.sync.exported_record import ExportedRecord
 from atrium.sync.record_digest import record_digest
 from atrium.synthesize.record_path import record_path
@@ -37,9 +37,10 @@ def import_records(
         mark_pending(data, records=[r.job_key for r in records if valid_job_key(r.job_key)])
         forgotten, excluded, _ = read_unwanted(data)
         sources = source_key_ids(data)
-        for exported in records:
-            name = exported.job_key if valid_job_key(exported.job_key) else ""
-            if not valid_record(exported):
+        for sent in records:
+            name = sent.job_key if valid_job_key(sent.job_key) else ""
+            exported = checked_export(sent, key)
+            if exported is None:
                 results.setdefault(name, "invalid")
                 continue
             record = exported.record

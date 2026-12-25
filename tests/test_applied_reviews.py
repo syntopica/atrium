@@ -13,6 +13,8 @@ from atrium.server.maintain import maintain
 from atrium.server.mark_pending import mark_pending
 from atrium.server.rebuild_index import rebuild_index
 
+pytestmark = pytest.mark.usefixtures("unverified_writers")
+
 
 def _hosted(conversation="conv"):
     record = exported(conversation)

@@ -20,4 +20,5 @@ WRITER_COMMANDS = (
     "curate-publishable",
     "curate-propose",
     "sync",
+    "review",
 )

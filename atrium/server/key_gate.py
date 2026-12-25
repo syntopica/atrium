@@ -22,13 +22,15 @@ class KeyGate:
     at, so a caller without a key learns nothing about them.
     """
 
-    def __init__(self, app: ASGIApp, data: Path, settings: ServerSettings) -> None:
+    def __init__(
+        self, app: ASGIApp, data: Path, settings: ServerSettings, receipts: Receipts
+    ) -> None:
         """Guard ``app`` with the keys of the server folder ``data``."""
         self.app = app
         self.data = data
         self.settings = settings
         self.attempts = FailedAttempts()
-        self.receipts = Receipts(data)
+        self.receipts = receipts
         self.keys: dict[str, AccessKey] = {}
         self.seen: tuple[int, ...] | None = None
 

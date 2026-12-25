@@ -17,6 +17,8 @@ from atrium.server.server_settings import ServerSettings
 from atrium.server.wanted_records import wanted_records
 from atrium.sync.record_digest import record_digest
 
+pytestmark = pytest.mark.usefixtures("unverified_writers")
+
 
 @pytest.fixture
 def data(tmp_path, monkeypatch):

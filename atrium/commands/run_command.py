@@ -147,6 +147,10 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
         from atrium.commands.run_sync import run_sync
 
         return run_sync(args, state)
+    if args.command == "review":
+        from atrium.commands.run_review import run_review
+
+        return run_review(args)
     if args.command == "gaps":
         from atrium.gaps.run_gaps_cli import run_gaps_cli
 

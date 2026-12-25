@@ -112,6 +112,7 @@ def test_a_replaced_record_drops_the_mark_it_no_longer_declares(data):
     assert marks(_index(data)) == []
 
 
+@pytest.mark.usefixtures("unverified_writers")
 def test_a_memory_a_hosted_session_wrote_is_never_replaced(data):
     hosted = exported("conv")
     hosted.record["writer"] = "phone"

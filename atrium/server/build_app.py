@@ -17,6 +17,7 @@ from atrium.server.background_runs import BackgroundRuns
 from atrium.server.host_guard import HostGuard
 from atrium.server.key_gate import KeyGate
 from atrium.server.maintain import maintain
+from atrium.server.receipts import Receipts
 from atrium.server.server_settings import ServerSettings
 from atrium.server.sync_routes import sync_routes
 from atrium.server.tools.hosted_app import hosted_app
@@ -44,7 +45,8 @@ def build_app(data: Path, settings: ServerSettings) -> Starlette:
     background = BackgroundRuns(job)
     # A start finishes what a crash or a stop interrupted.
     background.kick()
-    app.router.routes.extend(sync_routes(data, settings, background.kick))
+    receipts = Receipts(data)
+    app.router.routes.extend(sync_routes(data, settings, background.kick, receipts))
     for route in app.routes:
         # Without sessions a GET would hold a stream open that never says anything.
         if isinstance(route, Route) and route.path == "/mcp":
@@ -52,5 +54,5 @@ def build_app(data: Path, settings: ServerSettings) -> Starlette:
     # Each one added wraps the ones before it: the key check ends up outermost.
     app.add_middleware(RequestBodyLimitMiddleware, max_body_size=DEFAULT_MAX_REQUEST_BODY_SIZE)
     app.add_middleware(HostGuard, security=security)
-    app.add_middleware(KeyGate, data=data, settings=settings)
+    app.add_middleware(KeyGate, data=data, settings=settings, receipts=receipts)
     return app

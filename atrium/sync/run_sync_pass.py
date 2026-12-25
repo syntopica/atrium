@@ -1,24 +1,23 @@
-"""One pass: server state, source files, pages, records."""
+"""One pass: server state, hosted memories, source files, pages, records."""
 
-import sqlite3
 import time
 from pathlib import Path
 
-from atrium.store.open_store import open_store
 from atrium.sync.compare_records import compare_records
 from atrium.sync.exported_page import ExportedPage
+from atrium.sync.open_served_index import open_served_index
 from atrium.sync.pending_records import pending_records
 from atrium.sync.read_connection import read_connection
 from atrium.sync.read_held_back import read_held_back
 from atrium.sync.read_pages import read_pages
 from atrium.sync.read_server_state import read_server_state
+from atrium.sync.receive_hosted import receive_hosted
 from atrium.sync.redaction_fingerprint import redaction_fingerprint
 from atrium.sync.send_pages import send_pages
 from atrium.sync.send_records import send_records
 from atrium.sync.send_source_files import send_source_files
 from atrium.sync.served_rows import served_rows
 from atrium.sync.source_files import source_files
-from atrium.sync.sync_error import SyncError
 from atrium.sync.sync_report import SyncReport
 from atrium.sync.sync_state import SyncState
 
@@ -31,7 +30,7 @@ def run_sync_pass(
     full: bool = False,
     limit: int | None = None,
 ) -> SyncReport:
-    """Send what the server lacks of what ``index`` serves.
+    """Receive the hosted memories, then send what the server lacks of what ``index`` serves.
 
     Raises:
         SyncError: the pass stopped; what was acknowledged stays recorded.
@@ -43,10 +42,13 @@ def run_sync_pass(
     files: dict[str, bytes] = {}
     listed: dict[str, str] = {}
     pages: dict[str, ExportedPage] = {}
-    try:
-        store = open_store(index, read_only=True)
-    except (OSError, sqlite3.Error):
-        raise SyncError("no readable index: run `atrium ingest` first") from None
+    report = SyncReport()
+    # A position belongs to one server.
+    if server_id != memory.server_id:
+        memory.hosted_after = 0
+    # First, so what a hosted session saved is here before anything is read to be sent.
+    receive_hosted(connection, state, index, memory, report)
+    store = open_served_index(index)
     # Everything is read here: no transaction stays open while the server is waited for.
     try:
         rows = served_rows(store, held_back)
@@ -55,7 +57,6 @@ def run_sync_pass(
             listed, pages = read_pages(store, connection.pages, held_back, memory.pages)
     finally:
         store.close()
-    report = SyncReport()
     served = {job_key for job_key, _ in rows}
     memory.records = {key: entry for key, entry in memory.records.items() if key in served}
     try:

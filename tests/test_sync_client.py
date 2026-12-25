@@ -186,6 +186,7 @@ def test_a_restored_record_is_sent_again(computer, server):
     _wait(lambda: found(server.data / "index.sqlite3", "conv"))
 
 
+@pytest.mark.usefixtures("unverified_writers")
 def test_a_computer_that_is_not_the_source_sends_no_pages_or_files(tmp_path, server, monkeypatch):
     two = Computer(tmp_path / "two", monkeypatch)
     hosted = exported("hosted")

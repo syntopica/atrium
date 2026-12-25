@@ -33,6 +33,8 @@ from atrium.store.open_store import open_store
 from atrium.synthesize.population_report import population_report
 from atrium.synthesize.write_record import write_record
 
+pytestmark = pytest.mark.usefixtures("unverified_writers")
+
 WORKSPACE = "[HOME]/p/proj"
 WRITER = {"key": "hosted-key", "name": "cloud"}
 STATEMENT = {

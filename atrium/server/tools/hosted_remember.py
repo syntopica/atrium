@@ -1,6 +1,5 @@
 """The `remember` tool of the memory server."""
 
-import logging
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +10,10 @@ from mcp.types import ToolAnnotations
 
 from atrium.server.hosted_refusal_error import HostedRefusalError
 from atrium.server.save_hosted_memory import save_hosted_memory
+from atrium.server.tools.access_note import access_note
 from atrium.server.tools.calling_key import calling_key
+from atrium.server.tools.refuse_unknown_arguments import refuse_unknown_arguments
+from atrium.server.tools.tool_failure import tool_failure
 from atrium.session.invalid_synthesis_error import InvalidSynthesisError
 from atrium.store.open_store import open_store
 
@@ -35,11 +37,9 @@ def hosted_remember(app: MCPServer, data: Path) -> None:
     ) -> dict[str, Any]:
         """Keep one statement about ``project``; the owner reviews it before it counts."""
         key = calling_key(ctx, "remember")
-        # The library drops an argument it does not know, and the caller would not learn it.
-        given = (ctx.request_context.params or {}).get("arguments") or {}
-        unknown = sorted(set(given) - {"project", "title", "summary", "facts", "open_ends"})
-        if unknown:
-            raise ToolError(f"remember takes no argument {', '.join(unknown)}")
+        refuse_unknown_arguments(
+            ctx, "remember", {"project", "title", "summary", "facts", "open_ends"}
+        )
         payload = {
             "title": title,
             "summary": summary,
@@ -49,12 +49,12 @@ def hosted_remember(app: MCPServer, data: Path) -> None:
         try:
             connection = open_store(data / "index.sqlite3")
             try:
-                return save_hosted_memory(data, connection, payload, project, key)
+                receipt = save_hosted_memory(data, connection, payload, project, key)
             finally:
                 connection.close()
         except (HostedRefusalError, InvalidSynthesisError) as error:
             raise ToolError(str(error)) from None
         except Exception as error:
-            # The error text can quote the memory, so only its kind is logged.
-            logging.getLogger(__name__).error("remember failed: %s", type(error).__name__)
-            raise ToolError("the memory was not saved") from None
+            raise tool_failure(ctx, "the memory was not saved", error) from None
+        access_note(ctx)["records"] = [receipt["record_id"]]
+        return receipt

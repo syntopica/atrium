@@ -1,13 +1,16 @@
 """Adaptive retrieval: fuse when the lexical lane sees something, not before."""
 
 import sqlite3
+from typing import TYPE_CHECKING
 
-from atrium.embed.embedder import Embedder
 from atrium.retrieve.fuse_ranked import fuse_ranked
 from atrium.retrieve.hit import Hit
 from atrium.retrieve.search_dense import search_dense
 from atrium.retrieve.search_words import search_words
 from atrium.sql.load_sql import load_sql
+
+if TYPE_CHECKING:
+    from atrium.context.context_embedder import ContextEmbedder
 
 # Each lane contributes this many candidates to fusion regardless of the
 # requested output size. Reusing `limit` as the candidate depth returns wrong
@@ -18,7 +21,7 @@ _FUSION_DEPTH = 60
 
 def search_hybrid(
     connection: sqlite3.Connection,
-    embedder: Embedder,
+    embedder: "ContextEmbedder",
     query: str,
     limit: int = 20,
     workspace: str | None = None,

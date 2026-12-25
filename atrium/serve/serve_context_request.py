@@ -1,14 +1,12 @@
 """Answer one context request with the resident embedder and matrix."""
 
-import sqlite3
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from atrium.context.context_from_index import context_from_index
-from atrium.context.read_dense_generation import read_dense_generation
 from atrium.serve.deadline_reranker import DeadlineReranker
+from atrium.serve.live_dense_generation import live_dense_generation
 from atrium.serve.request_deadline import request_deadline
-from atrium.store.open_store import open_store
 
 if TYPE_CHECKING:
     from atrium.context.context_embedder import ContextEmbedder
@@ -35,15 +33,7 @@ def serve_context_request(
         reranker = DeadlineReranker(reranker, deadline)
     if Path(request["index"]).resolve() != index.resolve():
         return {"error": "index_mismatch"}
-    try:
-        connection = open_store(index, read_only=True)
-        try:
-            live = read_dense_generation(connection)
-        finally:
-            connection.close()
-    except (OSError, sqlite3.Error, RuntimeError):
-        live = None
-    matrix, warnings = holder.current(live)
+    matrix, warnings = holder.current(live_dense_generation(index))
     result = context_from_index(
         index,
         request["query"],

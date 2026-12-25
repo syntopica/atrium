@@ -8,7 +8,7 @@ from atrium.retrieve.search_substrings import search_substrings
 from atrium.retrieve.search_words import search_words
 
 if TYPE_CHECKING:
-    from atrium.embed.embedder import Embedder
+    from atrium.context.context_embedder import ContextEmbedder
 
 LANES = ("auto", "words", "substring", "dense")
 
@@ -19,7 +19,7 @@ def search(  # noqa: PLR0913 -- the one shared retrieval surface; every knob is 
     limit: int,
     lane: str = "auto",
     *,
-    embedder: "Embedder | None" = None,
+    embedder: "ContextEmbedder | None" = None,
     workspace: str | None = None,
     exhausted: set[str] | None = None,
 ) -> list[Hit]:

@@ -5,8 +5,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from atrium.context.context_response import context_response
-from atrium.context.require_workspace import require_workspace
 from atrium.context.retrieve_context import retrieve_context
+from atrium.context.scoped_workspace import scoped_workspace
 from atrium.context.validate_request import validate_request
 from atrium.store.open_store import open_store
 
@@ -28,14 +28,15 @@ def context_from_index(  # noqa: PLR0913 -- shared adapter contract
     embedder: "ContextEmbedder | None" = None,
     dense_matrix: "DenseMatrix | None" = None,
     reranker: "ContextReranker | None" = None,
+    workspace: str | None = None,
 ) -> dict[str, Any]:
     """Turn an unavailable store into explicit structured degradation."""
     validate_request(query, limit, max_chars, lane)
-    workspace = require_workspace(project)
+    resolved = scoped_workspace(project, workspace)
     try:
         connection = open_store(index, read_only=True)
     except (OSError, sqlite3.Error, RuntimeError):
-        result = context_response(query, project, workspace, limit, max_chars, lane, state)
+        result = context_response(query, project, resolved, limit, max_chars, lane, state)
         result["index_status"] = "unavailable"
         result["degraded"] = True
         result["warnings"].append("index_unavailable_or_incompatible")
@@ -52,6 +53,7 @@ def context_from_index(  # noqa: PLR0913 -- shared adapter contract
             embedder=embedder,
             dense_matrix=dense_matrix,
             reranker=reranker,
+            workspace=workspace,
         )
         # The directory holding the path, not the file's target: the index may be
         # a link from the state directory to a cache volume.

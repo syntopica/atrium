@@ -21,13 +21,13 @@ from atrium.context.rerank_populations import rerank_populations
 from atrium.context.rerank_warnings import rerank_warnings
 from atrium.context.retired_mentions import retired_mentions
 from atrium.context.route_pass_to_words import route_pass_to_words
+from atrium.context.scoped_workspace import scoped_workspace
 from atrium.context.select_evidence import select_evidence as select
 from atrium.context.timed import timed
 from atrium.context.validate_request import validate_request
 from atrium.context.vector_presence import vector_presence
 from atrium.forget.forget_ledger_file import forget_ledger_file
 from atrium.forget.forgotten_by_term import forgotten_by_term
-from atrium.recall.project_workspace import project_workspace
 from atrium.sql.load_sql import load_sql
 from atrium.store.verify_build_stamp import verify_build_stamp
 
@@ -49,19 +49,20 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
     state: Path | None = None,
     dense_matrix: "DenseMatrix | None" = None,
     reranker: "ContextReranker | None" = None,
+    workspace: str | None = None,
 ) -> dict[str, Any]:
     """Combine scoped history with curated notes and bounded indexed links.
 
     ``max_chars`` bounds evidence text, not the JSON provenance envelope. Notes
     have a separate role-filtered pass using the same adaptive fusion; existing
     history fusion and embedding choices remain unchanged. No link reads files.
+    ``workspace`` is an already resolved ``project``, for a caller whose projects
+    are not folders of this machine; pass one of the two.
     With ``reranker``, each population's fused candidates are reordered by it
     before links and evidence selection; off unless the caller passes one.
     """
     validate_request(query, limit, max_chars, lane)
-    workspace = project_workspace(project) if project is not None else None
-    if project is not None and workspace is None:
-        raise ValueError(f"{project!r} is in no repository, so it names no project")
+    workspace = scoped_workspace(project, workspace)
     response = context_response(query, project, workspace, limit, max_chars, lane, state)
     depth = limit * 4
     try:

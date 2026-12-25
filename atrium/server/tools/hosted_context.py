@@ -1,0 +1,70 @@
+"""The `context` tool of the memory server."""
+
+from pathlib import Path
+from typing import Any
+
+from mcp.server import MCPServer
+from mcp.server.mcpserver import Context
+from mcp.types import ToolAnnotations
+
+from atrium.context.context_from_index import context_from_index
+from atrium.serve.live_dense_generation import live_dense_generation
+from atrium.server.engine import Engine
+from atrium.server.hosted_context_response import hosted_context_response
+from atrium.server.tools.access_note import access_note
+from atrium.server.tools.calling_key import calling_key
+from atrium.server.tools.check_limit import check_limit
+from atrium.server.tools.check_question import check_question
+from atrium.server.tools.hosted_project import hosted_project
+from atrium.server.tools.refuse_unknown_arguments import refuse_unknown_arguments
+from atrium.server.tools.tool_failure import tool_failure
+
+
+def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
+    """Register `context` over the server folder ``data`` on ``app``."""
+
+    @app.tool(
+        name="context",
+        annotations=ToolAnnotations(
+            read_only_hint=True, destructive_hint=False, idempotent_hint=True
+        ),
+    )
+    def run(
+        ctx: Context,
+        query: str,
+        project: str | None = None,
+        limit: int = 8,
+        max_chars: int = 16000,
+    ) -> dict[str, Any]:
+        """Return the evidence that answers ``query`` (limit 1 to 20, max_chars 1 to 40000)."""
+        calling_key(ctx, "read")
+        refuse_unknown_arguments(ctx, "context", {"query", "project", "limit", "max_chars"})
+        check_question(query)
+        check_limit("limit", limit, 20)
+        check_limit("max_chars", max_chars, 40000)
+        workspace = None if project is None else hosted_project(ctx, data, project)
+        try:
+            with engine.lock:
+                matrix, warnings = (
+                    (None, [])
+                    if engine.holder is None
+                    else engine.holder.current(live_dense_generation(engine.index))
+                )
+                response = context_from_index(
+                    engine.index,
+                    query,
+                    workspace=workspace,
+                    limit=limit,
+                    max_chars=max_chars,
+                    lane="words" if engine.words_only else "auto",
+                    state=data,
+                    embedder=engine.embedder,
+                    dense_matrix=matrix,
+                    reranker=engine.reranker,
+                )
+            response["warnings"].extend(warnings)
+            answer = hosted_context_response(response)
+        except Exception as error:
+            raise tool_failure(ctx, "the context request failed", error) from None
+        access_note(ctx)["records"] = [item["record_id"] for item in answer["evidence"]]
+        return answer

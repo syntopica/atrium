@@ -1,8 +1,8 @@
 """Bring the index up to what the server folder holds."""
 
 import logging
-import threading
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from functools import partial
 from pathlib import Path
 
@@ -16,7 +16,7 @@ from atrium.server.remove_unwanted import remove_unwanted
 from atrium.server.replay_pending import replay_pending
 
 
-def maintain(data: Path, engine_lock: threading.Lock, words_only: bool) -> None:
+def maintain(data: Path, engine_lock: AbstractContextManager[object], words_only: bool) -> None:
     """Finish interrupted imports, apply deletions, decisions and recipes, then embed.
 
     Each step runs whatever became of the others: a damaged file must not keep

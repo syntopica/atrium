@@ -20,6 +20,11 @@ def cpu_session_options() -> "onnxruntime.SessionOptions":
     """
     import onnxruntime
 
+    from atrium.embed.configured_threads import configured_threads
+
     options = onnxruntime.SessionOptions()
     options.enable_cpu_mem_arena = False
+    threads = configured_threads()
+    if threads is not None:
+        options.intra_op_num_threads = threads
     return options

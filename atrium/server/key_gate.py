@@ -58,11 +58,12 @@ class KeyGate:
             await JSONResponse({"error": reason}, status)(scope, receive, send)
             return
         self.receipts.record(key.key_id)
+        # Set before the permission check, so a forbidden request is logged too.
+        scope["atrium.key"] = key
         path = scope["path"]
         if (path == "/sync" or path.startswith("/sync/")) and "sync" not in key.permissions:
             await JSONResponse({"error": "forbidden"}, 403)(scope, receive, send)
             return
-        scope["atrium.key"] = key
         await self.app(scope, receive, send)
 
     def _active_keys(self) -> dict[str, AccessKey]:

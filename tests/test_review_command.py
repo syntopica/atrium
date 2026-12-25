@@ -191,4 +191,4 @@ def test_review_writes_and_takes_the_erase_gate():
 def test_no_mcp_tool_can_review(server):
     tools = rpc(server, session_key(server), "tools/list", {})["tools"]
 
-    assert sorted(tool["name"] for tool in tools) == ["remember", "search"]
+    assert sorted(tool["name"] for tool in tools) == ["context", "recall", "remember", "search"]

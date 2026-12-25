@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from atrium.ledger.read_record_file import read_record_file
+from atrium.serve.dense_matrix_file import dense_matrix_file
 from atrium.server.carry_vectors import carry_vectors
 from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.index_conversation import index_conversation
@@ -48,6 +49,8 @@ def rebuild_index(data: Path) -> None:
                     rebuilt.backup(served)
                 finally:
                     served.close()
+                # The saved vectors may belong to records this build left out.
+                dense_matrix_file(data).unlink(missing_ok=True)
             finally:
                 rebuilt.close()
         finally:

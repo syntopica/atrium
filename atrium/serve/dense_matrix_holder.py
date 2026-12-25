@@ -88,7 +88,9 @@ class DenseMatrixHolder:
                 self.cache.unlink(missing_ok=True)
                 return
         except Exception as error:
-            print(f"atrium serve-context: rebuild failed: {error}", file=sys.stderr, flush=True)
+            # The error text can quote a stored value; the memory server runs this too.
+            kind = type(error).__name__
+            print(f"atrium: matrix rebuild failed: {kind}", file=sys.stderr, flush=True)
             return
         with self._lock:
             self.matrix = matrix

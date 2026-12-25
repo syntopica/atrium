@@ -15,7 +15,9 @@ def save_dense_matrix(matrix: DenseMatrix, path: Path) -> None:
     it, rebuild it.
     """
     partial = path.with_name(path.name + ".partial")
-    with partial.open("wb") as handle:
+    # Owner only, whatever the umask: a server keeps the vectors of memories here.
+    partial.unlink(missing_ok=True)
+    with open(partial, "wb", opener=lambda name, flags: os.open(name, flags, 0o600)) as handle:
         np.savez(
             handle,
             generation=np.array(-1 if matrix.generation is None else matrix.generation),

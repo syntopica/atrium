@@ -1,7 +1,7 @@
 """Give a vector to the received records that lack one."""
 
 import json
-import threading
+from contextlib import AbstractContextManager
 from pathlib import Path
 
 from atrium.embed.embedder import Embedder
@@ -12,7 +12,7 @@ from atrium.store.open_store import open_store
 from atrium.store.write_vectors import write_vectors
 
 
-def embed_received(data: Path, engine_lock: threading.Lock) -> int:
+def embed_received(data: Path, engine_lock: AbstractContextManager[object]) -> int:
     """Embed 32 records at a time and return how many vectors were written.
 
     ``engine_lock`` is free between batches, so a search never waits for more

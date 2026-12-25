@@ -1,6 +1,5 @@
 """The server as one ASGI application."""
 
-import threading
 from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,17 +12,21 @@ from mcp.server.transport_security import (
 from starlette.applications import Starlette
 from starlette.routing import Route
 
+from atrium.server.access_logger import AccessLogger
 from atrium.server.background_runs import BackgroundRuns
+from atrium.server.body_deadline import BodyDeadline
+from atrium.server.engine import Engine
 from atrium.server.host_guard import HostGuard
 from atrium.server.key_gate import KeyGate
 from atrium.server.maintain import maintain
 from atrium.server.receipts import Receipts
+from atrium.server.request_limit import RequestLimit
 from atrium.server.server_settings import ServerSettings
 from atrium.server.sync_routes import sync_routes
 from atrium.server.tools.hosted_app import hosted_app
 
 
-def build_app(data: Path, settings: ServerSettings) -> Starlette:
+def build_app(data: Path, settings: ServerSettings, body_seconds: float = 60.0) -> Starlette:
     """Return the application that serves the folder ``data``."""
     url = urlsplit(settings.url)
     port = 443 if url.scheme == "https" else 80
@@ -33,16 +36,22 @@ def build_app(data: Path, settings: ServerSettings) -> Starlette:
     security = TransportSecuritySettings(
         allowed_hosts=hosts, allowed_origins=[f"{url.scheme}://{host}" for host in hosts]
     )
-    app = hosted_app(data).streamable_http_app(
+    engine = Engine(data, settings)
+    app = hosted_app(data, engine).streamable_http_app(
         streamable_http_path="/mcp",
         stateless_http=True,
         json_response=True,
         transport_security=security,
     )
-    # Searches share this lock with the embedding of received records.
-    app.state.engine_lock = threading.Lock()
-    job = partial(maintain, data, app.state.engine_lock, settings.words_only)
-    background = BackgroundRuns(job)
+    app.state.engine = engine
+    job = partial(maintain, data, engine.lock, settings.words_only)
+
+    def maintained() -> None:
+        job()
+        # A record removed or added must not wait for the next look at the index.
+        engine.refresh()
+
+    background = BackgroundRuns(maintained)
     # A start finishes what a crash or a stop interrupted.
     background.kick()
     receipts = Receipts(data)
@@ -54,5 +63,8 @@ def build_app(data: Path, settings: ServerSettings) -> Starlette:
     # Each one added wraps the ones before it: the key check ends up outermost.
     app.add_middleware(RequestBodyLimitMiddleware, max_body_size=DEFAULT_MAX_REQUEST_BODY_SIZE)
     app.add_middleware(HostGuard, security=security)
+    app.add_middleware(BodyDeadline, seconds=body_seconds)
+    app.add_middleware(RequestLimit, maximum=settings.max_requests)
     app.add_middleware(KeyGate, data=data, settings=settings, receipts=receipts)
+    app.add_middleware(AccessLogger, data=data, routes=app.routes)
     return app

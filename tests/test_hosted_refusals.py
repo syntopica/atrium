@@ -152,12 +152,11 @@ def _answers(monkeypatch, answer):
 @pytest.mark.parametrize(
     "answer",
     [
-        lambda after: {"last": after + 1, "records": []},
         lambda _: {"last": 10**18, "records": []},
         lambda _: {"last": True, "records": []},
         lambda _: {"last": -1, "records": []},
     ],
-    ids=["creeping", "huge", "bool", "negative"],
+    ids=["huge", "bool", "negative"],
 )
 def test_a_bad_answer_ends_the_pass_and_the_next_one_works(computer, server, monkeypatch, answer):
     remembered(server, session_key(server))
@@ -169,6 +168,38 @@ def test_a_bad_answer_ends_the_pass_and_the_next_one_works(computer, server, mon
     computer.sync()
 
     assert found(computer.index, "kettle")
+
+
+@pytest.mark.parametrize("records", [[], [None]], ids=["no records", "junk"])
+def test_an_endless_answer_is_bounded_and_the_pass_still_sends(
+    computer, server, monkeypatch, records
+):
+    remembered(server, session_key(server))
+    computer.use()
+    append_ledger(forget_ledger_file(), [{"record_id": "a" * 64, "event": "forget"}])
+
+    with monkeypatch.context() as hostile:
+        hostile.setattr(receiver, "HOSTED_ASKS", 3)
+        _answers(hostile, lambda after: {"last": after + 1, "records": records})
+        computer.sync()
+
+    assert "a" * 64 in (server.data / "forget" / "ledger.jsonl").read_text()
+
+    computer.sync()
+
+    assert found(computer.index, "kettle")
+
+
+def test_a_list_longer_than_one_pass_arrives_over_two(computer, server, monkeypatch):
+    key = session_key(server)
+    for title in ("First", "Second", "Third"):
+        remembered(server, key, title=title)
+    monkeypatch.setattr("atrium.server.hosted_since._ANSWER_RECORDS", 1)
+    monkeypatch.setattr(receiver, "HOSTED_ASKS", 2)
+
+    assert computer.sync().received == 2
+    assert computer.sync().received == 1
+    assert all(found(computer.index, title) for title in ("First", "Second", "Third"))
 
 
 @pytest.mark.parametrize("removal", ["forgotten", "excluded", "withdrawn"])

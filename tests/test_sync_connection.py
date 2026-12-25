@@ -233,3 +233,61 @@ def test_new_page_folders_replace_the_earlier_ones(computer, server, tmp_path, m
 
     stored = json.loads((computer.state / "connect.json").read_text())["pages"]
     assert stored == {"other": str(tmp_path)}
+
+
+def _connect(monkeypatch, capsys, server, url=None, *more):
+    monkeypatch.setattr("sys.stdin", io.StringIO(server.key))
+    capsys.readouterr()
+    assert main(["connect", url or server.url, *more]) == 0
+    return capsys.readouterr().out
+
+
+def _stored(computer):
+    return json.loads((computer.state / "connect.json").read_text())["pages"]
+
+
+@pytest.fixture
+def other(tmp_path):
+    running = Server(tmp_path / "other-data")
+    yield running
+    running.stop()
+
+
+def test_the_same_address_keeps_the_page_folders(computer, server, monkeypatch, capsys):
+    computer.pages(kettle="The kettle is blue.")
+
+    output = _connect(monkeypatch, capsys, server, server.url.replace("http", "HTTP", 1) + "/")
+
+    assert "kept the page folders of: brain" in output
+    assert _stored(computer) == {"brain": str(computer.notes)}
+
+
+def test_another_server_is_not_given_the_page_folders(computer, other, monkeypatch, capsys):
+    computer.pages(kettle="The kettle is blue.")
+
+    output = _connect(monkeypatch, capsys, other)
+
+    assert "not kept (brain)" in output
+    assert "--pages" in output
+    assert "kept the page folders of" not in output
+    assert str(computer.notes) not in output
+    assert _stored(computer) == {}
+
+
+def test_another_server_gets_the_given_folders_only(computer, other, tmp_path, monkeypatch, capsys):
+    computer.pages(kettle="The kettle is blue.")
+
+    output = _connect(monkeypatch, capsys, other, None, "--pages", f"new={tmp_path}")
+
+    assert output == "connected\n"
+    assert _stored(computer) == {"new": str(tmp_path)}
+
+
+@pytest.mark.parametrize(
+    "earlier", ["{", '{"url": "ftp://example.com", "pages": {"brain": "/x"}}', '{"pages": 3}']
+)
+def test_a_damaged_connection_file_counts_as_none(computer, server, monkeypatch, capsys, earlier):
+    (computer.state / "connect.json").write_text(earlier)
+
+    assert _connect(monkeypatch, capsys, server) == "connected\n"
+    assert _stored(computer) == {}

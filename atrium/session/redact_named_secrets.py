@@ -12,6 +12,7 @@ from atrium.session.is_password_label import is_password_label
 from atrium.session.judged_value_max_length import JUDGED_VALUE_MAX_LENGTH
 from atrium.session.quote_positions import quote_positions
 from atrium.session.redacted_value_end import redacted_value_end
+from atrium.session.spanish_label_start import spanish_label_start
 from atrium.session.unquoted_value_character import UNQUOTED_VALUE_CHARACTER
 
 
@@ -36,7 +37,7 @@ def redact_named_secrets(text: str) -> str:
     line_end = re.compile(r"[ \t]*(?:\r?\Z|\\[rn])")
 
     def is_secret(match: re.Match[str], value: str, quoted: bool, end: int) -> bool:
-        text, label = match.string, match["label"]
+        text, label = match.string, spanish_label_start(match["label"])
         # A bare atrium key keeps its own marker, whatever encoding precedes it.
         if not quoted and ATRIUM_KEY_PATTERN.sub(atrium_key_marker, value) != value:
             return False
@@ -62,7 +63,7 @@ def redact_named_secrets(text: str) -> str:
         # Not `finditer`: a label rejected for reaching back into a redacted value hides the
         # one after it, which starts where that value ends.
         while (match := assignment.search(text, position)) is not None:
-            label, quote = match["label"], match["quote"]
+            label, quote = spanish_label_start(match["label"]), match["quote"]
             start = position = match.end()
             if start < done or not is_named_secret_label(label):
                 if match.start() < done < match.end():

@@ -12,7 +12,7 @@ from atrium.session.reference_value_pattern import REFERENCE_VALUE_PATTERN
 _PATTERNS = [
     re.compile(
         rf"(\b(?P<key>{re.escape(key)})\b\s*[=:]\s*)[\"']?(?P<value>(?!\[REDACTED:)"
-        rf"[^\s,\"'}}]{{8,{JUDGED_VALUE_MAX_LENGTH}}})",
+        rf"[^\s,\"'}}\0]{{8,{JUDGED_VALUE_MAX_LENGTH}}})",
         re.IGNORECASE,
     )
     for key in ASSIGNED_SECRET_KEYS
@@ -40,5 +40,5 @@ def redact_assigned_secrets(text: str) -> str:
         return match.end(1)
 
     for pattern in _PATTERNS:
-        text = redact_matched_values(text, pattern, hidden_start, r"[^\s,\"'}]*")
+        text = redact_matched_values(text, pattern, hidden_start, r"[^\s,\"'}\0]*")
     return text

@@ -85,6 +85,13 @@ _SIZE = 200_000
         "a;b:",
         "a/--b",
         "password=abc12345;--a ",
+        "\\n",
+        "\\npassword=abcdefgh",
+        "password=a\\",
+        "clave ",
+        "Contraseña token de ",
+        "Authorization: Basic a/",
+        "/authorization:",
     ],
 )
 def test_awkward_input_is_redacted_in_linear_time(unit: str) -> None:

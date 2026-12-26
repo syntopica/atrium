@@ -39,24 +39,37 @@ _TOKEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
 
 
 def redact_sensitive_text(text: str) -> str:
-    """Return ``text`` with keys, assigned secrets and known tokens redacted.
+    r"""Return ``text`` with keys, assigned secrets and known tokens redacted.
 
     A session record is written from the model's own words, not from the
     archive, so it would otherwise bypass the exporter's `redactSensitiveText`
     and index a credential verbatim. The exporter's patterns and markers, then what
     it does not know yet: quoted and lowercase names, short labels, command and
     header credentials, vendor shapes and wider token edges.
+
+    A literal ``\n``, ``\t`` or ``\r`` also starts a name, a flag or a command: a first
+    pass marks an edge there, and the second reads the text as written, where ``\token``
+    is ``token``.
     """
-    text = redact_private_key_blocks(text)
-    text = redact_markdown_table_secrets(text)
-    text = redact_named_secrets(text)
-    text = redact_assigned_secrets(text)
-    text = redact_labelled_inline_secrets(text)
-    text = redact_environment_secret_assignments(text)
-    text = redact_inline_private_keys(text)
-    text = redact_basic_authorization(text)
-    text = redact_curl_user_passwords(text)
-    text = redact_credential_flags(text)
-    for pattern, replacement in [*_TOKEN_PATTERNS, *VENDOR_TOKEN_PATTERNS]:
-        text = pattern.sub(replacement, text)
-    return text
+
+    def apply_rules(text: str) -> str:
+        text = redact_private_key_blocks(text)
+        text = redact_markdown_table_secrets(text)
+        text = redact_named_secrets(text)
+        text = redact_assigned_secrets(text)
+        text = redact_labelled_inline_secrets(text)
+        text = redact_environment_secret_assignments(text)
+        text = redact_inline_private_keys(text)
+        text = redact_basic_authorization(text)
+        text = redact_curl_user_passwords(text)
+        text = redact_credential_flags(text)
+        for pattern, replacement in [*_TOKEN_PATTERNS, *VENDOR_TOKEN_PATTERNS]:
+            text = pattern.sub(replacement, text)
+        return text
+
+    # NUL is no word character and ends a value; only the marks put here are taken out.
+    name = r"--|curl[ \t]|[^\W\d][\w.-]{0,32}(?: [\w.-]{1,32}){0,4}[ \t]{0,8}[:=]"
+    marked = re.sub(rf"\\[ntr](?={name})", "\\g<0>\0", text)
+    if marked != text:
+        text = re.sub(r"(\\[ntr])\0", r"\1", apply_rules(marked))
+    return apply_rules(text)

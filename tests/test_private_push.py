@@ -67,7 +67,7 @@ def test_private_push(
         check_push([line])
 
 
-def test_a_new_ref_is_checked_for_what_the_remote_lacks(
+def test_a_new_ref_is_checked_for_what_the_destination_lacks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
@@ -84,14 +84,18 @@ def test_a_new_ref_is_checked_for_what_the_remote_lacks(
         tip = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
         return f"refs/heads/topic {tip} refs/heads/topic {'0' * 40}"
 
+    origin, other = str(tmp_path / "origin.git"), str(tmp_path / "other.git")
+    for bare in (origin, other):
+        subprocess.run([*git, "init", "-q", "--bare", bare], check=True)
     subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
     published = new_ref("hidden-123")
+    subprocess.run([*git, "push", "-q", origin, "main"], check=True)
+    check_push([published], origin)
+    check_push([new_ref("clean")], origin)
+    # A tracking ref left from before the remote changed its URL proves nothing.
     subprocess.run([*git, "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
-    check_push([published], "origin")
-    check_push([new_ref("clean")], "origin")
-    # A remote with no known refs, or one named by its URL, gets the whole history checked.
-    for remote in ("", "mirror", "https://example.invalid/r.git"):
+    for url in ("", other, str(tmp_path / "missing.git")):
         with pytest.raises(ValueError, match="messages"):
-            check_push([published], remote)
+            check_push([published], url)
     with pytest.raises(ValueError, match="messages"):
-        check_push([new_ref("hidden-456")], "origin")
+        check_push([new_ref("hidden-456")], origin)

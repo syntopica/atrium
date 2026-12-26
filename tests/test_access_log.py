@@ -1,5 +1,6 @@
 import json
 import stat
+import time
 from datetime import UTC, datetime
 
 import pytest
@@ -84,6 +85,10 @@ def test_a_busy_and_a_forbidden_request_are_logged(server):
     layer.running = 0
     server.key = add_key(server.data, "memory", frozenset({"remember"}))
     assert post(server, "/sync/have")[0] == 403
+    # The client has the whole body before the server ends the answer and logs it.
+    deadline = time.monotonic() + 10
+    while len(lines(server)) < 2 and time.monotonic() < deadline:
+        time.sleep(0.01)
     assert [(line["operation"], line["status"]) for line in lines(server)[-2:]] == [
         ("/sync/have", 503),
         ("/sync/have", 403),

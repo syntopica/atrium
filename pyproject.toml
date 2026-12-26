@@ -38,6 +38,8 @@ ignore = ["COM812", "D203", "D206", "D213", "D300", "E111", "E114", "E117", "E50
 convention = "google"
 
 [tool.pytest.ini_options]
+# Every core (pytest-xdist): 71 s against 250 s in one process, 2026-12-26. -n 0 turns it off.
+addopts = "-n auto --dist worksteal"
 testpaths = ["tests"]
 pythonpath = ["."]
 
@@ -79,5 +81,6 @@ quality = [
   "pip-audit>=2.7,<3",
   "pytest>=8,<10",
   "pytest-cov>=5,<8",
+  "pytest-xdist>=3.8,<4",
   "ruff>=0.15,<1",
 ]

@@ -6,6 +6,7 @@ from typing import Any
 from atrium.doctor.fts_consistency import fts_consistency
 from atrium.parity.compare_digests import compare_digests
 from atrium.parity.fts_row_counts import fts_row_counts
+from atrium.parity.not_compared import NOT_COMPARED
 from atrium.parity.record_digests import record_digests
 from atrium.parity.vector_ids import vector_ids
 from atrium.store.open_store import open_store
@@ -18,7 +19,8 @@ def parity_report(test: Path, live: Path) -> dict[str, Any]:
     on each side the ranked probe of both full-text lanes and their docsize row
     counts against the records; and which records hold a vector. ``equal`` is true only when no record differs and both
     sides' lanes pass; vectors are reported but not required, since a rebuilt
-    test index is usually not embedded.
+    test index is usually not embedded. ``not_compared`` names what ``equal``
+    says nothing about.
     """
     sides = {}
     for name, path in (("test", test), ("live", live)):
@@ -46,6 +48,7 @@ def parity_report(test: Path, live: Path) -> dict[str, Any]:
     )
     return {
         "equal": not differs and lanes_whole,
+        "not_compared": list(NOT_COMPARED),
         "records": records,
         "fts": lanes,
         "vectors": {

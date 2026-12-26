@@ -16,13 +16,19 @@ def source_files(connection: sqlite3.Connection, state: Path) -> dict[str, bytes
     """Return ``forget``, ``review``, ``excluded`` and ``recipes``, the same bytes for one state.
 
     ``excluded`` holds one conversation id per line, sorted: automation verdicts
-    and erasures. ``recipes`` is an ``active-recipe.json`` manifest.
+    and erasures. After them, ``#erasures-listed`` and one ``#erased <id>`` line
+    per erasure tell a server which of those are permanent; an older one reads
+    the ``#`` lines as ids that match nothing. ``recipes`` is an
+    ``active-recipe.json`` manifest.
     """
-    excluded = sorted(read_excluded_conversations(connection) | read_erased(state))
+    erased = read_erased(state)
+    excluded = sorted(read_excluded_conversations(connection) | erased)
+    marks = ["#erasures-listed", *(f"#erased {one}" for one in sorted(erased))]
+    listing = [*excluded, *marks] if excluded else []
     priority = read_recipe_priority(state / "synthesis")
     return {
         "forget": read_complete_lines(forget_ledger_file()),
         "review": read_complete_lines(review_ledger_file()),
-        "excluded": "".join(f"{conversation_id}\n" for conversation_id in excluded).encode(),
+        "excluded": "".join(f"{line}\n" for line in listing).encode(),
         "recipes": json.dumps({"model_priority": priority}).encode(),
     }

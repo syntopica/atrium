@@ -41,6 +41,8 @@ def run_sync(args: Namespace, state: Path) -> int:
         f"sent {report.sent} records and {report.pages_sent} pages, "
         f"removed {report.pages_removed} pages, received {report.received}"
     )
+    if report.pages_held:
+        print(f"kept on the server, their folder is not mapped here: {report.pages_held} pages")
     if report.refused:
         reasons = ", ".join(f"{reason} {count}" for reason, count in sorted(report.refused.items()))
         print(f"refused: {reasons}")

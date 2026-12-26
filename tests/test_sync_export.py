@@ -346,7 +346,9 @@ def test_excluded_lists_automation_and_erased_conversations(state, tmp_path):
     )
     remember_erased(state, ["zeta", "alpha", "robot"])
 
-    assert _files(index, state)["excluded"] == b"alpha\nrobot\nzeta\n"
+    assert _files(index, state)["excluded"] == (
+        b"alpha\nrobot\nzeta\n#erasures-listed\n#erased alpha\n#erased robot\n#erased zeta\n"
+    )
 
 
 def test_source_files_are_the_ledgers_and_the_recipe_order(state, tmp_path):

@@ -43,6 +43,11 @@ def connect(state: Path, url: str, key: str | None, roots: Mapping[str, Path]) -
                 f"the page folders of the earlier server were not kept ({names}): "
                 "`--pages` gives them again"
             )
+    elif earlier_url == url and (dropped := sorted(earlier.keys() - pages.keys())):
+        note = (
+            f"no longer mapped: {', '.join(dropped)}; "
+            "their pages already on the server are not removed"
+        )
     entering = key or environ.get("ATRIUM_SERVER_KEY", "").strip()
     read_server_state(Connection(url, entering, pages))
     folders = {provider: str(root) for provider, root in pages.items()}

@@ -11,6 +11,7 @@ from atrium.doctor.finding import Finding
 from atrium.doctor.fts_consistency import fts_consistency
 from atrium.doctor.index_coverage import index_coverage
 from atrium.doctor.instance_resolution import instance_resolution
+from atrium.doctor.pipeline_health import pipeline_health
 from atrium.doctor.prompt_retrieval_health import prompt_retrieval_health
 from atrium.doctor.read_archive_admissions import read_archive_admissions
 from atrium.doctor.record_total_coherence import record_total_coherence
@@ -44,6 +45,7 @@ def run_doctor(
         prompt_retrieval_health(),
         archive_freshness(archive, selected_only=inventory is not None),
         refresh_health(stamp),
+        pipeline_health(stamp),
         # Right after the refresh: a freeze is the usual reason it stopped.
         writer_freeze(freeze_sentinel_path()),
     ]

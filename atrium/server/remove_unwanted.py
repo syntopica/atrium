@@ -7,7 +7,9 @@ from atrium.server.drop_dense_matrix import drop_dense_matrix
 from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.index_conversation import index_conversation
 from atrium.server.inside_folder import inside_folder
+from atrium.server.read_reversible_exclusions import read_reversible_exclusions
 from atrium.server.read_unwanted import read_unwanted
+from atrium.server.reindex_lifted import reindex_lifted
 from atrium.server.unwanted_files import unwanted_files
 from atrium.sql.load_sql import load_sql
 from atrium.store.open_store import open_store
@@ -16,12 +18,15 @@ from atrium.store.open_store import open_store
 def remove_unwanted(data: Path) -> None:
     """Scan the registry once; delete the unwanted rows first, then their files.
 
+    A conversation excluded but not erased loses its rows and keeps its files.
+
     In that order a crash leaves the files, and the next scan finds them again.
     """
     with hold_data_lock(data):
         unwanted = read_unwanted(data)
         forgotten, excluded, _ = unwanted
-        doomed, incomplete = unwanted_files(data, forgotten, excluded)
+        reversible = read_reversible_exclusions(data)
+        doomed, incomplete = unwanted_files(data, forgotten, excluded - reversible)
         connection = open_store(data / "index.sqlite3")
         try:
             indexed = connection.execute(
@@ -32,6 +37,7 @@ def remove_unwanted(data: Path) -> None:
             for conversation_id in affected | doomed.keys():
                 with connection:
                     index_conversation(data, connection, conversation_id, set(), unwanted)
+            reindex_lifted(data, connection, reversible, unwanted)
         finally:
             connection.close()
         for paths in doomed.values():

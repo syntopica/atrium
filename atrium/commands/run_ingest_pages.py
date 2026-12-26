@@ -21,13 +21,15 @@ def run_ingest_pages(args: Namespace, refresh_stamp: Path) -> int:
     try:
         groups = group_instance_pages(data)
         inventory = indexed_pages(args.index)
-        processed = False
+        processed = skipped = lost = 0
         for group in groups:
             if args.list:
                 print(f"{group.provider}: {group.repository}")
                 for root in group.directories:
                     print(f"  {root} ({'present' if root.is_dir() else 'missing'})")
             if not page_group_ready(group, pull=args.pull and not args.list):
+                skipped += 1
+                lost += bool(inventory.get(group.provider))
                 continue
             refresh_page_group(
                 group,
@@ -35,10 +37,14 @@ def run_ingest_pages(args: Namespace, refresh_stamp: Path) -> int:
                 args,
                 inventory.get(group.provider, set()),
             )
-            processed = True
-        if processed and not args.list:
+            processed += 1
+        if processed and not skipped and not args.list:
             record_refresh(refresh_stamp)
     except (OSError, ValueError, RuntimeError) as error:
         print(f"ingest-pages: {error}", file=sys.stderr)
+        return 1
+    # Nothing indexed and nothing to index is a fresh instance; anything else is partial.
+    if skipped and (processed or lost) and not args.list:
+        print(f"ingest-pages: {skipped} page groups skipped, see above", file=sys.stderr)
         return 1
     return 0

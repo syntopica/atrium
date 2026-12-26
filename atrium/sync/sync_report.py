@@ -11,6 +11,7 @@ class SyncReport:
     refused: dict[str, int] = field(default_factory=dict)
     pages_sent: int = 0
     pages_removed: int = 0
+    pages_held: int = 0
     received: int = 0
     held_back: int = 0
 

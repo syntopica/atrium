@@ -45,15 +45,46 @@ if [ "$min_interval" -gt 0 ] && [ -f "$stamp" ]; then
   fi
 fi
 
+# Each stage records its exit; the receipt says complete only when all passed,
+# so a later ingest cannot hide an earlier failure. Status and doctor read it.
+stages=""
+current=""
+failed=0
+record() {
+  [ -n "$current" ] || return 0
+  stages="$stages${stages:+,}\"$current\":$1"
+  [ "$1" -eq 0 ] || failed=$1
+  current=""
+}
+begin() {
+  record 0
+  current=$1
+  log "stage $1"
+}
+publish_receipt() {
+  complete=false
+  [ "$failed" -ne 0 ] || complete=true
+  printf '{"complete":%s,"finished_at":%s,"stages":{%s}}\n' \
+    "$complete" "$(date +%s)" "$stages" >"$state/pipeline.json.tmp.$$"
+  mv "$state/pipeline.json.tmp.$$" "$state/pipeline.json"
+}
 # The caller reads nothing but this log, so a failure has to be written to it.
-trap 'status=$?; [ "$status" -eq 0 ] || log "refresh FAILED (exit $status)"' EXIT
+trap 'status=$?; if [ "$status" -ne 0 ]; then
+  if [ -n "$current" ]; then record "$status"; publish_receipt; fi
+  # A failed pass still publishes, or readers keep the last healthy document.
+  if [ -n "$stages" ]; then
+    "$atrium" status --publish >/dev/null 2>&1 || true
+    "$atrium" doctor --publish >/dev/null 2>&1 || true
+  fi
+  log "refresh FAILED (exit $status)"
+fi' EXIT
 renice 10 -p $$ >/dev/null 2>&1 || true
 log "refresh start"
 
 # --allow-partial: one unreadable transcript must not stop every other one.
-log "stage export"
+begin export
 (cd "$scribe" && pnpm conversations:export --output "$slice" --force --allow-partial)
-log "stage import"
+begin import
 if [ -n "$backup_dir" ]; then
   # scribe prunes older backups in that directory itself.
   (cd "$scribe" && pnpm conversations:import --input "$slice" --archive "$archive" --apply --backup-dir "$backup_dir")
@@ -67,14 +98,20 @@ else
   done
 fi
 
-log "stage ingest"
+begin ingest
 "$atrium" ingest "$archive"
-log "stage ingest-synthesis"
+begin ingest-synthesis
 "$atrium" ingest-synthesis
-log "stage ingest-pages"
-"$atrium" ingest-pages --pull
-log "stage embed"
+begin ingest-pages
+# A skipped page group does not keep the vectors back; it fails the pass below.
+pages=0
+"$atrium" ingest-pages --pull || pages=$?
+record "$pages"
+begin embed
 nice -n 10 "$atrium" embed
+record 0
+publish_receipt
+[ "$failed" -eq 0 ] || exit "$failed"
 date +%s >"$stamp.tmp.$$"
 mv "$stamp.tmp.$$" "$stamp"
 log "refresh done: $("$atrium" status --publish | tr '\n' ' ' | tr -s ' ')"

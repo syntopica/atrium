@@ -20,6 +20,7 @@ from atrium.server.import_source_file import import_source_file
 from atrium.server.invalid_request_error import InvalidRequestError
 from atrium.server.list_pages import list_pages
 from atrium.server.read_field import read_field
+from atrium.server.read_providers import read_providers
 from atrium.server.receipts import Receipts
 from atrium.server.server_settings import ServerSettings
 from atrium.server.valid_page import valid_page
@@ -107,7 +108,7 @@ def sync_routes(
         confirm = read_field(body, "confirm_removal", bool)
         if not all(isinstance(digest, str) for digest in listed.values()):
             raise InvalidRequestError("a digest is not text")
-        result = indexed(list_pages, listed, confirm)
+        result = indexed(list_pages, listed, confirm, read_providers(body))
         return JSONResponse(result, 409 if "would_remove" in result else 200)
 
     def pages(_key: AccessKey, body: bytes, _params: dict[str, str], _ids: list[str]) -> Response:

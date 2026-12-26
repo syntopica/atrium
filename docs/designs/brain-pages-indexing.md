@@ -318,8 +318,10 @@ New files (one exported unit each, explicit imports):
 - Page directory missing (for instance an unmounted or not yet cloned brain):
   the group is not swept, a `directory missing` line is printed, other groups
   proceed. A sweep over a partly present group would delete the notes of the
-  missing directory. If every directory of the instance group is missing, the
-  command exits 0 and writes nothing (a fresh instance).
+  missing directory. If every directory of the instance group is missing and
+  nothing of it is indexed, the command exits 0 and writes nothing (a fresh
+  instance). A skipped group whose pages are indexed, or one skipped while
+  another was swept, makes the command exit 1 after the others ran.
 - Shared mount that is not a git repository: `git_visible_paths` would run in
   the instance's repository, which ignores the mount, and reject every file as
   `git-ignored` (the same symptom as the 12 rejected files). The command prints

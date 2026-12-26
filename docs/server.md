@@ -126,7 +126,7 @@ atrium sync --export /srv/private/first-export
 
 The example stdin login saves the key in the local state's mode-0600 `connect.json`. To keep the key only in a password manager, supply `ATRIUM_SERVER_KEY` from its environment integration for both `connect` and every sync instead. The export directory must be new or empty and private. Inspect it offline with a redacting scanner before sending any real data. Put excluded job keys or `provider/path` entries on separate lines in `<state>/sync/held-back.txt`. Repeat the scan in a clean export directory and keep all copies private.
 
-After approval, start with a small record batch. The limit applies to records. The source also sends its decision files and configured pages. An active sync holds a lock that prevents `atrium erase`. The default page-removal guard stops a deletion over ten percent. Use `--confirm-removal` only after verifying the source inventory.
+After approval, start with a small record batch. The limit applies to records. The source also sends its decision files and configured pages. An active sync holds a lock that prevents `atrium erase`. The default page-removal guard stops a deletion over ten percent of one provider's pages. Use `--confirm-removal` only after verifying the source inventory. Pages of a provider whose folder this computer does not map stay on the server and are counted as kept, even with `--confirm-removal`; map an empty folder for that provider to remove them. A held-back page already sent stays on the server. The server hides an automation verdict and can show it again when the source withdraws it; it deletes an erasure for good.
 
 ```sh
 atrium sync --limit 1000
@@ -140,7 +140,7 @@ On the server, make a second computer key. On the second computer, use that key 
 atrium server key add laptop --allow sync --data /srv/atrium/data | store-key laptop
 ```
 
-Schedule regular syncs only after the trial. A fifteen-minute interval is a starting point. Check `last_sync` and `unacknowledged` in the host report. A newly hosted memory may have only one copy until a computer receives it.
+Schedule regular syncs only after the trial. A fifteen-minute interval is a starting point. Check `last_sync`, `unacknowledged` (the least advanced computer), `unacknowledged_by_source` and `computers` in the host report. A newly hosted memory may have only one copy until a computer receives it.
 
 ## Add a hosted application
 

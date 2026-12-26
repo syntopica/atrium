@@ -1,5 +1,6 @@
 """The paths a git worktree does not ignore, or None when the root is not one."""
 
+import os
 import subprocess
 import unicodedata
 from pathlib import Path
@@ -26,6 +27,11 @@ def git_visible_paths(root: Path) -> set[str] | None:
     rule, and a directory name is the wrong unit anyway: brain ignores
     `tools/offers/reports/` while `docs/reports/` is curated content.
     """
+    # A git hook exports these, and they win over `git -C`: the answer would
+    # then describe the hook's repository, not the notes tree.
+    env = dict(os.environ)
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        env.pop(name, None)
     try:
         completed = subprocess.run(
             [
@@ -38,6 +44,7 @@ def git_visible_paths(root: Path) -> set[str] | None:
                 "--exclude-standard",
                 "-z",
             ],
+            env=env,
             capture_output=True,
             timeout=120,
             check=False,

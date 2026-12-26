@@ -54,7 +54,9 @@ def run_sync_pass(
         rows = served_rows(store, held_back)
         if source:
             files = source_files(store, state)
-            listed, pages = read_pages(store, connection.pages, held_back, memory.pages)
+            # Page names listed to one server are never carried to another.
+            previous = memory.pages if server_id == memory.server_id else {}
+            listed, pages = read_pages(store, connection.pages, held_back, previous)
     finally:
         store.close()
     served = {job_key for job_key, _ in rows}

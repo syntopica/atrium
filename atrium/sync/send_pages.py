@@ -24,7 +24,8 @@ def send_pages(
     Raises:
         SyncError: the list would remove too many pages without confirmation.
     """
-    body = {"pages": listed, "confirm_removal": confirm_removal}
+    providers = sorted(connection.pages)
+    body = {"pages": listed, "confirm_removal": confirm_removal, "providers": providers}
     try:
         answer = server_request(connection, "POST", "/sync/pages/list", body)
     except SyncError as error:
@@ -40,6 +41,7 @@ def send_pages(
     if not isinstance(wanted, list) or not isinstance(removed, list):
         raise SyncError("the server's answer to the page list is not understood")
     report.pages_removed = len(removed)
+    report.pages_held = answer.get("held", 0)  # absent from an older server
     encoded = ((name, json.dumps(asdict(pages[name])).encode()) for name in wanted if name in pages)
     for batch in batch_items(encoded, lambda _name: report.refuse("too_large")):
         content = b'{"pages":[' + b",".join(page for _, page in batch) + b"]}"

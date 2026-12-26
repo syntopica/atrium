@@ -90,7 +90,7 @@ def test_preview_is_read_only_and_large_shrinks_need_confirmation(data, capsys):
     stamp = data / "atrium/last-refresh"
     original = stamp.read_bytes()
     (data / "more").rename(data / "away")
-    assert main(["ingest-pages", "--allow-shrink"]) == 0
+    assert main(["ingest-pages", "--allow-shrink"]) == 1  # the group holds indexed pages
     assert len(pages(data)) == 2
     assert "directory missing" in capsys.readouterr().err
     (data / "syntopica.local.json").write_text('{"brain":{"pages":["pages"]}}')
@@ -146,7 +146,7 @@ def test_shared_clone_fast_forwards_and_retains_local_pages_when_diverged(data, 
     assert "fast-forward refused" in capsys.readouterr().err
     assert (data / "shared/docs/one.md").read_text() == "shared"
     (data / "shared").rename(tmp_path / "missing")
-    assert main(["ingest-pages", "--pull"]) == 0
+    assert main(["ingest-pages", "--pull"]) == 1
     assert len(pages(data)) == 2
 
 
@@ -214,3 +214,13 @@ def test_no_upstream_keeps_local_notes(data, capsys):
     assert main(["ingest-pages", "--pull"]) == 0
     assert "no upstream" in capsys.readouterr().err
     assert pages(data) == {("brain-shared", "shared/local.md")}
+
+
+def test_a_skipped_group_fails_the_command_after_the_others_ran(data):
+    configure(data, ["pages", "absent/docs"], ["absent"])
+    (data / "pages").mkdir()
+    (data / "pages/a.md").write_text("Here")
+
+    assert main(["ingest-pages"]) == 1
+    assert pages(data) == {("brain", "pages/a.md")}
+    assert not (data / "atrium/last-refresh").exists()

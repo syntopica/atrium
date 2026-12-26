@@ -2,6 +2,8 @@
 
 import json
 
+from atrium.forget.valid_decision_event import valid_decision_event
+
 
 def valid_source_file(name: str, content: bytes) -> bool:
     """Refuse what would make a later import or rebuild fail on every record."""
@@ -15,14 +17,7 @@ def valid_source_file(name: str, content: bytes) -> bool:
         if name not in ("forget", "review") or (text and not text.endswith("\n")):
             return False
         events = [json.loads(line) for line in text.split("\n") if line]
-        if not all(isinstance(event, dict) for event in events):
-            return False
         allowed = ("accept", "withdraw") if name == "review" else ("forget", "restore")
-        return all(
-            isinstance(event.get("record_id"), str)
-            and event.get("event") in allowed
-            and bool(event["record_id"])
-            for event in events
-        )
+        return all(valid_decision_event(event, allowed) for event in events)
     except (ValueError, KeyError, TypeError, RecursionError):
         return False

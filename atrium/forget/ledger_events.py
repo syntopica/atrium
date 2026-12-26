@@ -20,16 +20,15 @@ def ledger_events(ledger: Path) -> list[dict[str, Any]]:
         return []
     with ledger.open("rb") as handle:
         fcntl.flock(handle, fcntl.LOCK_SH)
-        text = handle.read().decode("utf-8")
-    lines = text.split("\n")
-    if lines and lines[-1]:
-        lines = lines[:-1]
+        content = handle.read()
+    # Cut before decoding: a write can stop inside a multibyte character.
+    lines = content.split(b"\n")[:-1]
     events: list[dict[str, Any]] = []
     for number, line in enumerate(lines, 1):
         if not line:
             continue
         try:
-            events.append(json.loads(line))
-        except json.JSONDecodeError as error:
+            events.append(json.loads(line.decode("utf-8")))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise ValueError(f"{ledger}:{number} is not valid JSON") from error
     return events

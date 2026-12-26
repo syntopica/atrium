@@ -74,6 +74,8 @@ def test_registry_pass_moves_the_file_and_leaves_no_second_generation(tmp_path):
         "already": 0,
         "collided": 0,
         "collisions": [],
+        "carried": 0,
+        "repointed": 0,
         "applied": False,
         "backup": None,
     }

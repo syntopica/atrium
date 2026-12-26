@@ -5,7 +5,6 @@ import sqlite3
 from pathlib import Path
 
 from atrium.ingest.record_identity import record_identity
-from atrium.ledger.read_record_file import read_record_file
 from atrium.server.access_key import AccessKey
 from atrium.server.checked_export import checked_export
 from atrium.server.hold_data_lock import hold_data_lock
@@ -13,6 +12,7 @@ from atrium.server.index_pending import index_pending
 from atrium.server.mark_pending import mark_pending
 from atrium.server.may_replace import may_replace
 from atrium.server.publish_bytes_atomically import publish_bytes_atomically
+from atrium.server.read_replaceable_record import read_replaceable_record
 from atrium.server.read_unwanted import read_unwanted
 from atrium.server.source_key_ids import source_key_ids
 from atrium.server.valid_job_key import valid_job_key
@@ -53,7 +53,7 @@ def import_records(
                 results[name] = "excluded"
                 continue
             path = record_path(data / "synthesis", name)
-            stored = read_record_file(path)
+            stored = read_replaceable_record(path)
             if stored is not None and record_digest(
                 ExportedRecord(name, stored, stored.get("workspace"))
             ) == record_digest(exported):

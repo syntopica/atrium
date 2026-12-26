@@ -1,13 +1,12 @@
 """Re-key records whose stamp claims a rule their ids do not follow."""
 
 import json
-import os
 from pathlib import Path
 from typing import Any
 
-from atrium.synthesize.backup_synthesis_records import backup_synthesis_records
+from atrium.synthesize.apply_rekey_moves import apply_rekey_moves
+from atrium.synthesize.hold_rekey_lock import hold_rekey_lock
 from atrium.synthesize.qualify_event_id import qualify_event_id
-from atrium.synthesize.record_path import record_path
 from atrium.synthesize.rekey_synthesis_record import rekey_synthesis_record
 
 
@@ -28,55 +27,35 @@ def repair_mis_stamped_records(
     absent under both rules is left alone and reported -- that is a different
     fault, and guessing at it would destroy the evidence.
     """
-    directory = registry / "records"
-    by_conversation: dict[str, list[tuple[Path, dict[str, Any]]]] = {}
-    for path in sorted(directory.glob("*.json")):
-        record = json.loads(path.read_text())
-        by_conversation.setdefault(record["conversation_id"], []).append((path, record))
+    intact = unexplained = 0
+    moves = []
+    with hold_rekey_lock(registry):
+        by_conversation: dict[str, list[tuple[Path, dict[str, Any]]]] = {}
+        for path in sorted((registry / "records").glob("*.json")):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            by_conversation.setdefault(record["conversation_id"], []).append((path, record))
 
-    repaired = intact = unexplained = 0
-    backup: str | None = None
-    with archive.open(encoding="utf-8") as handle:
-        handle.readline()
-        for line in handle:
-            conversation = json.loads(line)
-            entries = by_conversation.get(conversation["id"])
-            if entries is None:
-                continue
-            present = {event.get("id") for event in conversation.get("events") or []}
-            for path, record in entries:
-                cited = record["event_ids"]
-                if all(member in present for member in cited):
-                    intact += 1
+        with archive.open(encoding="utf-8") as handle:
+            handle.readline()
+            for line in handle:
+                conversation = json.loads(line)
+                entries = by_conversation.get(conversation["id"])
+                if entries is None:
                     continue
-                qualified = [qualify_event_id(record["conversation_id"], m) for m in cited]
-                if not all(member in present for member in qualified):
-                    unexplained += 1
-                    continue
-                repaired += 1
-                if not apply:
-                    continue
-                # Same reasoning as the re-key: renaming onto a hashed key is
-                # one-way, so the records are copied aside before the first
-                # write and not at all when there is nothing to write.
-                if backup is None:
-                    backup = str(backup_synthesis_records(registry))
-                # Re-key from the record as it truly is, so drop the stamp that
-                # lied rather than asking the re-key to distrust it.
-                rekeyed = rekey_synthesis_record({**record, "event_id_schema": 1})
-                destination = record_path(registry, rekeyed["job_key"])
-                temporary = destination.with_suffix(f".tmp-{os.getpid()}")
-                temporary.write_text(
-                    json.dumps(rekeyed, ensure_ascii=False, sort_keys=True, indent=1)
-                )
-                temporary.chmod(0o600)
-                temporary.replace(destination)
-                if destination != path:
-                    path.unlink()
-    return {
-        "repaired": repaired,
-        "intact": intact,
-        "unexplained": unexplained,
-        "applied": apply,
-        "backup": backup,
-    }
+                present = {event.get("id") for event in conversation.get("events") or []}
+                for path, record in entries:
+                    cited = record["event_ids"]
+                    if all(member in present for member in cited):
+                        intact += 1
+                        continue
+                    qualified = [qualify_event_id(record["conversation_id"], m) for m in cited]
+                    if not all(member in present for member in qualified):
+                        unexplained += 1
+                        continue
+                    # Re-key from the record as it truly is, so drop the stamp that
+                    # lied rather than asking the re-key to distrust it.
+                    rekeyed = rekey_synthesis_record({**record, "event_id_schema": 1})
+                    moves.append((path, record, rekeyed))
+        report = apply_rekey_moves(registry, moves, apply=apply)
+    report["repaired"] = report.pop("moved")
+    return {**report, "intact": intact, "unexplained": unexplained, "applied": apply}

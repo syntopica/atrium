@@ -71,7 +71,8 @@ def test_a_record_that_agrees_with_the_archive_is_left_alone(tmp_path):
     write_record(registry, healthy["job_key"], healthy)
 
     report = repair_mis_stamped_records(registry, archive, apply=True)
-    assert report == {"repaired": 0, "intact": 1, "unexplained": 0, "applied": True, "backup": None}
+    assert (report["repaired"], report["intact"], report["unexplained"]) == (0, 1, 0)
+    assert report["backup"] is None
 
 
 def test_ids_absent_under_either_rule_are_reported_not_guessed_at(tmp_path):

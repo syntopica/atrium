@@ -3,9 +3,10 @@
 from pathlib import Path
 from typing import Any
 
-from atrium.forget.ledger_events import ledger_events
+from atrium.forget.decision_events import decision_events
 
 
 def latest_events(ledger: Path) -> dict[str, dict[str, Any]]:
     """Return record id to its most recent event; an absent ledger holds none."""
-    return {event["record_id"]: event for event in ledger_events(ledger)}
+    events = decision_events(ledger, ("forget", "restore"))
+    return {event["record_id"]: event for event in events}

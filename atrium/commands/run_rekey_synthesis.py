@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from atrium.commands.print_rekey_effects import print_rekey_effects
 from atrium.synthesize.default_registry import default_registry
 
 
@@ -25,16 +26,14 @@ def run_rekey_synthesis(*, apply: bool, repair: bool = False, archive: Path | No
         )
         if found["unexplained"]:
             print(f"  {found['unexplained']} cite events absent under either rule; left alone")
-        return 0
+        return print_rekey_effects(found)
 
     report = rekey_synthesis_registry(default_registry(), apply=apply)
     verb = "re-keyed" if apply else "would re-key"
     print(f"  {verb} {report['moved']} records, {report['already']} already current")
-    if report["backup"]:
-        print(f"  records copied to {report['backup']} before rewriting")
-    if report["collided"]:
-        print(f"  {report['collided']} collided and were left alone: {report['collisions']}")
-        return 1
+    status = print_rekey_effects(report)
+    if status:
+        return status
     if not apply:
         print("  nothing written; pass --apply to write")
     return 0

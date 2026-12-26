@@ -73,6 +73,8 @@ def test_refuses_above_the_byte_limit_and_freezes_the_boundary(tmp_path):
     assert pending["since"] == "2026-09-16T10:00:00.000Z"
     assert pending["model"] == "claude-fable-5-1"
     assert f"--checkpoint {pending['id']}" in output["additionalContext"]
+    # The recording turn must not end on a note about the record.
+    assert "make it your answer again" in output["additionalContext"]
     assert state["workspace"].endswith("/p/proj")
 
 

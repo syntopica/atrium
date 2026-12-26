@@ -184,7 +184,7 @@ session. Order of checks:
    as the residual loss below.
 6. Freeze the checkpoint, then print the refusal.
 
-The refusal text is three sentences, because Claude Code prints it whole in
+The refusal text is short, because Claude Code prints it whole in
 the terminal as "Stop hook error: ..." (seen on the first live refusal,
 2026-09-16 12:0x): record the episode since `<since>` by running
 
@@ -197,7 +197,10 @@ rules are `atrium record-session --help`), that is, the rules the batch prompt a
 episode's dominant language; names, versions, paths, commands and numbers
 exactly as they appeared; outcomes not narration; `open_ends` for what was
 left unfinished; nothing invented); `--nothing-durable` when the interval
-produced nothing worth keeping (finding 9); then stop, no other work.
+produced nothing worth keeping (finding 9); then stop, no other work. The
+last message then repeats the answer for the person, because the recording
+turn comes after it and its note used to be all they read (2026-12-26:
+the last message carried the answer in 6 of 9 runs without this, 9 of 9 with it).
 
 ## `atrium record-session --checkpoint ID [--nothing-durable]`
 

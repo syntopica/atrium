@@ -18,8 +18,9 @@ def redact_named_secrets(text: str) -> str:
     """Cover quoted keys, lowercase and camelCase names, and plain or bold labels.
 
     A quoted value goes whole. Uppercase ``NAME=value`` is the environment rule's, unless
-    the quoted value holds spaces or opens like a path or an expansion, which it leaves,
-    or a bracket around it closes it. After a prefix, as in ``export NAME=value``, it is
+    ``NAME`` is a password word and the value is quoted, the quoted value holds spaces or
+    opens like a path or an expansion, which that rule leaves, or a bracket around it
+    closes it. After a prefix, as in ``export NAME=value``, it is
     judged here, and read to the same end as that rule reads it.
     Only lines holding a separator and a credential word are read, which keeps the cost low.
     """
@@ -40,13 +41,15 @@ def redact_named_secrets(text: str) -> str:
             return False
         left = quoted and (" " in value or value.startswith(tuple("$/~.<{(")))
         closed = text[end : end + 1] in (")", "]")
-        if match["separator"] == "=" and label.isupper() and not left and not closed:
+        password = is_password_label(label)
+        own = left or closed or (quoted and password)
+        if match["separator"] == "=" and label.isupper() and not own:
             return False
         long = len(value) >= JUDGED_VALUE_MAX_LENGTH
         return is_credential_value(
             # The environment reading keeps a comma that only ends a code line.
             value if quoted else value.rstrip(","),
-            password=is_password_label(label),
+            password=password,
             quoted=quoted,
             delimited=quoted or long or line_end.match(text, end) is not None,
         )

@@ -86,3 +86,37 @@ def test_a_label_after_a_redacted_value_is_read_in_the_same_pass() -> None:
 )
 def test_code_and_references_stay(line: str) -> None:
     assert redact_sensitive_text(line) == line
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'DB_PASSWORD="correct-horse-' + 'battery"',
+        'SSH_PASSPHRASE="winter' + 'morning"',
+        'DB_PASSWORD="Zq7m\\K9p' + 'L2xw"',
+        'DB_PASSWORD="abcd1234\\K9p' + 'L2xw"',
+        "DB_PASSWORD='Zq7mK9`p" + "L2xw'",
+        'DB_PASSWORD="ab12://cd' + '34ef"',
+        'export DB_PASSWORD="correct-horse-' + 'battery"',
+    ],
+)
+def test_a_quoted_value_after_an_uppercase_password_name_goes_whole(line: str) -> None:
+    out = redact_sensitive_text(line)
+    name, quote = line.split("=", maxsplit=1)[0], line[-1]
+    assert out == f"{name}={quote}[REDACTED:secret]{quote}"
+    assert redact_sensitive_text(out) == out
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'MAX_TOKENS="4096' + 'abcd"',
+        'STORAGE_KEY="user_prefs' + '_v2"',
+        "DB_PASSWORD=correct-horse-" + "battery",
+        "DB_PASSWORD=change" + "me",
+        'DB_PASSWORD="$DB_PASSWORD"',
+        'DB_PASSWORD="<your-password>"',
+    ],
+)
+def test_what_the_uppercase_rule_spares_stays(line: str) -> None:
+    assert redact_sensitive_text(line) == line

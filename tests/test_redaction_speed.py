@@ -63,6 +63,8 @@ _SIZE = 200_000
         "Ía ",
         "export PASSWORD=",
         "export A_TOKEN=a1",
+        'DB_PASSWORD="',
+        'DB_PASSWORD="a\\b" ',
     ],
 )
 def test_awkward_input_is_redacted_in_linear_time(unit: str) -> None:

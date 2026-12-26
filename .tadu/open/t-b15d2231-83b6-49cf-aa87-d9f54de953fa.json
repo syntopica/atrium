@@ -7,8 +7,15 @@
   "type": "feature",
   "priority": "low",
   "kind": "waiting",
+  "labels": [
+    "external-input"
+  ],
   "blocker": "bug: agents' `TODO_LOG.md` (2026-08-31) found Trae's dialogue store encrypted at rest and Windsurf's Cascade history server-side only; the bogus Trae records (VS Code picker state) were fixed the same day. Tracked in `~/p/scribe/TODO.md` (git-ignored there, so local to this Mac). **Blocked on:** decrypting Trae's store, and a server-side export for Windsurf if one exists.",
   "notes": [
-    "2026-11-24 audit: still blocked, no unblocker found. Duplicate of the scribe task t-3a76c389 (scribe todo/open, same blocker; the real exporter lives in scribe). Scribe docs/research/conversation-capability-map.md still lists Trae/Windsurf SQLite adapters yet they yield zero conversations. Left: decrypt Trae ModularData/ai-agent/database.db and find a Windsurf server-side export; neither exists. Smallest next step: close this as duplicate of the scribe task (the atrium side needs nothing) or leave to owner. Evidence: grep of atrium repo shows only archive-revision comment mentioning trae; atrium todo t-e0763202 tracks archive completeness."
+    "2026-11-24 audit: still blocked, no unblocker found. Duplicate of the scribe task t-3a76c389 (scribe todo/open, same blocker; the real exporter lives in scribe). Scribe docs/research/conversation-capability-map.md still lists Trae/Windsurf SQLite adapters yet they yield zero conversations. Left: decrypt Trae ModularData/ai-agent/database.db and find a Windsurf server-side export; neither exists. Smallest next step: close this as duplicate of the scribe task (the atrium side needs nothing) or leave to owner. Evidence: grep of atrium repo shows only archive-revision comment mentioning trae; atrium todo t-e0763202 tracks archive completeness.",
+    "2026-12-26: Next check from the existing record: close this as duplicate of the scribe task (the atrium side needs nothing) or leave to owner."
+  ],
+  "done_when": [
+    "Record the dated reply or delivery and check that it satisfies the outstanding request before releasing dependent work."
   ]
 }

@@ -7,10 +7,17 @@
   "type": "security",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "credential-safety"
+  ],
   "created": "2026-11-24",
   "blocker": "Scribe must verify a scoped erasure plan and recovery before removing historical copies. Reindexing alone cannot remove source copies.",
   "notes": [
     "Metadata-only verification previously confirmed the affected credentials were already stored in the owning vault. Do not use or rotate client credentials.",
-    "Removal from canonical material requires the archive owner and the approved erasure workflow. Keep source locations in private incident records."
+    "Removal from canonical material requires the archive owner and the approved erasure workflow. Keep source locations in private incident records.",
+    "2026-12-26: Distinguish removal from the current checkout from revocation at the issuing service. Keep secret values out of the evidence."
+  ],
+  "done_when": [
+    "Verify the resulting access boundary with redacted metadata. For a rotation, check that the replacement works and the old credential no longer does."
   ]
 }

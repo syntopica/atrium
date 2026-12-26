@@ -7,6 +7,9 @@
   "type": "chore",
   "priority": "normal",
   "kind": "decision",
+  "labels": [
+    "decision-record"
+  ],
   "notes": [
     "    (`docs/studies/memory-projects-2026-11.md`), run 2026-11-06. Done: partial",
     "    rerank `845562c` (holdout Hit@8 0.511 full vs 0.443 fused vs 0.511 at 24",
@@ -37,6 +40,10 @@
     "    the canonical store through scribe's erasure plan: owner decision.",
     "    Left: that decision; tool-output truncation for the Haiku tick; one",
     "    unreproduced flaky test in 3 full runs (5 reruns clean).",
-    "2026-11-24 audit: partial. Verified: commits 845562c 4f257ac d16be2f 4a2d49a 9b6e30c exist in atrium, 92c97a4 in scribe; study doc docs/studies/memory-projects-2026-11.md and wiki/atrium/evaluations/{compact-2026-11-06,faithfulness-cite-2026-11-06,gitleaks-residual-2026-11-06} present. No commit since 2026-11-07 on faithfulness re-run or Haiku tick truncation. Left: (1) owner decision whether to re-redact conversations/archive.jsonl via scribe erasure plan; (2) tool-output truncation for Haiku tick; (3) faithfulness A/B retry with cite-facts-only prompt; (4) flaky test unreproduced. Next: owner answers (1); split 2-4 into separate tasks."
+    "2026-11-24 audit: partial. Verified: commits 845562c 4f257ac d16be2f 4a2d49a 9b6e30c exist in atrium, 92c97a4 in scribe; study doc docs/studies/memory-projects-2026-11.md and wiki/atrium/evaluations/{compact-2026-11-06,faithfulness-cite-2026-11-06,gitleaks-residual-2026-11-06} present. No commit since 2026-11-07 on faithfulness re-run or Haiku tick truncation. Left: (1) owner decision whether to re-redact conversations/archive.jsonl via scribe erasure plan; (2) tool-output truncation for Haiku tick; (3) faithfulness A/B retry with cite-facts-only prompt; (4) flaky test unreproduced. Next: owner answers (1); split 2-4 into separate tasks.",
+    "2026-12-26: Referenced in this checkout: `docs/studies/memory-projects-2026-11.md`, `plugins/atrium-context/hooks/should-skip.js`."
+  ],
+  "done_when": [
+    "Record the chosen option, who approved it and which follow-up it enables."
   ]
 }

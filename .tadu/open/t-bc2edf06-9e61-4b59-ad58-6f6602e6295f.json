@@ -7,6 +7,9 @@
   "type": "feature",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "validation"
+  ],
   "blocker": "Local inventory shows 80079 conversations, 1212 segments and zero pending. The Scribe full-size drill, parity and multi-installation checks still lack acceptance evidence.",
   "notes": [
     "`docs/plans/2026-10-11-segment-archive-v2-stage-3.md`, contracts at scribe `31d70f8`).**",
@@ -60,6 +63,10 @@
     "  both FTS lanes, 0 changed or missing in every provider (claude-code 287,556, codex",
     "  29,572, cursor 66,558, opencode 2,454, pi 63, openclaw 37); ingest 5 min each,",
     "  parity 10 s. Repeat on the first live export at cutover.",
-    "2026-11-24 audit: stage 3 work in notes is landed and the live cutover to segments happened 2026-11-05 (commit 487a220 \"judge freshness and coverage by the segment store after cutover\" says archive.jsonl is no longer written; 56069bc and a done task record synthesis reading the frozen v1 archive since the cutover). segment-mode file exists in ~/.local/state/rocket-agents/conversations/. The \"left before first seeding pass\" items (full-size drill, refresh wiring) are superseded by the cutover. Not verifiable here: whether the full-size drill ran and live parity was repeated on the first live export. Smallest next step: owner/closer confirms parity at cutover was recorded, then close. The plan file docs/plans/2026-10-11-segment-archive-v2-stage-3.md no longer exists in this repo."
+    "2026-11-24 audit: stage 3 work in notes is landed and the live cutover to segments happened 2026-11-05 (commit 487a220 \"judge freshness and coverage by the segment store after cutover\" says archive.jsonl is no longer written; 56069bc and a done task record synthesis reading the frozen v1 archive since the cutover). segment-mode file exists in ~/.local/state/rocket-agents/conversations/. The \"left before first seeding pass\" items (full-size drill, refresh wiring) are superseded by the cutover. Not verifiable here: whether the full-size drill ran and live parity was repeated on the first live export. Smallest next step: owner/closer confirms parity at cutover was recorded, then close. The plan file docs/plans/2026-10-11-segment-archive-v2-stage-3.md no longer exists in this repo.",
+    "2026-12-26: Referenced in this checkout: `tests/test_scribe_segment_contract.py`, `tests/test_archive_generation_and_parity.py`."
+  ],
+  "done_when": [
+    "Record the input, the expected result and the actual result for the named check."
   ]
 }

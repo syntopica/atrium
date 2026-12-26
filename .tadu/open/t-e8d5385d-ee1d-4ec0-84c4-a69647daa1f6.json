@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "regression-test"
+  ],
   "created": "2026-12-18",
   "started": "2026-12-26",
   "assignees": [
@@ -14,7 +17,8 @@
   ],
   "blocker": "52 plugin tests pass including unchanged Agent input. Verify the separate spawn event in a real interactive auto-mode session before attributing any remaining denial to this hook.",
   "notes": [
-    "2026-12-18: two workers saw repeated auto-mode refusals after context injection changed delegated prompts, including duplicated injected text on retry. Reproduce with a short Agent prompt and compare the received input. Restrict injection to top-level prompts."
+    "2026-12-18: two workers saw repeated auto-mode refusals after context injection changed delegated prompts, including duplicated injected text on retry. Reproduce with a short Agent prompt and compare the received input. Restrict injection to top-level prompts.",
+    "2026-12-26: Possible starting point in the checkout: `tests/test_prompt_context_hook.py`."
   ],
   "done_when": [
     "An Agent call from a hooked session carries its prompt unchanged and is not refused for a hook-changed input"

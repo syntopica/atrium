@@ -7,6 +7,9 @@
   "type": "test",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "regression-test"
+  ],
   "started": "2026-12-26",
   "assignees": [
     "agent:codex"
@@ -20,6 +23,10 @@
     "unjudged. Smallest next step: freeze a new question set, pool all backends'",
     "sources with identities hidden, and independently judge answer-bearing",
     "passages before claiming a general system ranking.",
-    "2026-11-24 audit: not done. Only the 2026-11-09 comparison (c53deaa, ff068c7, e2486e2) exists; docs/evaluations/local-memory-comparison-2026-10-21.md still says the acceptance (85) and holdout (88) sets were judged from Atrium candidate pools and that a jointly pooled blinded round is required. No commit since 2026-11-09 touches benchmarks/ or docs/evaluations/. Smallest next step: freeze new questions with benchmarks/memory_compare/freeze_queries.py, pool Atrium, Mem0 and Chroma results with identities hidden, judge independently, then rerun summarize. Pure measurement; no production impact."
+    "2026-11-24 audit: not done. Only the 2026-11-09 comparison (c53deaa, ff068c7, e2486e2) exists; docs/evaluations/local-memory-comparison-2026-10-21.md still says the acceptance (85) and holdout (88) sets were judged from Atrium candidate pools and that a jointly pooled blinded round is required. No commit since 2026-11-09 touches benchmarks/ or docs/evaluations/. Smallest next step: freeze new questions with benchmarks/memory_compare/freeze_queries.py, pool Atrium, Mem0 and Chroma results with identities hidden, judge independently, then rerun summarize. Pure measurement; no production impact.",
+    "2026-12-26: Referenced changes present in local history: `c53deaa`, `e2486e2`, `ff068c7`. Referenced in this checkout: `docs/evaluations/local-memory-comparison-2026-10-21.md`, `benchmarks/memory_compare/freeze_queries.py`."
+  ],
+  "done_when": [
+    "Replay the reported case and a nearby working case. Record the corrected result and confirm the working case still passes."
   ]
 }

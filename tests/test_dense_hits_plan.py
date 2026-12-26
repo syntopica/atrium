@@ -6,6 +6,7 @@ from context_corpus import corpus as corpus  # noqa: PLC0414 -- explicit pytest 
 from load_test_sql import load_test_sql
 
 from atrium.context.context_scope import context_scope
+from atrium.retrieve.workspace_clause import workspace_clause
 from atrium.sql.load_sql import load_sql
 
 _ROLES = json.dumps(("note", "synthesis"))
@@ -19,6 +20,17 @@ def test_the_dense_scan_is_driven_from_vectors(corpus):
         scope, parameters = context_scope(curated, workspace)
         statement = load_test_sql("context_indexes/explain_statement").format(
             statement=load_sql("context/dense_hits").format(scope=scope)
+        )
+        plan = [row[3] for row in connection.execute(statement, (_ROLES, *parameters)).fetchall()]
+        assert plan[0].startswith("SCAN v"), plan
+
+
+def test_the_search_scan_is_driven_from_vectors(corpus):
+    connection, project, _, _ = corpus
+    for workspace in (None, str(project)):
+        scope, parameters = workspace_clause(workspace)
+        statement = load_test_sql("context_indexes/explain_statement").format(
+            statement=load_sql("retrieve/search_dense").format(scope=scope)
         )
         plan = [row[3] for row in connection.execute(statement, (_ROLES, *parameters)).fetchall()]
         assert plan[0].startswith("SCAN v"), plan

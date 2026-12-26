@@ -199,6 +199,24 @@ def test_equal_scores_rank_identically_whatever_the_insertion_order(tmp_path):
     assert order_one == order_two == ["a", "b"]
 
 
+def test_the_scan_ranks_across_blocks_and_reads_no_text(tmp_path, monkeypatch):
+    monkeypatch.setattr("atrium.retrieve.search_dense._BLOCK_ROWS", 2)
+    connection = _store_with_vectors(
+        tmp_path,
+        {"e": [0.6, 0.8], "a": [0.0, 1.0], "d": [1.0, 0.0], "c": [0.6, 0.8], "b": [0.8, 0.6]},
+        texts_by_id={one: f"text of {one}" for one in "abcde"},
+    )
+    statements = []
+    connection.set_trace_callback(statements.append)
+    hits = search_dense(connection, np.asarray([1.0, 0.0], dtype=np.float32), limit=4)
+    connection.set_trace_callback(None)
+    connection.close()
+    assert [(h.record_id, h.text) for h in hits] == [(x, f"text of {x}") for x in "dbce"]
+    assert [round(h.score, 3) for h in hits] == [1.0, 0.8, 0.6, 0.6]
+    # Only the four winners were read with their text.
+    assert sum("r.text" in one for one in statements) == 4
+
+
 def test_hybrid_fuses_when_both_lanes_see_the_query(tmp_path):
     connection = _store_with_vectors(
         tmp_path,

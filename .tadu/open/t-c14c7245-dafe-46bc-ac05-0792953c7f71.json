@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-c14c7245-dafe-46bc-ac05-0792953c7f71",
+  "title": "Let a new branch or tag pass the private-name check when it adds no private name",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "2026-12-26: hooks/private_names/push_ranges.py scans all reachable history when the remote ref is new. The history already on origin/main has a commit message that matches the private list, so check_push exits 1 for any new branch or tag, even one with no new commit. Reproduced by feeding check_push a pre-push line for HEAD with an all-zero remote object. Pushes to main are not affected.",
+    "Smallest next step: for a new ref, scan only the commits that no remote ref already has, and add a test for it."
+  ],
+  "done_when": [
+    "check_push accepts a new ref that adds no commit beyond origin/main, and still rejects one whose new commits hold a listed name."
+  ]
+}

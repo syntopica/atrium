@@ -18,8 +18,8 @@ def redact_curl_user_passwords(text: str) -> str:
         r"(?:\\\\\\[rn]|\\\r?\n|\\[^rn\r\n]|\"[^\"\n]*\"|'[^'\n]*'|&(?!&)|[^\\\n|;&\"']|[\"'])*"
     )
     user = re.compile(
-        r"(?<![\w-])(?:-[A-Za-tv-z]*u[ \t]*|--user(?:[ \t]+|=))=?(?P<quote>\\*[\"'])?"
-        r"[^\s:\"'\\]{1,256}:"
+        r"(?<![\w-])(?:-[A-Za-tv-z]*[uU][ \t]*|--(?:proxy-)?user(?:[ \t]+|=))=?"
+        r"(?P<quote>\\*[\"'])?[^\s:\"'\\]{1,256}(?P<close>\\*[\"'])?:(?P<own>\\*[\"'])?"
     )
     password = re.compile(f"(?:{UNQUOTED_VALUE_CHARACTER}|`)*")
 
@@ -28,13 +28,14 @@ def redact_curl_user_passwords(text: str) -> str:
         pieces: list[str] = []
         done = 0
         for match in user.finditer(segment):
-            start = match.end()
+            quote, start = match["own"], match.end()
+            # `"user:password"`: the quote that opens the pair also closes the password.
+            if match["quote"] and not match["close"]:
+                quote, start = match["quote"], match.end() - len(quote or "")
             if start < done:
                 continue
             # An empty value is none: `-u user:` asks for the password.
-            end = redacted_value_end(
-                segment, start, match["quote"], password, lambda value, *_: value != ""
-            )
+            end = redacted_value_end(segment, start, quote, password, lambda value, *_: value != "")
             if end is None:
                 continue
             pieces += [segment[done:start], "[REDACTED:secret]"]

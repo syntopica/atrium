@@ -68,10 +68,17 @@ _SIZE = 200_000
         "password=a\\(",
         "--token a1\\(",
         'DB_PASSWORD="a\\b" ',
+        "-u a:'",
+        '-u "a":"',
+        '-u "a:',
+        "--proxy-user a:\\'",
+        "-U",
+        "password=a\\)",
+        "a\\)]",
     ],
 )
 def test_awkward_input_is_redacted_in_linear_time(unit: str) -> None:
-    head = "curl " if unit.startswith(("-u", "--user")) else ""
+    head = "curl " if unit.startswith(("-u", "-U", "--user", "--proxy-user")) else ""
     text = head + unit * (_SIZE // len(unit))
     started = time.process_time()
     redact_sensitive_text(text)

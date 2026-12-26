@@ -34,13 +34,18 @@ def redacted_value_end(
         if not long:
             end = unenclosed_value_end(text, start, end)
     value = text[start:end]
-    reference = (
-        QUOTED_REFERENCE_PATTERN.fullmatch(value)
-        if quoted
-        else REFERENCE_VALUE_PATTERN.match(value)
-    )
-    if reference or not is_secret(value, quoted, end):
-        return None
+    if quoted:
+        if QUOTED_REFERENCE_PATTERN.fullmatch(value) or not is_secret(value, quoted, end):
+            return None
+    else:
+        # The part before a shell escape counts too: the whole may read as code.
+        readings = (value, value.partition("\\")[0])
+        if not any(
+            not REFERENCE_VALUE_PATTERN.match(reading)
+            and is_secret(reading, quoted, start + len(reading))
+            for reading in readings
+        ):
+            return None
     if long and (rest := unquoted.match(text, end)):
         end = unenclosed_value_end(text, start, rest.end())
     return end

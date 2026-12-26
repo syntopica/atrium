@@ -8,12 +8,13 @@ from atrium.session.is_named_secret_label import is_named_secret_label
 from atrium.session.is_password_label import is_password_label
 from atrium.session.judged_value_max_length import JUDGED_VALUE_MAX_LENGTH
 from atrium.session.redacted_value_end import redacted_value_end
+from atrium.session.unquoted_value_character import UNQUOTED_VALUE_CHARACTER
 
 
 def redact_credential_flags(text: str) -> str:
     """Judge ``--token V`` like ``token: V``, so ``--key-file`` and a named flag stay."""
     flag = re.compile(r"(?<![\w-])--(?P<name>[^\W\d][\w-]*)(?:[ \t]+|=)(?P<quote>\\*[\"'])?")
-    unquoted = re.compile(r"[^\s\"'`\\]*")
+    unquoted = re.compile(f"{UNQUOTED_VALUE_CHARACTER}*")
     line_end = re.compile(r"[ \t]*(?:\r?\n|\\[rn]|\Z)")
 
     def is_secret(name: str, value: str, quoted: bool, end: int) -> bool:

@@ -12,6 +12,7 @@ from atrium.session.is_password_label import is_password_label
 from atrium.session.judged_value_max_length import JUDGED_VALUE_MAX_LENGTH
 from atrium.session.quote_positions import quote_positions
 from atrium.session.redacted_value_end import redacted_value_end
+from atrium.session.unquoted_value_character import UNQUOTED_VALUE_CHARACTER
 
 
 def redact_named_secrets(text: str) -> str:
@@ -31,7 +32,7 @@ def redact_named_secrets(text: str) -> str:
         r"(?P<quote>\\*[\"'`])?"
     )
     unquoted = re.compile(r"(?:[^\s\"'`,}\\]|\\(?![nrt\"'\\]))*")
-    variable = re.compile(r"[^\s\"'`\\]*")
+    variable = re.compile(f"{UNQUOTED_VALUE_CHARACTER}*")
     line_end = re.compile(r"[ \t]*(?:\r?\Z|\\[rn])")
 
     def is_secret(match: re.Match[str], value: str, quoted: bool, end: int) -> bool:

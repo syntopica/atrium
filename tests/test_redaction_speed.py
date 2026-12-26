@@ -64,6 +64,9 @@ _SIZE = 200_000
         "export PASSWORD=",
         "export A_TOKEN=a1",
         'DB_PASSWORD="',
+        "DB_KEY=a1\\$",
+        "password=a\\(",
+        "--token a1\\(",
         'DB_PASSWORD="a\\b" ',
     ],
 )

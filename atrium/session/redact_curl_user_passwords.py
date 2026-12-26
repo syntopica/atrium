@@ -3,6 +3,7 @@
 import re
 
 from atrium.session.redacted_value_end import redacted_value_end
+from atrium.session.unquoted_value_character import UNQUOTED_VALUE_CHARACTER
 
 
 def redact_curl_user_passwords(text: str) -> str:
@@ -20,7 +21,7 @@ def redact_curl_user_passwords(text: str) -> str:
         r"(?<![\w-])(?:-[A-Za-tv-z]*u[ \t]*|--user(?:[ \t]+|=))=?(?P<quote>\\*[\"'])?"
         r"[^\s:\"'\\]{1,256}:"
     )
-    password = re.compile(r"[^\s\"'\\]*")
+    password = re.compile(f"(?:{UNQUOTED_VALUE_CHARACTER}|`)*")
 
     def replace(found: re.Match[str]) -> str:
         segment = found[0]

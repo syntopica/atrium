@@ -120,3 +120,30 @@ def test_a_quoted_value_after_an_uppercase_password_name_goes_whole(line: str) -
 )
 def test_what_the_uppercase_rule_spares_stays(line: str) -> None:
     assert redact_sensitive_text(line) == line
+
+
+@pytest.mark.parametrize(
+    ("head", "secret", "tail"),
+    [
+        ("export DB_PASSWORD=", _V + "\\$rest9", ""),
+        ("export DB_PASSWORD=", _V + "\\!rest9", " next"),
+        ("DB_PASSWORD=", _V + "\\$rest9", ""),
+        ("DB_PASSWORD=", _V + "\\!rest9", " next"),
+        ("export DB_PASSWORD=", _V, "\\nnext line"),
+        ("DB_PASSWORD=", _V, "\\nnext line"),
+        ("DB_PASSWORD=", _V + "\\(x)", ""),
+        ("--password ", _V + "\\$rest9", ""),
+        ("--token ", _V + "\\(x)", ""),
+        ("curl -u user:", _V + "\\!rest9", " https://example.com"),
+    ],
+)
+def test_a_shell_escape_does_not_cut_a_value(head: str, secret: str, tail: str) -> None:
+    out = redact_sensitive_text(head + secret + tail)
+    assert out == f"{head}[REDACTED:secret]{tail}"
+    assert redact_sensitive_text(out) == out
+
+
+@pytest.mark.parametrize("rest", [".)x9", ".].Zq7m"])
+def test_a_reference_with_more_of_the_value_after_it_goes_whole(rest: str) -> None:
+    out = redact_sensitive_text("curl -u user:$abc" + rest)
+    assert out == "curl -u user:[REDACTED:secret]"

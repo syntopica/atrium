@@ -126,7 +126,7 @@ test('retrieves over all history outside a project', async ($, on) => {
   const seen: any = {}
   const argvs: string[][] = []
   const runs = [
-    { value: { exitCode: 2, stdout: '', stderr: 'not a project' } },
+    { value: { exitCode: 2, stdout: '', stderr: 'names no project' } },
     { value: { exitCode: 0, stdout: JSON.stringify(ANSWER), stderr: '' } },
   ]
   stubs(
@@ -150,7 +150,7 @@ test('retrieves over all history outside a project', async ($, on) => {
 
 test('stays silent when even an unscoped retrieval is refused', async ($, on) => {
   const seen: any = {}
-  stubs(on, { value: { exitCode: 2, stdout: '', stderr: 'not a project' } }, seen)
+  stubs(on, { value: { exitCode: 2, stdout: '', stderr: 'names no project' } }, seen)
   await $.prompt.submit({ text: PROMPT })
   expect(seen.runs).toBe(2)
   expect(seen.context ?? []).toEqual([])
@@ -331,8 +331,8 @@ test('a prompt refused even without a scope takes the green line down', async ($
   const seen: any = {}
   const runs = [
     { value: { exitCode: 0, stdout: JSON.stringify(ANSWER), stderr: '' } },
-    { value: { exitCode: 2, stdout: '', stderr: 'not a project' } },
-    { value: { exitCode: 2, stdout: '', stderr: 'not a project' } },
+    { value: { exitCode: 2, stdout: '', stderr: 'names no project' } },
+    { value: { exitCode: 2, stdout: '', stderr: 'names no project' } },
   ]
   on('ui.render', engineFooter)
   on('session.cwd', () => ({ value: '/work/repo' }))

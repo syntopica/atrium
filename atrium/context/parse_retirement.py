@@ -13,7 +13,7 @@ _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 def parse_retirement(text: str, note: str) -> Retirement | None:
     """Return the declared retirement, or None when the block is absent or incomplete."""
-    block = _BLOCK.search(text)
+    block = _BLOCK.search(text.replace("\r\n", "\n"))
     if block is None:
         return None
     fields = {key: value.strip("'\"") for key, value in _FIELD.findall(block.group(1))}

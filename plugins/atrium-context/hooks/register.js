@@ -17,7 +17,7 @@ import { PROGRESS_DOTS } from './progress-dots.js'
 import { PULSE_MS } from './pulse-ms.js'
 import { renderEvidence } from './render-evidence.js'
 import { retrievalNotice } from './retrieval-notice.js'
-import { NOT_A_PROJECT } from './not-a-project.js'
+import { notAProject } from './not-a-project.js'
 import { readAnswer } from './read-answer.js'
 import { retrievalArgv } from './retrieval-argv.js'
 import { retrievalDetails } from './retrieval-details.js'
@@ -318,7 +318,7 @@ async function retrieve($, text, onRetry = () => {}, dir = undefined) {
   for (let attempt = 1; ; attempt += 1) {
     try {
       let run = await $.process.run(retrievalArgv(text, scope), { cwd, timeoutMs: RETRIEVAL_TIMEOUT_MS })
-      if (scope && run.exitCode === NOT_A_PROJECT) {
+      if (scope && notAProject(run)) {
         scope = null
         run = await $.process.run(retrievalArgv(text, scope), { cwd, timeoutMs: RETRIEVAL_TIMEOUT_MS })
       }

@@ -24,7 +24,8 @@
     "2026-12-17: the owner asked to keep this as a task here. ~/p/wiki/conversations/archive.jsonl is 9,682,581,487 bytes on the MacBook and on the Mac mini, last written 2026-11-07 05:02; the segment store replaced it on 2026-11-05. Nothing in dotfiles reads it since e087eac. atrium status, a plain atrium doctor and atrium forget still name it.",
     "Before deleting: confirm every v1 conversation is in the segment store (parity check), move atrium forget off the v1 file, and check that no process has it open. Delete with trash; the space is freed when the Trash is emptied, which is the owner's step.",
     "Doctor and status now select segments. Segment echo planning now requires a complete current materialized export. Preserve v1 on both machines pending parity and recovery evidence and a fresh open-file check.",
-    "2026-12-26: Open prerequisite: Segment archive v2 stage 3 workstream 2 (erase, parity, generation): cutover happened 2026-11-05; confirm and close."
+    "2026-12-26: Open prerequisite: Segment archive v2 stage 3 workstream 2 (erase, parity, generation): cutover happened 2026-11-05; confirm and close.",
+    "2026-12-27: the MacBook half is done with the owner's approval. Its v1 file is in the Trash, after two encrypted copies elsewhere were read back in full. Every v1 conversation id is in the current segment archive, no process had the file open, and atrium status and doctor work without it. The Mac mini still has its own v1 file. The copies and the restore steps are described in the owner's private notes."
   ],
   "done_when": [
     "The file is gone from both Macs and atrium doctor, status and forget work without it."

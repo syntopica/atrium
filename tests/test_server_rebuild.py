@@ -129,11 +129,11 @@ def test_received_records_get_vectors_in_batches_that_free_the_engine(data, monk
             return None
 
     monkeypatch.setattr(embedding, "Embedder", _Embedder)
-    send(data, [exported(f"conv-{number}") for number in range(40)])
+    send(data, [exported(f"conv-{number}") for number in range(6)])
     lock = Lock()
 
-    assert embed_received(data, lock) == 40
-    assert (lock.taken, _vectors(data)) == (2, 40)
+    assert embed_received(data, lock) == 6
+    assert (lock.taken, _vectors(data)) == (2, 6)
     assert embed_received(data, lock) == 0
 
 

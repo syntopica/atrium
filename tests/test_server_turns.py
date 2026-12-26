@@ -23,7 +23,7 @@ def held(lock):
 
 def test_a_waiting_question_gets_in_between_two_batches(tmp_path, monkeypatch):
     data = filled(tmp_path / "data")
-    send(data, [exported(f"conv-{number}") for number in range(40)])
+    send(data, [exported(f"conv-{number}") for number in range(6)])
     lock = TurnLock()
     order = []
 
@@ -35,6 +35,8 @@ def test_a_waiting_question_gets_in_between_two_batches(tmp_path, monkeypatch):
 
     class Asked(FakeEmbedder):
         def embed(self, texts):
+            # A batch's memory grows with its size, and a question waits for all of it.
+            assert len(texts) <= 4
             if not order:
                 waiting.start()
                 waited(lambda: held(lock) == 2)

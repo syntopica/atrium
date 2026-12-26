@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d66ff78c-a283-44ab-a8d1-0fb3dd074524",
   "title": "Approve sending the first 1,000 real records to the hosted memory service (checkpoint B)",
-  "state": "pending",
+  "state": "done",
   "category": "infrastructure",
   "type": "feature",
   "priority": "high",
@@ -14,5 +14,10 @@
   ],
   "done_when": [
     "The owner answers yes or no."
+  ],
+  "closed": "2026-12-26",
+  "result": "Yes, on 2026-12-26: open the sync address, connect the source computer and send the first 1,000 records; report the measured time before loading the rest.",
+  "evidence": [
+    "Decided; the answer is the result."
   ]
 }

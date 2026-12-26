@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
   "title": "Verify the hosted memory service before activating production sync",
-  "state": "blocked",
+  "state": "in_progress",
   "category": "infrastructure",
   "type": "feature",
   "priority": "high",
@@ -11,15 +11,16 @@
     "service-check"
   ],
   "created": "2026-12-26",
+  "started": "2026-12-26",
   "blocked_by": [
     "t-d66ff78c-a283-44ab-a8d1-0fb3dd074524"
   ],
-  "blocker": "The owner has to approve checkpoint B before the first real record is sent. The endpoint, TLS, the Claude connector and the current code are verified on invented data.",
   "notes": [
     "Local loopback checks passed. The source machine has no configured connection. The Linux service, TLS and hosted connector require an endpoint. Keep real data local until the required authorization and isolation checks pass.",
     "2026-12-26: Keep evidence for export privacy, retrieval parity, scheduled synchronization and recovery separate. A successful connection only establishes reachability.",
     "2026-12-26: Offline export through export_sync with a simulated connection and real read-only index. The first Gitleaks pass flagged 210,272 matches. Exactly 210,063 were job_key fields equal to the record filename stem. The remaining 207 record matches and two page matches were quarantined locally by excluding 182 records and two pages. No source was edited. After page migration, served_rows and served_pages confirmed 129,575 records and 433 pages. A second Gitleaks scan of that filtered snapshot returned exit 1 with 209,806 matches, all verified byte-for-byte as job_key identifiers. Repeat a fresh connected export and scan before any upload, review the private exclusions on each source, and obtain checkpoint B approval.",
-    "2026-12-26: checkpoint A had passed on 2026-12-25; the earlier note that asked for an endpoint was outdated. The published code runs on the Linux host with the full engine: 35 of 35 functional checks on a copy and 13 of 13 on the public service, all with invented data. A 2 GB limit fails with a six-figure index and 4 GB holds, after reading vectors in blocks and embedding received records four at a time. The export and scan were repeated and left no unexplained finding. Remaining: checkpoint B, 1,000 real records, full load, comparison, scheduled sync and recovery."
+    "2026-12-26: checkpoint A had passed on 2026-12-25; the earlier note that asked for an endpoint was outdated. The published code runs on the Linux host with the full engine: 35 of 35 functional checks on a copy and 13 of 13 on the public service, all with invented data. A 2 GB limit fails with a six-figure index and 4 GB holds, after reading vectors in blocks and embedding received records four at a time. The export and scan were repeated and left no unexplained finding. Remaining: checkpoint B, 1,000 real records, full load, comparison, scheduled sync and recovery.",
+    "2026-12-26: The owner approved checkpoint B. The sync address is open behind keys and the source computer has its own key. Next: the first 1,000 records when the running index job on the source computer ends, then report the measured time before the full load."
   ],
   "done_when": [
     "Complete the service plan checks A and B, scan a private export, compare real retrieval, confirm scheduled sync after a day and prove recovery."

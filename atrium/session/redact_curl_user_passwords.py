@@ -11,15 +11,19 @@ def redact_curl_user_passwords(text: str) -> str:
 
     The command ends at a newline that no backslash continues, a pipe, ``;`` or ``&&``.
 
-    Limit: a user name longer than 256 characters is not matched.
+    Limits: a user name longer than 256 characters is not matched, and a string of more
+    than 1,024 characters between escaped quotes is read piece by piece.
     """
     command = re.compile(
         r"(?<![\w-])curl(?![\w-])"
-        r"(?:\\\\\\[rn]|\\\r?\n|\\[^rn\r\n]|\"[^\"\n]*\"|'[^'\n]*'|&(?!&)|[^\\\n|;&\"']|[\"'])*"
+        # A string between escaped quotes, whole, so a ``;`` inside it ends nothing.
+        r"(?:(?P<escaped>\\+[\"'])(?:(?!(?P=escaped)|\\[rn])[^\n]){0,1024}(?P=escaped)|"
+        r"\\\\\\[rn]|\\\r?\n|\\[^rn\r\n]|\"(?:\\[^\n]|[^\"\\\n])*\"|'[^'\n]*'|&(?!&)|[^\\\n|;&\"']|[\"'])*"
     )
     user = re.compile(
         r"(?<![\w-])(?:-[A-Za-tv-z]*[uU][ \t]*|--(?:proxy-)?user(?:[ \t]+|=))=?"
-        r"(?P<quote>\\*[\"'])?(?(quote)[^\r\n:\"'\\]{1,256}|[^\s:\"'\\]{1,256})"
+        r"(?P<quote>\\*[\"'])?(?(quote)(?:(?!\[REDACTED:)[^\r\n:\"'\\]){0,256}"
+        r"|(?:(?!\[REDACTED:)[^\s:\"'\\]){0,256})"
         r"(?P<close>\\*[\"'])?:(?P<own>\\*[\"'])?"
     )
     password = re.compile(f"(?:{UNQUOTED_VALUE_CHARACTER}|`)*")

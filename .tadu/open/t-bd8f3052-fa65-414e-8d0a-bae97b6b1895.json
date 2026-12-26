@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-bd8f3052-fa65-414e-8d0a-bae97b6b1895",
+  "title": "Keep the field name when a redaction ends at a separator, and remove a leftover NUL",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "2026-12-26, found while porting the rules to scribe. (1) 'password: V;api_key : V' hides both values and loses the name api_key: unswallowed_value_end only looks past the end when a space follows the name. (2) A redaction that takes the literal backslash-n before a mark leaves a stray NUL (8 of 62,562 generated inputs). (3) A token glued to one that was just hidden is only hidden on the next pass. No value leaks in (1) and (2). scribe already handles (1) and (2)."
+  ],
+  "done_when": [
+    "The name stays, no output holds a NUL that the input lacked, and a second pass changes nothing."
+  ]
+}

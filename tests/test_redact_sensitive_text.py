@@ -120,6 +120,10 @@ _V = "Zq7" + "mK9pL2xw"
         ("curl " + "-uuser:{v} https://example.com", "-uuser:"),
         ("curl -s " + '--user "user:{v}" https://example.com', "user:"),
         ("curl --user=user:{v}", "user:"),
+        ("curl " + "-u :{v} https://example.com", "-u :"),
+        ("curl " + '-u ":{v}" https://example.com', '-u ":'),
+        (r"curl -H \"Accept: a; q=1\" " + "-u user:{v}", "user:"),
+        (r"curl -d \"a|b\" " + "-u user:{v}", "user:"),
         ('curl -H "Accept: a; q=1" \\\n  -u user:{v}', "user:"),
         ("tool --password {v}", "--password"),
         ('tool --password "{v}" --force', "--force"),
@@ -145,6 +149,7 @@ def test_a_credential_value_goes_and_its_name_stays(line: str, name: str) -> Non
         "db_password: `four invented plain words`",
         'PASSWORD="four invented plain words"',
         'curl -u "user:four invented plain words"',
+        r"curl -u \"user:ab;invented words\"",
         'tool --password "four invented plain words"',
     ],
 )
@@ -162,6 +167,9 @@ def test_a_quoted_value_goes_whole(line: str) -> None:
         "db_password: abcdefgh",
         "db_password: abcdEFGH here",
         "db_password=abc!defg here",
+        "DB_PASSWORD=!!@@##%%",
+        "DB_PASSWORD=84629175",
+        "DB_PASSWORD=/ab12cd34ef",
     ],
 )
 def test_a_password_needs_no_digit(line: str) -> None:
@@ -181,6 +189,7 @@ def test_a_password_needs_no_digit(line: str) -> None:
         'password: "op://Invented Vault/Item/password"',
         "password: $DB_PASSWORD",
         "password=${DB_PASSWORD}",
+        "DB_PASSWORD=$DB_PASS",
         'password: "$(op read op://Vault/Item/password)"',
         "password: <your-password>",
         "password: {{ db_password }}",

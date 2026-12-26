@@ -110,10 +110,19 @@ def test_a_quoted_value_after_an_uppercase_password_name_goes_whole(line: str) -
 @pytest.mark.parametrize(
     "line",
     [
-        'MAX_TOKENS="4096' + 'abcd"',
-        'STORAGE_KEY="user_prefs' + '_v2"',
         "DB_PASSWORD=correct-horse-" + "battery",
         "DB_PASSWORD=change" + "me",
+    ],
+)
+def test_an_unquoted_value_after_an_uppercase_password_name_goes_whole(line: str) -> None:
+    assert redact_sensitive_text(line) == "DB_PASSWORD=[REDACTED:secret]"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'MAX_TOKENS="4096' + 'abcd"',
+        'STORAGE_KEY="user_prefs' + '_v2"',
         'DB_PASSWORD="$DB_PASSWORD"',
         'DB_PASSWORD="<your-password>"',
     ],

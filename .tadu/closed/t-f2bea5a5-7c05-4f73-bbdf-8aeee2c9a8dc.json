@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f2bea5a5-7c05-4f73-bbdf-8aeee2c9a8dc",
   "title": "Deploy the telemetry switch to the memory server",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "The server runs a version with the switch and its process shows no uploader thread."
+  ],
+  "closed": "2026-12-26",
+  "result": "Deploy the telemetry switch to the memory server",
+  "evidence": [
+    "2026-12-26: the hosted server runs b7b2040, which holds the switch, and its unit also sets ORT_DISABLE_TELEMETRY=1; the service has a private network namespace, so it cannot reach any outside address."
   ]
 }

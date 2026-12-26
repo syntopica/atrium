@@ -3,24 +3,37 @@
 import re
 
 from atrium.session.redact_assigned_secrets import redact_assigned_secrets
+from atrium.session.redact_basic_authorization import redact_basic_authorization
+from atrium.session.redact_curl_user_passwords import redact_curl_user_passwords
 from atrium.session.redact_environment_secret_assignments import (
     redact_environment_secret_assignments,
 )
 from atrium.session.redact_inline_private_keys import redact_inline_private_keys
 from atrium.session.redact_labelled_inline_secrets import redact_labelled_inline_secrets
 from atrium.session.redact_markdown_table_secrets import redact_markdown_table_secrets
+from atrium.session.redact_named_secrets import redact_named_secrets
+from atrium.session.redact_password_flags import redact_password_flags
 from atrium.session.redact_private_key_blocks import redact_private_key_blocks
+from atrium.session.token_left_edge import TOKEN_LEFT_EDGE
+from atrium.session.token_right_edge import TOKEN_RIGHT_EDGE
 from atrium.session.vendor_token_patterns import VENDOR_TOKEN_PATTERNS
 
 _TOKEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\bBearer\s+(?!\[REDACTED:)\S{16,}", re.IGNORECASE), "Bearer [REDACTED:token]"),
-    (re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"), "[REDACTED:aws-access-key]"),
-    (re.compile(r"\bgh[oprsu]_[A-Za-z0-9]{20,}\b"), "[REDACTED:token]"),
-    (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"), "[REDACTED:token]"),
-    (re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"), "[REDACTED:token]"),
     (
-        re.compile(r"\b([a-z][a-z0-9+.-]*://)(?!\[REDACTED:)[^\s@]+@", re.IGNORECASE),
-        r"\g<1>[REDACTED:credentials]@",
+        re.compile(rf"[Bb]{TOKEN_LEFT_EDGE}(?i:earer)\s+(?!\[REDACTED:)\S{{16,}}"),
+        "Bearer [REDACTED:token]",
+    ),
+    (
+        re.compile(rf"A{TOKEN_LEFT_EDGE}(?:KIA|SIA)[A-Z0-9]{{16}}{TOKEN_RIGHT_EDGE}"),
+        "[REDACTED:aws-access-key]",
+    ),
+    (re.compile(rf"g{TOKEN_LEFT_EDGE}h[oprsu]_[A-Za-z0-9]{{20,}}"), "[REDACTED:token]"),
+    (re.compile(rf"s{TOKEN_LEFT_EDGE}k-[A-Za-z0-9_-]{{20,}}"), "[REDACTED:token]"),
+    (re.compile(rf"x{TOKEN_LEFT_EDGE}ox[baprs]-[A-Za-z0-9-]{{10,}}"), "[REDACTED:token]"),
+    # No left edge: the scheme stays whatever touches it. The bound keeps `://` runs linear.
+    (
+        re.compile(r"(?<=[A-Za-z0-9+.-])://(?!\[REDACTED:)[^\s@]{1,4096}@"),
+        "://[REDACTED:credentials]@",
     ),
 ]
 
@@ -30,15 +43,20 @@ def redact_sensitive_text(text: str) -> str:
 
     A session record is written from the model's own words, not from the
     archive, so it would otherwise bypass the exporter's `redactSensitiveText`
-    and index a credential verbatim. Same patterns, same order, same markers,
-    then the vendor shapes the exporter does not know yet.
+    and index a credential verbatim. The exporter's patterns and markers, then what
+    it does not know yet: quoted and lowercase names, short labels, command and
+    header credentials, vendor shapes and wider token edges.
     """
     text = redact_private_key_blocks(text)
     text = redact_markdown_table_secrets(text)
+    text = redact_named_secrets(text)
     text = redact_assigned_secrets(text)
     text = redact_labelled_inline_secrets(text)
     text = redact_environment_secret_assignments(text)
     text = redact_inline_private_keys(text)
+    text = redact_basic_authorization(text)
+    text = redact_curl_user_passwords(text)
+    text = redact_password_flags(text)
     for pattern, replacement in [*_TOKEN_PATTERNS, *VENDOR_TOKEN_PATTERNS]:
         text = pattern.sub(replacement, text)
     return text

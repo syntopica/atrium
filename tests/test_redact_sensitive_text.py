@@ -93,3 +93,117 @@ def test_long_lowercase_atrium_identifiers_stay() -> None:
         r"_atrium_context_ \natrium_remember"
     )
     assert redact_sensitive_text(text) == text
+
+
+_V = "Zq7" + "mK9pL2xw"
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ('{{"password": "{v}"}}', "password"),
+        (r"{{\"client_secret\": \"{v}\"}}", "client_secret"),
+        (r"{{\\\"client_secret\\\": \\\"{v}\\\"}}", "client_secret"),
+        ("db_password={v}", "db_password"),
+        ("export db_password={v}", "db_password"),
+        ("aws_secret_access_key = {v}", "aws_secret_access_key"),
+        ('dbPassword: "{v}"', "dbPassword"),
+        ('"token": "{v}"', "token"),
+        ("my_app_prod_db_admin_password: {v}", "admin_password"),
+        ("- **Password:** {v}", "Password"),
+        ("- **Contraseña**: {v}", "Contraseña"),
+        ("- Contraseña: {v}", "Contraseña"),
+        ("- Contraseña MySQL: {v}", "Contraseña MySQL"),
+        ("Authorization: Basic {v}", "Authorization: Basic"),
+        ('{{"authorization": "basic {v}"}}', "authorization"),
+        ("curl " + "-u user:{v} https://example.com", "user:"),
+        ("curl " + "-uuser:{v} https://example.com", "-uuser:"),
+        ("curl -s " + '--user "user:{v}" https://example.com', "user:"),
+        ("curl --user=user:{v}", "user:"),
+        ('curl -H "Accept: a; q=1" \\\n  -u user:{v}', "user:"),
+        ("tool --password {v}", "--password"),
+        ('tool --password "{v}" --force', "--force"),
+        ("password: op://Vault/Item/password then db_password={v}", "op://Vault/Item/password"),
+        ("password: $DB_PASSWORD token: {v}", "$DB_PASSWORD"),
+    ],
+)
+def test_a_credential_value_goes_and_its_name_stays(line: str, name: str) -> None:
+    out = redact_sensitive_text(line.format(v=_V))
+    assert _V not in out
+    assert name in out
+    assert "[REDACTED:" in out
+    assert redact_sensitive_text(out) == out
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'password: "four invented plain words"',
+        "db_password='one, two, three'",
+        r'password: "quoted \"inner\" words here"',
+        r"{\"password\": \"quoted \\\"inner\\\" words here\"}",
+        "db_password: `four invented plain words`",
+        'PASSWORD="four invented plain words"',
+        'curl -u "user:four invented plain words"',
+        'tool --password "four invented plain words"',
+    ],
+)
+def test_a_quoted_value_goes_whole(line: str) -> None:
+    out = redact_sensitive_text(line)
+    assert "[REDACTED:secret]" in out
+    for word in ("invented", "two", "three", "inner", "words"):
+        assert word not in out
+    assert redact_sensitive_text(out) == out
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "db_password: abcdefgh",
+        "db_password: abcdEFGH here",
+        "db_password=abc!defg here",
+    ],
+)
+def test_a_password_needs_no_digit(line: str) -> None:
+    assert "[REDACTED:secret]" in redact_sensitive_text(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "max_token = 4096",
+        "password: str",
+        "db_password: boolean;",
+        "token_count: 12",
+        "**Password policy:** rotate yearly",
+        "op://Vault/Item/password",
+        "password: op://Vault/Item/password",
+        'password: "op://Invented Vault/Item/password"',
+        "password: $DB_PASSWORD",
+        "password=${DB_PASSWORD}",
+        'password: "$(op read op://Vault/Item/password)"',
+        "password: <your-password>",
+        "password: {{ db_password }}",
+        "password: [REDACTED:secret]",
+        "password_hash_algorithm: " + "argon2id-v19",
+        "keyboard_layout: us-intl-2024",
+        "cache_key: a1b2c3d4e5",
+        "primary_key: a1b2c3d4e5",
+        "site_key: a1b2c3d4e5",
+        "idempotency_key: a1b2c3d4e5",
+        "clave_primaria: id_usuario",
+        "stop_key = 'Escape'",
+        "The db_password: whatever the vault says",
+        "docker run -u www-data:www-data image",
+        "curl https://example.com | docker run " + "-u www-data:www-data image",
+        r"curl https://example.com\ndocker run " + "-u www-data:www-data image",
+        "curl -u user https://example.com",
+        "cat notes.txt | tool --password-stdin",
+        "Pass the --password option to the command.",
+        'print("Enter password:") or print("done")',
+        "Authorization: Basic authentication",
+        "secret: process.env.CLIENT_SECRET",
+    ],
+)
+def test_references_names_and_prose_stay(line: str) -> None:
+    assert redact_sensitive_text(line) == line

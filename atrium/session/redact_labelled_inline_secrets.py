@@ -8,8 +8,9 @@ from atrium.session.is_non_secret_value import is_non_secret_value
 
 # A label of up to five words, a colon, then a token-shaped value, optionally
 # quoted or backticked. The label starts after a line start or a delimiter.
+# One start per token and no `_` between words (a token holds it): both backtracked badly.
 _INLINE = re.compile(
-    r"(?P<label>(?<![\w])[A-Za-z][\w.()-]*(?:[ _][\w.()-]+){0,4})\s*:\s*"
+    r"(?<![\w.()-])[\d_.()-]*+(?P<label>[A-Za-z][\w.()-]*(?: [\w.()-]+){0,4})\s*:\s*"
     r"(?P<quote>[`'\"]?)(?P<value>(?!\[REDACTED:)[A-Za-z0-9_\-+/=.]{16,})(?P=quote)"
 )
 

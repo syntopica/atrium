@@ -21,6 +21,7 @@ from atrium.server.tools.hosted_project import hosted_project
 from atrium.server.tools.refuse_unknown_arguments import refuse_unknown_arguments
 from atrium.server.tools.tool_failure import tool_failure
 from atrium.store.open_admitted_store import open_admitted_store
+from atrium.store.read_snapshot import read_snapshot
 
 
 def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
@@ -46,28 +47,29 @@ def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
         try:
             connection = open_admitted_store(engine.index)
             try:
-                hits = None
-                if engine.embedder is not None:
-                    embedder = LockedEmbedder(engine.embedder, engine.lock)
-                    try:
-                        hits = search(
-                            connection,
-                            query,
-                            limit,
-                            "auto",
-                            embedder=embedder,
-                            workspace=workspace,
-                        )
-                    except sqlite3.Error:
-                        raise
-                    except Exception as error:
-                        # The words still answer; the text of the error can quote the question.
-                        logging.getLogger(__name__).error(
-                            "semantic search failed: %s", type(error).__name__
-                        )
-                if hits is None:
-                    hits = search(connection, query, limit, "words", workspace=workspace)
-                found = rendered_hits(hits, connection=connection)
+                with read_snapshot(connection):
+                    hits = None
+                    if engine.embedder is not None:
+                        embedder = LockedEmbedder(engine.embedder, engine.lock)
+                        try:
+                            hits = search(
+                                connection,
+                                query,
+                                limit,
+                                "auto",
+                                embedder=embedder,
+                                workspace=workspace,
+                            )
+                        except sqlite3.Error:
+                            raise
+                        except Exception as error:
+                            # The words still answer; the text of the error can quote the question.
+                            logging.getLogger(__name__).error(
+                                "semantic search failed: %s", type(error).__name__
+                            )
+                    if hits is None:
+                        hits = search(connection, query, limit, "words", workspace=workspace)
+                    found = rendered_hits(hits, connection=connection)
             finally:
                 connection.close()
         except Exception as error:

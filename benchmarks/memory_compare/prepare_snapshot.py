@@ -40,7 +40,7 @@ def prepare_snapshot(index: Path, directory: Path) -> dict:
                 raise ValueError("invalid corpus vector")
             destination.execute(load_sql("store/insert_record"), values)
             write_vectors(
-                destination, [(values[0], values[3])], np.frombuffer(vector, dtype=np.float32)[None]
+                destination, [(values[0], values[6])], np.frombuffer(vector, dtype=np.float32)[None]
             )
             item = dict(
                 zip(

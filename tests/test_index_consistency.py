@@ -141,7 +141,7 @@ def test_rewriting_an_unchanged_conversation_keeps_its_vectors(tmp_path):
     connection = open_store(tmp_path / "index.sqlite3")
     with connection:
         assert write_conversation(connection, "conv1", [record]) == 1
-        write_vectors(connection, [("r1", "s1")], np.zeros((1, 4), dtype=np.float32))
+        write_vectors(connection, [("r1", record.text)], np.zeros((1, 4), dtype=np.float32))
     assert connection.execute(load_test_sql("count_vectors")).fetchone()[0] == 1
 
     with connection:

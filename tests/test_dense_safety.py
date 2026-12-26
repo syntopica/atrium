@@ -31,7 +31,7 @@ def _record(text="first text", role="synthesis", workspace=_PROJECT):
 def _put(connection, record, vector):
     with connection:
         write_conversation(connection, "c", [record])
-        write_vectors(connection, [("r", record.source_sha256)], np.array([vector], np.float32))
+        write_vectors(connection, [("r", record.text)], np.array([vector], np.float32))
 
 
 def _hits(connection, matrix):

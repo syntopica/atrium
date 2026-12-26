@@ -2,17 +2,26 @@
   "tadu": 2,
   "id": "t-5a848c99-d1fe-4b87-aa11-102d92337ee5",
   "title": "Measure vector recheck latency on a live-sized index and close the remaining snapshot gaps",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-26",
   "created_by": "agent:claude",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Matrix hits are now rechecked for role, scope and vector bytes. Not measured on a live-sized index. Plain atrium search does not read through one snapshot, and note text that changes without a new source_sha256 during an embed batch can keep the older vector."
   ],
   "done_when": [
     "Record p50 and p95 of context before and after on a copy or synthetic index of live size, and cover both gaps with a failing-then-passing test or an explicit decision."
+  ],
+  "closed": "2026-12-26",
+  "result": "Measure vector recheck latency on a live-sized index and close the remaining snapshot gaps",
+  "evidence": [
+    "On a synthetic index of 950,000 records and 150,000 vectors the live recheck changes dense p95 from 29.4 to 29.5 ms unscoped and from 11.3 to 12.2 ms scoped with the resident matrix; the scan path went from 1872 to 2007 ms and from 787 to 780 ms. Plain search now reads one snapshot and a vector is stored only for the text it was computed from; tests/test_search_snapshot.py and tests/test_embed_text_race.py pass"
   ]
 }

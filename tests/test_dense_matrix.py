@@ -51,7 +51,7 @@ def store(tmp_path):
             write_conversation(connection, record_id, [_record(record_id, role, workspace)])
         vectors = rng.standard_normal((len(layout), 8)).astype(np.float32)
         vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
-        write_vectors(connection, [(row[0], "s") for row in layout], vectors)
+        write_vectors(connection, [(row[0], f"text of {row[0]}") for row in layout], vectors)
     yield connection
     connection.close()
 
@@ -80,7 +80,7 @@ def test_workspace_scope_keeps_children_and_drops_siblings(store):
 def test_every_vector_change_moves_the_generation(store):
     start = read_dense_generation(store)
     with store:
-        write_vectors(store, [("syn-root", "s")], np.ones((1, 8), dtype=np.float32))
+        write_vectors(store, [("syn-root", "text of syn-root")], np.ones((1, 8), dtype=np.float32))
     replaced = read_dense_generation(store)
     with store:
         write_conversation(store, "syn-far", [])

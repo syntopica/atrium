@@ -62,7 +62,7 @@ def _store_with_vectors(tmp_path, vectors_by_id, texts_by_id=None):
         )
         write_vectors(
             connection,
-            [(rid, "s") for rid in vectors_by_id],
+            [(rid, (texts_by_id or {}).get(rid, rid)) for rid in vectors_by_id],
             np.asarray(list(vectors_by_id.values()), dtype=np.float32),
         )
     return connection
@@ -126,15 +126,13 @@ def test_hybrid_degrades_to_lexical_when_nothing_is_embedded(tmp_path):
     assert hits[0].lane == "words"
 
 
-def test_a_stale_revision_never_gets_its_vector_stored(tmp_path):
+def test_superseded_text_never_gets_its_vector_stored(tmp_path):
     """Embedding takes seconds; a reconciliation landing in between must not
     leave a vector computed from superseded text attached to the new revision."""
     connection = open_store(tmp_path / "index.sqlite3")
     with connection:
         write_conversation(connection, "c", [_record("a", "new meaning")])
-        written = write_vectors(
-            connection, [("a", "sha-of-the-old-revision")], np.asarray([[1.0, 0.0]])
-        )
+        written = write_vectors(connection, [("a", "old meaning")], np.asarray([[1.0, 0.0]]))
     remaining = connection.execute(load_test_sql("count_vectors")).fetchone()[0]
     connection.close()
     assert written == 0
@@ -187,7 +185,7 @@ def test_equal_scores_rank_identically_whatever_the_insertion_order(tmp_path):
         with connection:
             write_conversation(connection, "c", [_record(rid, rid) for rid in ids])
             write_vectors(
-                connection, [(rid, "s") for rid in ids], np.asarray([[1.0, 0.0]] * len(ids))
+                connection, [(rid, rid) for rid in ids], np.asarray([[1.0, 0.0]] * len(ids))
             )
         return connection
 

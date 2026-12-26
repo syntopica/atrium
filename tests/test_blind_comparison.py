@@ -73,7 +73,7 @@ def run(tmp_path, monkeypatch):
             write_conversation(connection, source, records)
         vectors = np.zeros((len(rows), 384), dtype=np.float32)
         vectors[:, 0] = 1
-        write_vectors(connection, [(key, "rev") for key, _, _ in rows], vectors)
+        write_vectors(connection, [(key, text) for key, _, text in rows], vectors)
     connection.close()
     manifest = prepare_snapshot(index, directory)
     manifest.update(
@@ -162,7 +162,7 @@ def test_execute_freezes_independent_inputs_without_premature_ranking(tmp_path, 
     record = Record("r", "e", "c", "rev", "fixture", "note", "Sample text.", None, None, None, 0)
     with connection:
         write_conversation(connection, "c", [record])
-        write_vectors(connection, [("r", "rev")], np.eye(1, 384, dtype=np.float32))
+        write_vectors(connection, [("r", "Sample text.")], np.eye(1, 384, dtype=np.float32))
     connection.close()
 
     def frozen(questions, folder):

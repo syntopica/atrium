@@ -52,7 +52,7 @@ def index_remembered_record(
     semantic = [row for row in rows if row.role in SEMANTIC_ROLES]
     if embedder is not None and semantic:
         matrix = embedder.embed([row.text for row in semantic])
-        keys = [(row.record_id, row.source_sha256) for row in semantic]
+        keys = [(row.record_id, row.text) for row in semantic]
         with connection:
             write_vectors(connection, keys, matrix)
     return rows[0].record_id

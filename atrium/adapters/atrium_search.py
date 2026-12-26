@@ -14,6 +14,7 @@ from atrium.retrieve.lane import Lane
 from atrium.retrieve.search import LANES, search
 from atrium.state.state_directory import state_directory
 from atrium.store.open_admitted_store import open_admitted_store
+from atrium.store.read_snapshot import read_snapshot
 from atrium.telemetry.append_lane_event import append_lane_event
 
 
@@ -46,9 +47,10 @@ def atrium_search(
     connection = open_admitted_store(INDEX)
     try:
         embedder = resident_embedder() if lane in ("auto", "dense") else None
-        return rendered_hits(
-            search(connection, query, limit, lane, embedder=embedder, workspace=workspace),
-            connection=connection,
-        )
+        with read_snapshot(connection):
+            return rendered_hits(
+                search(connection, query, limit, lane, embedder=embedder, workspace=workspace),
+                connection=connection,
+            )
     finally:
         connection.close()

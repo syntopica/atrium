@@ -1,1 +1,1 @@
-SELECT record_id, source_sha256 FROM records WHERE role IN ({placeholders})
+SELECT record_id, text FROM records WHERE role IN ({placeholders})

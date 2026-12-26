@@ -62,7 +62,7 @@ def run_embed(index: Path) -> int:
             ).fetchall()
             if found:
                 matrix = embedder.embed([text for _, _, text in found])
-                rows = [(rid, sha) for rid, sha, _ in found]
+                rows = [(rid, text) for rid, _, text in found]
                 written += commit_with_retry(
                     connection, partial(write_vectors, connection, rows, matrix)
                 )

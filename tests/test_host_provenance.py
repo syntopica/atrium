@@ -43,9 +43,7 @@ def test_hosts_roundtrip_reindex_preserves_vectors_and_avoids_duplicates(tmp_pat
     connection = open_store(index)
     (record,) = to_records(_conversation(["macbook"]))
     with connection:
-        write_vectors(
-            connection, [(record.record_id, record.source_sha256)], np.array([[1.0, 0.0]])
-        )
+        write_vectors(connection, [(record.record_id, record.text)], np.array([[1.0, 0.0]]))
     before = connection.execute(load_test_sql("hosts/vector"), (record.record_id,)).fetchone()
     connection.close()
     reader = open_store(index, read_only=True)

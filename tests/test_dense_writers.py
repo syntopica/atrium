@@ -35,14 +35,14 @@ def test_an_ineligible_role_gets_no_vector(tmp_path, role):
     with closing(open_store(tmp_path / "index.sqlite3")) as connection:
         _write(connection, role)
         with connection:
-            assert write_vectors(connection, [("r", "sha")], _VECTOR) == 0
+            assert write_vectors(connection, [("r", "same text")], _VECTOR) == 0
 
 
 def test_carry_over_skips_a_record_whose_role_became_ineligible(tmp_path):
     with closing(open_store(tmp_path / "old")) as old:
         _write(old, "synthesis")
         with old:
-            write_vectors(old, [("r", "sha")], _VECTOR)
+            write_vectors(old, [("r", "same text")], _VECTOR)
     with closing(open_store(tmp_path / "new")) as new:
         _write(new, "unreviewed")
         carry_vectors(new, tmp_path / "old")

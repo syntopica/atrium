@@ -48,7 +48,7 @@ def embed_received(data: Path, engine_lock: AbstractContextManager[object]) -> i
                 matrix = embedder.embed([text for _, _, text in found])
                 with connection:
                     written += write_vectors(
-                        connection, [(rid, sha) for rid, sha, _ in found], matrix
+                        connection, [(rid, text) for rid, _, text in found], matrix
                     )
         return written
     finally:

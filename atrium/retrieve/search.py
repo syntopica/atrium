@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from atrium.retrieve.hit import Hit
 from atrium.retrieve.search_substrings import search_substrings
 from atrium.retrieve.search_words import search_words
+from atrium.store.read_snapshot import read_snapshot
 
 if TYPE_CHECKING:
     from atrium.context.context_embedder import ContextEmbedder
@@ -40,24 +41,27 @@ def search(  # noqa: PLR0913 -- the one shared retrieval surface; every knob is 
     limit, so a scoped search returns that project's best matches rather than
     whatever survives filtering the global top N. Unscoped is the default: a
     question is often about work done elsewhere.
+
+    Every index read of one search comes from a single snapshot.
     """
     if lane not in LANES:
         raise ValueError(f"unknown lane {lane!r}; expected one of {', '.join(LANES)}")
-    if lane == "substring":
-        return search_substrings(connection, query, limit, workspace)
-    if lane == "words":
-        return search_words(connection, query, limit, workspace, exhausted)
+    with read_snapshot(connection):
+        if lane == "substring":
+            return search_substrings(connection, query, limit, workspace)
+        if lane == "words":
+            return search_words(connection, query, limit, workspace, exhausted)
 
-    if embedder is None:
-        from atrium.embed.query_embedder import query_embedder
+        if embedder is None:
+            from atrium.embed.query_embedder import query_embedder
 
-        embedder = query_embedder()
+            embedder = query_embedder()
 
-    if lane == "dense":
-        from atrium.retrieve.search_dense import search_dense
+        if lane == "dense":
+            from atrium.retrieve.search_dense import search_dense
 
-        return search_dense(connection, embedder.embed([query])[0], limit, workspace)
+            return search_dense(connection, embedder.embed([query])[0], limit, workspace)
 
-    from atrium.retrieve.search_hybrid import search_hybrid
+        from atrium.retrieve.search_hybrid import search_hybrid
 
-    return search_hybrid(connection, embedder, query, limit, workspace)
+        return search_hybrid(connection, embedder, query, limit, workspace)

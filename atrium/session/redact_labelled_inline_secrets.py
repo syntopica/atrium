@@ -11,7 +11,7 @@ from atrium.session.is_password_label import is_password_label
 # quoted or backticked. The label starts after a line start or a delimiter.
 # One start per token and no `_` between words (a token holds it): both backtracked badly.
 _INLINE = re.compile(
-    r"(?<![\w.()-])[\d_.()-]*+(?P<label>[A-Za-z][\w.()-]*(?: [\w.()-]+){0,4})\s*:\s*"
+    r"(?<![\w.()-])(?:(?![A-Za-z])[\w.()-])*+(?P<label>[A-Za-z][\w.()-]*(?: [\w.()-]+){0,4})\s*:\s*"
     r"(?P<quote>[`'\"]?)(?P<value>(?!\[REDACTED:)[A-Za-z0-9_\-+/=.]{16,})(?P=quote)"
 )
 

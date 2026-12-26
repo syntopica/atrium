@@ -2,9 +2,7 @@
 
 import re
 
-from atrium.session.judged_value_max_length import JUDGED_VALUE_MAX_LENGTH
-from atrium.session.quoted_value_end import quoted_value_end
-from atrium.session.reference_value_pattern import REFERENCE_VALUE_PATTERN
+from atrium.session.redacted_value_end import redacted_value_end
 
 
 def redact_curl_user_passwords(text: str) -> str:
@@ -32,17 +30,12 @@ def redact_curl_user_passwords(text: str) -> str:
             start = match.end()
             if start < done:
                 continue
-            end = None
-            if match["quote"]:
-                end = quoted_value_end(segment, start, match["quote"])
-            quoted = end is not None
+            # An empty value is none: `-u user:` asks for the password.
+            end = redacted_value_end(
+                segment, start, match["quote"], password, lambda value, *_: value != ""
+            )
             if end is None:
-                word = password.match(segment, start, start + JUDGED_VALUE_MAX_LENGTH)
-                end = word.end() if word else start
-            if end == start or REFERENCE_VALUE_PATTERN.match(segment[start:end]):
                 continue
-            if not quoted and (rest := password.match(segment, end)):
-                end = rest.end()
             pieces += [segment[done:start], "[REDACTED:secret]"]
             done = end
         return "".join(pieces) + segment[done:]

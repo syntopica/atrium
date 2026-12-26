@@ -1,6 +1,8 @@
 """Redact the value after a key name or label that names a credential."""
 
 import re
+from bisect import bisect_left
+from functools import partial
 
 from atrium.session.atrium_key_marker import atrium_key_marker
 from atrium.session.atrium_key_pattern import ATRIUM_KEY_PATTERN
@@ -8,18 +10,18 @@ from atrium.session.is_credential_value import is_credential_value
 from atrium.session.is_named_secret_label import is_named_secret_label
 from atrium.session.is_password_label import is_password_label
 from atrium.session.judged_value_max_length import JUDGED_VALUE_MAX_LENGTH
-from atrium.session.quoted_reference_pattern import QUOTED_REFERENCE_PATTERN
-from atrium.session.quoted_value_end import quoted_value_end
-from atrium.session.reference_value_pattern import REFERENCE_VALUE_PATTERN
+from atrium.session.quote_positions import quote_positions
+from atrium.session.redacted_value_end import redacted_value_end
 
 
 def redact_named_secrets(text: str) -> str:
     """Cover quoted keys, lowercase and camelCase names, and plain or bold labels.
 
     A quoted value goes whole. Uppercase ``NAME=value`` is the environment rule's, unless
-    the quoted value holds spaces or opens like a path or an expansion, which it leaves.
+    the quoted value holds spaces or opens like a path or an expansion, which it leaves,
+    or a bracket around it closes it. After a prefix, as in ``export NAME=value``, it is
+    judged here, and read to the same end as that rule reads it.
     Only lines holding a separator and a credential word are read, which keeps the cost low.
-    Limit: an unquoted value is judged on its first 256 characters; a redacted one goes whole.
     """
     credential = re.compile(r"(?i)pass|secret|token|key|contrase|clave")
     assignment = re.compile(
@@ -28,46 +30,55 @@ def redact_named_secrets(text: str) -> str:
         r"(?P<quote>\\*[\"'`])?"
     )
     unquoted = re.compile(r"(?:[^\s\"'`,}\\]|\\(?![nrt\"'\\]))*")
+    variable = re.compile(r"[^\s\"'`\\]*")
     line_end = re.compile(r"[ \t]*(?:\r?\Z|\\[rn])")
+
+    def is_secret(match: re.Match[str], value: str, quoted: bool, end: int) -> bool:
+        text, label = match.string, match["label"]
+        # A bare atrium key keeps its own marker, whatever encoding precedes it.
+        if not quoted and ATRIUM_KEY_PATTERN.sub(atrium_key_marker, value) != value:
+            return False
+        left = quoted and (" " in value or value.startswith(tuple("$/~.<{(")))
+        closed = text[end : end + 1] in (")", "]")
+        if match["separator"] == "=" and label.isupper() and not left and not closed:
+            return False
+        long = len(value) >= JUDGED_VALUE_MAX_LENGTH
+        return is_credential_value(
+            # The environment reading keeps a comma that only ends a code line.
+            value if quoted else value.rstrip(","),
+            password=is_password_label(label),
+            quoted=quoted,
+            delimited=quoted or long or line_end.match(text, end) is not None,
+        )
 
     def redact_line(text: str) -> str:
         pieces: list[str] = []
-        done = 0
-        for match in assignment.finditer(text):
+        done = position = 0
+        quotes: dict[str, list[int]] | None = None
+        # Not `finditer`: a label rejected for reaching back into a redacted value hides the
+        # one after it, which starts where that value ends.
+        while (match := assignment.search(text, position)) is not None:
             label, quote = match["label"], match["quote"]
-            start = match.end()
+            start = position = match.end()
             if start < done or not is_named_secret_label(label):
+                if match.start() < done < match.end():
+                    position = done
                 continue
+            # Such a quote closes a string the label was inside, as in `"Key:") or`.
+            if quote and text.startswith((" ", ")", ",", "+", ";", "]", "}"), start):
+                quotes = quote_positions(text) if quotes is None else quotes
+                if bisect_left(quotes.get(quote, []), start - 1) % 2:
+                    quote = None
+            # `export NAME=v,w` is read as the environment rule reads `NAME=v,w`.
+            name_is_variable = match["separator"] == "=" and label.split()[-1].isupper()
+            judge = partial(is_secret, match)
             end = None
-            # A quote followed by these closes a string the label was inside, as in `"Key:") or`.
-            if quote and not text.startswith((" ", ")", ",", "+", ";", "]", "}"), start):
-                end = quoted_value_end(text, start, quote)
-            quoted = end is not None
+            if name_is_variable:
+                end = redacted_value_end(text, start, quote, variable, judge)
             if end is None:
-                token = unquoted.match(text, start, start + JUDGED_VALUE_MAX_LENGTH)
-                end = token.end() if token else start
-            value = text[start:end]
-            long = not quoted and end - start >= JUDGED_VALUE_MAX_LENGTH
-            # A bare atrium key keeps its own marker, whatever encoding precedes it.
-            if not quoted and ATRIUM_KEY_PATTERN.sub(atrium_key_marker, value) != value:
+                end = redacted_value_end(text, start, quote, unquoted, judge)
+            if end is None:
                 continue
-            left = quoted and (" " in value or value.startswith(tuple("$/~.<{(")))
-            if match["separator"] == "=" and label.isupper() and not left:
-                continue
-            reference = (
-                QUOTED_REFERENCE_PATTERN.fullmatch(value)
-                if quoted
-                else REFERENCE_VALUE_PATTERN.match(value)
-            )
-            if reference or not is_credential_value(
-                value,
-                password=is_password_label(label),
-                quoted=quoted,
-                delimited=quoted or long or line_end.match(text, end) is not None,
-            ):
-                continue
-            if long and (rest := unquoted.match(text, end)):
-                end = rest.end()
             pieces += [text[done:start], "[REDACTED:secret]"]
             done = end
         return "".join(pieces) + text[done:]

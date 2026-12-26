@@ -22,7 +22,8 @@ def redact_assigned_secrets(text: str) -> str:
     Same keys and same shape as scribe's `redactAssignedSecrets.ts`: a value of
     eight or more non-delimiter characters after ``key =`` or ``key:``,
     optionally quoted, unless `is_non_secret_value` says it is not a credential.
-    Unlike scribe, a reference (``op://``, ``$VAR``, a placeholder) stays.
+    Unlike scribe, a reference (``op://``, ``$VAR``, a placeholder) stays, and a code
+    shape in quotes does not spare a value.
     """
 
     def replace(match: re.Match[str]) -> str:

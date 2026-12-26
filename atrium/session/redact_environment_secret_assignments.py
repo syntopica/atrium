@@ -19,9 +19,10 @@ def redact_environment_secret_assignments(text: str) -> str:
 
     `export RESEND_API_KEY=...` is a key; `STOP_KEY = "Escape"` is a key binding
     and stays, a URL is where a credential goes, not one, and code, a variable
-    name or a tax reference (`is_non_secret_value`) is not one either. Same rule as
-    scribe's `redactEnvironmentSecretAssignments`; lowercase names, which scribe does
-    not cover, are `redact_named_secrets`'.
+    name or a tax reference (`is_non_secret_value`) is not one either. The rule of
+    scribe's `redactEnvironmentSecretAssignments`, except that in quotes a code shape
+    does not spare a value; lowercase names, which scribe does not cover, are
+    `redact_named_secrets`'.
     """
 
     def replace(match: re.Match[str]) -> str:

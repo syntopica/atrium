@@ -48,11 +48,26 @@ _SIZE = 200_000
         "-u a:op://x|",
         "-----BEGIN PRIVATE KEY----- ",
         "-----BEGIN PRIVATE KEY-----\n",
+        'password: ")',
+        '"password": ",',
+        "'token: ')",
+        "token=)",
+        "token=]).",
+        "token=).",
+        "(password: ",
+        "password=$x&",
+        "password: $x*)",
+        '\\\\"',
+        "_password",
+        "Í",
+        "Ía ",
+        "export PASSWORD=",
+        "export A_TOKEN=a1",
     ],
 )
 def test_awkward_input_is_redacted_in_linear_time(unit: str) -> None:
     head = "curl " if unit.startswith(("-u", "--user")) else ""
     text = head + unit * (_SIZE // len(unit))
-    started = time.perf_counter()
+    started = time.process_time()
     redact_sensitive_text(text)
-    assert time.perf_counter() - started < 5
+    assert time.process_time() - started < 5

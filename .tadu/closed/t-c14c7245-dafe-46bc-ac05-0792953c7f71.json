@@ -19,6 +19,6 @@
   "closed": "2026-12-27",
   "result": "Let a new branch or tag pass the private-name check when it adds no private name",
   "evidence": [
-    "b0097c2: push_ranges leaves out commits the pushed remote already has; tests/test_private_push.py::test_a_new_ref_is_checked_for_what_the_remote_lacks. An unknown remote still gets its whole history checked."
+    "e2875b4: a new ref is checked for what the push destination lacks, read with git ls-remote; an unknown destination still gets the whole history checked. tests/test_private_push.py::test_a_new_ref_is_checked_for_what_the_destination_lacks"
   ]
 }

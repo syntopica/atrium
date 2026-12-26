@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-8c8923a3-df16-48a6-9820-1033310598a5",
+  "title": "Check the message of an annotated tag for private names before a push",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-27",
+  "created_by": "agent:claude",
+  "notes": [
+    "2026-12-27: check_push reads git log, which shows the tagged commit and not the tag object. Reproduced in a scratch repository: a new annotated tag whose message holds a listed name exits 0. This repository has no tags today. Smallest next step: when the pushed object is a tag, also scan 'git cat-file tag'."
+  ],
+  "done_when": [
+    "check_push rejects a new annotated tag whose message holds a listed name, covered by a test."
+  ]
+}

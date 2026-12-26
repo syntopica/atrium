@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-a9adc73d-145d-4e45-8f6b-2e221a264af5",
+  "title": "Keep a hash line inside a code fence out of note headings at the next pipeline bump",
+  "state": "pending",
+  "category": "ingest",
+  "type": "bug",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "The note reader treats a line that starts with # inside a fenced block as a heading. Correcting it changes chunk identity, which forces every machine to rebuild, so it waits for a pipeline bump made for another reason."
+  ],
+  "done_when": [
+    "The next pipeline version splits notes without headings from fenced code, with a regression test."
+  ]
+}

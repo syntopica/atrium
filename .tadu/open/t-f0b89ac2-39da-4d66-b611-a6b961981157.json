@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-f0b89ac2-39da-4d66-b611-a6b961981157",
+  "title": "Refuse hosted writes that bring back an erased conversation",
+  "state": "pending",
+  "category": "durability",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "Readers refuse an index that holds an erased conversation (atrium/store/open_admitted_store.py). The hosted remember tool and the /sync receive route still open the index with open_store, and a dense matrix save already in flight on the server can land after an erasure dropped the file; its hits are still rechecked against live rows."
+  ],
+  "done_when": [
+    "A synthetic test shows a hosted write for an erased conversation is refused or dropped, and no vector file written before the erasure survives it."
+  ]
+}

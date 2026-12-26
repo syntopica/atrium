@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-098a5c6f-f3a2-4ceb-8fce-f4bfd1016266",
+  "title": "Decide whether to pay for synthesizing old episodes whose content may have changed",
+  "state": "pending",
+  "category": "synthesis",
+  "type": "decision",
+  "priority": "low",
+  "kind": "decision",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "Records written before 2026-12-26 carry no episode_sha256, so an edit that keeps the event ids of such an episode is not detected; atrium synthesize prints how many there are. Synthesizing them again costs model calls, and the conversation revision cannot tell an append from an edit.",
+    "Related limits: a newer record of a lower-priority model does not displace an older one of a higher-priority model, an episode edited down to a trivial one keeps its record, and an edit that is later reverted keeps serving the middle version."
+  ],
+  "done_when": [
+    "Record the chosen option, who approved it and the model budget it allows."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-400e8eb0-e5d1-43c1-aa82-543220d88f15",
+  "title": "Report a refused fast-forward in the refresh pipeline status and document pipeline.json",
+  "state": "pending",
+  "category": "observability",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "bin/atrium-refresh writes one exit code per stage to pipeline.json, read by doctor and status. ingest-pages warns when a shared repository cannot fast-forward but still exits 0, so the stage counts as passed. docs/ does not describe the file, and the not_compared state has no test of its own. The instance's own refresh script in dotfiles does not write the file."
+  ],
+  "done_when": [
+    "A refused fast-forward is visible in atrium status, the file format is documented, and not_compared has a test."
+  ]
+}

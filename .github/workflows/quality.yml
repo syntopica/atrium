@@ -3,6 +3,8 @@ name: Quality
 on:
   push:
     branches: [main]
+    # A backlog-only push has nothing to check here: `tadu doctor` runs before it.
+    paths-ignore: ['.tadu/**']
   pull_request:
 
 permissions:

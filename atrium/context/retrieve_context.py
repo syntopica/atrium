@@ -83,7 +83,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
             # index", which is the one thing a memory must never say by accident.
             exhausted: set[str] = set()
 
-            def collect(curated: bool) -> tuple[list[Hit], int]:
+            def collect(curated: bool) -> "tuple[list[Hit], int]":
                 name = "curated" if curated else "history"
                 ContextDeadlineError.check(deadline)
                 hits, ms = timed(

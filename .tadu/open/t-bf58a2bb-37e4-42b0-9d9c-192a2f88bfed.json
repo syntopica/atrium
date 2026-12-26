@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-bf58a2bb-37e4-42b0-9d9c-192a2f88bfed",
+  "title": "Move the 2026-12-26 auto mode and faithfulness evidence into the two tasks it belongs to",
+  "state": "pending",
+  "category": "measurement",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "The files of both tasks had unpublished edits of unknown ownership in the main checkout, so they were not changed.",
+    "Task t-e8d5385d: in a real session with --permission-mode auto (Claude Code 2.1.358, plugin 0.15.2), three Agent calls ran and none was refused; the parent tool-call prompts kept their original hashes, and the query log shows one retrieval per spawned prompt. The first message a subagent received was not inspected. Enough to close it.",
+    "Task t-a4d68168: 8,186 records of 30 days, seed 20261226, 10 episodes, 234 claims: 130 supported (55.6%), 88 unsupported (37.6%, an upper bound), 16 contradicted (6.8%, in 4 of 10 episodes). Only 237 of 1,232 cited events were in the index. Coverage: 104 of 105 projects. One judge of the same model family and a small sample; not comparable with the 2026-10-16 figures. Keep it open."
+  ],
+  "done_when": [
+    "Both tasks carry this evidence, the first is closed, and the pending backlog edits are published or discarded by their owner."
+  ]
+}

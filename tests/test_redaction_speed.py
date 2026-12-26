@@ -96,7 +96,14 @@ _SIZE = 200_000
 )
 def test_awkward_input_is_redacted_in_linear_time(unit: str) -> None:
     head = "curl " if unit.startswith(("-u", "-U", "--user", "--proxy-user")) else ""
-    text = head + unit * (_SIZE // len(unit))
-    started = time.process_time()
-    redact_sensitive_text(text)
-    assert time.process_time() - started < 5
+
+    def seconds(size: int) -> float:
+        text = head + unit * (size // len(unit))
+        started = time.process_time()
+        redact_sensitive_text(text)
+        return time.process_time() - started
+
+    spent = seconds(_SIZE)
+    # A slow machine may pass 5 s; four times the text must then take about four
+    # times as long, where a backtracking pattern takes sixteen.
+    assert spent < 5 or spent < 8 * seconds(_SIZE // 4)

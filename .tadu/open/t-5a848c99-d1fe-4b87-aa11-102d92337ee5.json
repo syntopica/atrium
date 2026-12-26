@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-5a848c99-d1fe-4b87-aa11-102d92337ee5",
+  "title": "Measure vector recheck latency on a live-sized index and close the remaining snapshot gaps",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "performance",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "Matrix hits are now rechecked for role, scope and vector bytes. Not measured on a live-sized index. Plain atrium search does not read through one snapshot, and note text that changes without a new source_sha256 during an embed batch can keep the older vector."
+  ],
+  "done_when": [
+    "Record p50 and p95 of context before and after on a copy or synthetic index of live size, and cover both gaps with a failing-then-passing test or an explicit decision."
+  ]
+}

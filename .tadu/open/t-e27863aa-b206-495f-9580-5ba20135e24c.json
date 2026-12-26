@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-e27863aa-b206-495f-9580-5ba20135e24c",
+  "title": "Watch the first refresh on each computer after the 2026-12-26 reliability release",
+  "state": "pending",
+  "category": "recovery",
+  "type": "validation",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "notes": [
+    "The refresh runs origin/main. The first run after an upgrade refuses the slice (exit 5) when aliases or forgotten records exist, and does one full ingest that holds the writer lock throughout. The resident context service and MCP servers keep the previous code until they restart. Not verified against the live index before release.",
+    "On 2026-12-26 from 13:35 the refresh on the laptop stopped earlier, in scribe capture (JavaScript heap out of memory); it has to pass before this can be observed."
+  ],
+  "done_when": [
+    "On each computer one refresh finishes with the new release, atrium doctor reports no new failing check, and the resident services were restarted."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-cf37416c-b1de-4af1-8426-29f0397783a9",
+  "title": "Compact the Mac mini index while that computer is idle",
+  "state": "pending",
+  "category": "recovery",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "discovered_from": "t-e27863aa-b206-495f-9580-5ba20135e24c",
+  "notes": [
+    "On 2026-12-26 the index of the Mac mini is 24.5 GB (5,991,373 pages, 564 free) for 946,034 records; the laptop holds 946,422 records in 10.3 GB (2,524,284 pages). Free pages are few, so the space is probably unmerged full-text postings, which atrium compact rebuilds. It makes ingest-synthesis read the disk for over 10 minutes when the computer is busy.",
+    "Not run that day: another session's test suite held the load at 80 to 100 with 12 GB of swap in use, and this computer has restarted under memory pressure before. It had 68 GB free on disk. Next step: with the computer idle, run atrium compact --apply, then atrium doctor."
+  ],
+  "done_when": [
+    "atrium compact --apply finishes on the Mac mini, the file is close in size to the laptop's and atrium doctor reports no failing check."
+  ]
+}

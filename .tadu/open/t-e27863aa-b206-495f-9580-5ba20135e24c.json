@@ -11,7 +11,9 @@
   "created_by": "agent:claude",
   "notes": [
     "The refresh runs origin/main. The first run after an upgrade refuses the slice (exit 5) when aliases or forgotten records exist, and does one full ingest that holds the writer lock throughout. The resident context service and MCP servers keep the previous code until they restart. Not verified against the live index before release.",
-    "On 2026-12-26 from 13:35 the refresh on the laptop stopped earlier, in scribe capture (JavaScript heap out of memory); it has to pass before this can be observed."
+    "On 2026-12-26 from 13:35 the refresh on the laptop stopped earlier, in scribe capture (JavaScript heap out of memory); it has to pass before this can be observed.",
+    "2026-12-26, laptop: done. Refreshes finished at 16:08, 16:18 and 16:46, atrium doctor has no failing check and the context service was restarted.",
+    "2026-12-26, Mac mini: ingest-pages had refused since before the release because the shared repository brain-vibra was not cloned there. It is cloned now, and capture through ingest-pages pass. The context service was restarted. The refresh of 16:02 is embedding 8,092 records, 1,536 done at 16:49 at about 10 minutes per 256; it has to finish before this closes."
   ],
   "done_when": [
     "On each computer one refresh finishes with the new release, atrium doctor reports no new failing check, and the resident services were restarted."

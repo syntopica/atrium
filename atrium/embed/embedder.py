@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from atrium.embed.disable_runtime_telemetry import disable_runtime_telemetry
 from atrium.embed.document_prefix import DOCUMENT_PREFIX
 from atrium.embed.model_repo import MODEL_REPO
 from atrium.embed.onnx_errors import onnx_errors
@@ -93,6 +94,7 @@ class Embedder:
         with self._load_lock:
             if self._session is not None:
                 return  # type: ignore[unreachable]
+            disable_runtime_telemetry()
             import onnxruntime
             from tokenizers import Tokenizer
 

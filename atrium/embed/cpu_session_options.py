@@ -2,6 +2,8 @@
 
 from typing import TYPE_CHECKING
 
+from atrium.embed.disable_runtime_telemetry import disable_runtime_telemetry
+
 if TYPE_CHECKING:
     import onnxruntime  # type: ignore[import-untyped]
 
@@ -18,6 +20,7 @@ def cpu_session_options() -> "onnxruntime.SessionOptions":
     off, the footprint fell back to 1.7-3 GB between bursts, and the run took
     about the same time (8:56 vs 8:47) (2026-10-28).
     """
+    disable_runtime_telemetry()
     import onnxruntime
 
     from atrium.embed.configured_threads import configured_threads

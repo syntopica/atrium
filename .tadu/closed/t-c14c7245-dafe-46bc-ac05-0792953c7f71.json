@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c14c7245-dafe-46bc-ac05-0792953c7f71",
   "title": "Let a new branch or tag pass the private-name check when it adds no private name",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -15,5 +15,10 @@
   ],
   "done_when": [
     "check_push accepts a new ref that adds no commit beyond origin/main, and still rejects one whose new commits hold a listed name."
+  ],
+  "closed": "2026-12-27",
+  "result": "Let a new branch or tag pass the private-name check when it adds no private name",
+  "evidence": [
+    "b0097c2: push_ranges leaves out commits the pushed remote already has; tests/test_private_push.py::test_a_new_ref_is_checked_for_what_the_remote_lacks. An unknown remote still gets its whole history checked."
   ]
 }

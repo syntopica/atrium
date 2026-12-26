@@ -10,6 +10,7 @@ from atrium.synthesis_pass.producer_lane import ProducerLane
 from atrium.synthesis_pass.registry_state import RegistryState
 from atrium.synthesize.ack_conversation_results import ack_conversation_results
 from atrium.synthesize.complete_marker import complete_marker
+from atrium.synthesize.conversation_revision import conversation_revision
 from atrium.synthesize.default_registry import default_registry
 from atrium.synthesize.quota_exhausted_error import QuotaExhaustedError
 from atrium.synthesize.read_worker_job_owners import read_worker_job_owners
@@ -49,7 +50,7 @@ def make_conversation_runner(
         position, conversation = item
         collecting = conversation["id"] in holding
         walled = quota_wall.is_set() and not collecting
-        revision = (conversation.get("provenance") or {}).get("contentSha256") or ""
+        revision = conversation_revision(conversation)
         # After a wall, a conversation already synthesized at its current
         # revision is present, not deferred: deferred means work left undone.
         if conversation["id"] in state.covered or (
@@ -89,7 +90,7 @@ def make_conversation_runner(
         marker = complete_marker(default_registry(), conversation)
         if marker is not None:
             marker.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            marker.touch()
+            marker.write_text(conversation_revision(conversation))
         print(
             f"  [{position}/{total}] {conversation['id'][:12]} "
             f"+{result['synthesized']} (skipped {result['skipped']})",

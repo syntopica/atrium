@@ -9,6 +9,7 @@ import numpy as np
 from atrium.context.context_embedder import ContextEmbedder
 from atrium.curate.candidate_texts import candidate_texts
 from atrium.curate.embedded_prefix import embedded_prefix
+from atrium.curate.embedded_row_digest import embedded_row_digest
 
 _DIM = 384
 # One chunk is one flush of the memmap and one progress line. 2,000 texts is
@@ -26,10 +27,12 @@ def embedded_ledger(
     dimensions are 444 MB, which fits in memory but not beside a chunked
     similarity scan that wants the rest of it.
 
-    A mapped file starts at its final size. Only a matching prefix of IDs
-    written after flushing the corresponding vectors counts as complete.
+    A mapped file starts at its final size, so only rows the checkpoint vouches
+    for count as complete: a matching prefix of IDs, each with a digest of the
+    model, text and vector bytes, written after the vectors were flushed.
     """
-    ids = [candidate_id for candidate_id, _ in candidate_texts(ledger)]
+    pairs = list(candidate_texts(ledger))
+    ids = [candidate_id for candidate_id, _ in pairs]
     rows = matrix_path.stat().st_size // (_DIM * 4) if matrix_path.exists() else 0
     if rows > len(ids):
         raise RuntimeError(
@@ -38,19 +41,25 @@ def embedded_ledger(
     matrix = np.memmap(
         matrix_path, dtype=np.float32, mode="r+" if rows else "w+", shape=(len(ids), _DIM)
     )
-    done = embedded_prefix(ids_path, ids[:rows], matrix, _CHUNK)
+    digests_path = ids_path.with_suffix(".digests")
+    digests = embedded_prefix(ids_path, digests_path, pairs[:rows], matrix)
+    done = len(digests)
+    # Discard stale checkpoints before changing any rows they used to describe,
+    # and the digests of rows an erasure dropped.
+    ids_path.write_text("".join(json.dumps(item) + "\n" for item in ids[:done]))
+    digests_path.write_text("".join(item + "\n" for item in digests))
     if done == len(ids):
         return matrix, ids
-    # Discard stale IDs before changing any rows they used to describe.
-    ids_path.write_text("".join(json.dumps(item) + "\n" for item in ids[:done]))
     started = time.monotonic()
-    texts = [text for _, text in candidate_texts(ledger)]
     for start in range(done, len(ids), _CHUNK):
-        chunk = texts[start : start + _CHUNK]
-        matrix[start : start + len(chunk)] = embedder.embed(chunk)
+        chunk = pairs[start : start + _CHUNK]
+        matrix[start : start + len(chunk)] = embedder.embed([text for _, text in chunk])
         matrix.flush()
+        with digests_path.open("a", encoding="utf-8") as handle:
+            for offset, (candidate_id, text) in enumerate(chunk, start):
+                handle.write(embedded_row_digest(candidate_id, text, matrix[offset]) + "\n")
         with ids_path.open("a", encoding="utf-8") as handle:
-            for candidate_id in ids[start : start + len(chunk)]:
+            for candidate_id, _ in chunk:
                 handle.write(json.dumps(candidate_id) + "\n")
         elapsed = time.monotonic() - started
         rate = (start + len(chunk) - done) / max(elapsed, 1e-9)

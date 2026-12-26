@@ -54,3 +54,29 @@ def test_an_insert_in_the_middle_replaces_the_changed_suffix(tmp_path):
     assert resumed.seen == texts[1:]
     assert ids == texts
     np.testing.assert_array_equal(matrix, _Vectors().embed(texts))
+
+
+@pytest.mark.parametrize("stale", ["text", "vector", "legacy"])
+def test_a_stale_row_restarts_from_itself(tmp_path, stale):
+    args = (tmp_path / "ledger", tmp_path / "matrix", tmp_path / "ids")
+    _write(args[0], list("123"))
+    ledger.embedded_ledger(*args, _Vectors())
+    texts = list("123")
+    if stale == "text":
+        texts[1] = "4"
+        args[0].write_text(
+            "".join(
+                json.dumps({"candidate_id": i, "text": t}) + "\n"
+                for i, t in zip("123", texts, strict=True)
+            )
+        )
+    elif stale == "vector":
+        matrix = np.memmap(args[1], dtype=np.float32, mode="r+", shape=(3, 384))
+        matrix[1] = np.eye(384, dtype=np.float32)[7]
+        matrix.flush()
+    else:
+        (tmp_path / "ids.digests").unlink()
+    resumed = _Vectors()
+    matrix, _ = ledger.embedded_ledger(*args, resumed)
+    assert resumed.seen == (texts if stale == "legacy" else texts[1:])
+    np.testing.assert_array_equal(matrix, _Vectors().embed(texts))

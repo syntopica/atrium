@@ -120,7 +120,7 @@ def _next_pass(registry: Path) -> dict[str, Any]:
     records = list(read_records(registry))
     recorded = {r["result_id"] for record in records for r in record.get("worker_results") or []}
     acked = ack_recorded_worker_results(WORKER_TASK_QUEUE, recorded)
-    done = {record["episode_id"] for record in records}
+    done = {record["episode_id"]: {record.get("episode_sha256") or ""} for record in records}
     counts = synthesize_conversation(_conversation(), _producer, "worker-x", registry, done)
     return {**counts, "drained": acked}
 

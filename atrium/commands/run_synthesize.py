@@ -13,6 +13,7 @@ from atrium.synthesis_pass.make_conversation_runner import make_conversation_run
 from atrium.synthesis_pass.newest_conversations import newest_conversations
 from atrium.synthesis_pass.publish_pass_status import publish_pass_status
 from atrium.synthesis_pass.read_registry_state import read_registry_state
+from atrium.synthesis_pass.report_unhashed_episodes import report_unhashed_episodes
 from atrium.synthesis_pass.run_loaded import run_loaded
 from atrium.synthesis_pass.select_producer_lane import select_producer_lane
 from atrium.synthesize.default_registry import default_registry
@@ -83,9 +84,9 @@ def run_synthesize(  # noqa: PLR0913, PLR0917 -- the CLI surface: each argument 
         lane = select_producer_lane(producer, model, effort)
         state = read_registry_state(include_session_covered=include_session_covered)
         partials = default_registry() / "partials"
-        pruned = prune_partials(partials)
-        if pruned:
+        if pruned := prune_partials(partials):
             print(f"  pruned {pruned} kept partials older than 30 days")
+        report_unhashed_episodes(state.done_episodes)
         holding: set[str] = set()
         if lane.worker_queue is not None:
             holding = holding_conversations(lane.worker_queue, state.recorded_results, journal)

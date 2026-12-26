@@ -3,14 +3,18 @@
 import hashlib
 import json
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from atrium.status.iso_utc import iso_utc
 from atrium.synthesize.ack_worker_results import ack_worker_results
+from atrium.synthesize.conversation_revision import conversation_revision
 from atrium.synthesize.empty_synthesis_error import EmptySynthesisError
+from atrium.synthesize.episode_content_hash import episode_content_hash
 from atrium.synthesize.episode_identity import episode_identity
 from atrium.synthesize.has_record import has_record
+from atrium.synthesize.is_episode_done import is_episode_done
 from atrium.synthesize.is_machine_job_episode import is_machine_job_episode
 from atrium.synthesize.is_trivial_episode import is_trivial_episode
 from atrium.synthesize.job_identity import GENERATOR_VERSION, job_identity
@@ -28,7 +32,7 @@ def synthesize_conversation(
     producer: Producer,
     model_id: str,
     registry: Path,
-    done_episodes: set[str] | None = None,
+    done_episodes: Mapping[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     """Synthesize each episode not already in the registry. Returns counts.
 
@@ -41,17 +45,20 @@ def synthesize_conversation(
     divergence rather than silent disagreement.
     """
     events = conversation.get("events") or []
-    revision = (conversation.get("provenance") or {}).get("contentSha256") or ""
+    revision = conversation_revision(conversation)
     made = skipped = trivial = 0
     marker = started_marker(registry / "partials", conversation["id"])
     for episode in segment_episodes(events):
         event_ids = [events[i].get("id") or str(i) for i in episode["event_indexes"]]
         episode_id = episode_identity(conversation["id"], event_ids)
         job_key = job_identity(conversation["id"], revision, episode_id, model_id)
+        content_hash = episode_content_hash(episode["event_indexes"], events)
         # An episode any population already holds is not re-synthesized: recipe
         # coexistence is for deliberate re-runs, never for a producer switch
         # silently paying the whole corpus again.
-        if has_record(registry, job_key) or (done_episodes and episode_id in done_episodes):
+        if has_record(registry, job_key) or is_episode_done(
+            done_episodes or {}, episode_id, content_hash
+        ):
             skipped += 1
             continue
         if is_trivial_episode(episode["event_indexes"], events) or is_machine_job_episode(
@@ -85,6 +92,7 @@ def synthesize_conversation(
                 "revision_sha256": revision,
                 "episode_id": episode_id,
                 "event_ids": event_ids,
+                "episode_sha256": content_hash,
                 "segmentation": SEGMENTATION_FINGERPRINT,
                 "model_requested": model_id,
                 "model_resolved": result["model"],

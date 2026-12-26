@@ -15,8 +15,8 @@ def complete_marker(registry: Path, conversation: dict[str, Any]) -> Path | None
     conversation never got past the newest 7,100 of 65,623 inside its 55-minute
     box. A new event moves ``updatedAt`` and so names a new marker; a stub and
     the conversation it points at carry the same fields, so either can ask.
-    shortcut: an edit that changes event ids without moving updatedAt keeps the
-    old marker; upgrade to an events hash if a rewrite ever does that.
+    The marker's text is the content revision, which ``is_complete`` compares:
+    an edit need not move ``updatedAt``.
     """
     stamp = conversation.get("updatedAt") or conversation.get("startedAt")
     if not stamp:

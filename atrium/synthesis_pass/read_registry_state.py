@@ -9,7 +9,7 @@ def read_registry_state(*, include_session_covered: bool) -> RegistryState:
     from atrium.session.session_covered_conversations import session_covered_conversations
     from atrium.synthesize.read_records import read_records
 
-    done_episodes: set[str] = set()
+    done_episodes: dict[str, set[str]] = {}
     covered: set[str] = set()
     session_records = []
     recorded_results: set[str] = set()
@@ -18,7 +18,9 @@ def read_registry_state(*, include_session_covered: bool) -> RegistryState:
     # conversation to count exact episodes took minutes, past the tick's box.
     recorded_revisions: set[tuple[str, str]] = set()
     for record in read_records(default_registry()):
-        done_episodes.add(record["episode_id"])
+        done_episodes.setdefault(record["episode_id"], set()).add(
+            record.get("episode_sha256") or ""
+        )
         recorded_revisions.add(
             (record.get("conversation_id") or "", record.get("revision_sha256") or "")
         )

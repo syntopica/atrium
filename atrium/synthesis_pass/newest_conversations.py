@@ -3,6 +3,8 @@
 import json
 from typing import Any, BinaryIO
 
+from atrium.synthesize.conversation_revision import conversation_revision
+
 _STUB_FIELDS = ("id", "workspace", "startedAt", "updatedAt")
 
 
@@ -31,5 +33,7 @@ def newest_conversations(handle: BinaryIO, name: str) -> list[dict[str, Any]]:
         if payload.get("kind") == "rocket-agents-conversation-export":
             continue
         stub = {key: payload.get(key) for key in _STUB_FIELDS}
+        # Only the revision of the provenance: the complete marker compares it.
+        stub["provenance"] = {"contentSha256": conversation_revision(payload)}
         stubs.append(stub | {"offset": start, "length": len(line)})
     return sorted(stubs, key=lambda c: c.get("updatedAt") or c.get("startedAt") or "", reverse=True)

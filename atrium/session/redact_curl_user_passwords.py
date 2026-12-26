@@ -20,10 +20,11 @@ def redact_curl_user_passwords(text: str) -> str:
         r"(?:(?P<escaped>\\+[\"'])(?:(?!(?P=escaped)|\\[rn])[^\n]){0,1024}(?P=escaped)|"
         r"\\\\\\[rn]|\\\r?\n|\\[^rn\r\n]|\"(?:\\[^\n]|[^\"\\\n])*\"|'[^'\n]*'|&(?!&)|[^\\\n|;&\"']|[\"'])*"
     )
+    # A marker counts whole: its own colon is not the one before the password.
     user = re.compile(
         r"(?<![\w-])(?:-[A-Za-tv-z]*[uU][ \t]*|--(?:proxy-)?user(?:[ \t]+|=))=?"
-        r"(?P<quote>\\*[\"'])?(?(quote)(?:(?!\[REDACTED:)[^\r\n:\"'\\]){0,256}"
-        r"|(?:(?!\[REDACTED:)[^\s:\"'\\]){0,256})"
+        r"(?P<quote>\\*[\"'])?(?(quote)(?:\[REDACTED:[^\]\n]{1,64}\]|(?!\[REDACTED:)[^\r\n:\"'\\]){0,256}"
+        r"|(?:\[REDACTED:[^\]\n]{1,64}\]|(?!\[REDACTED:)[^\s:\"'\\]){0,256})"
         r"(?P<close>\\*[\"'])?:(?P<own>\\*[\"'])?"
     )
     password = re.compile(f"(?:{UNQUOTED_VALUE_CHARACTER}|`)*")

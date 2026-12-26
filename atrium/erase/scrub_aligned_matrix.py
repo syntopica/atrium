@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from atrium.erase.write_synced import write_synced
+
 _DIM = 384
 
 
@@ -44,11 +46,11 @@ def scrub_aligned_matrix(
         return 0, []
     matrix = np.memmap(matrix_path, dtype=np.float32, mode="r", shape=(rows, _DIM))
     temporary = matrix_path.with_name(f".{matrix_path.name}.tmp-{os.getpid()}")
-    np.ascontiguousarray(matrix[keep]).tofile(temporary)
+    write_synced(temporary, matrix[keep].tobytes())
     del matrix
     kept_ids = [ids[i] for i in keep]
     ids_temporary = ids_path.with_name(f".{ids_path.name}.tmp-{os.getpid()}")
-    ids_temporary.write_text("".join(json.dumps(i) + "\n" for i in kept_ids), encoding="utf-8")
+    write_synced(ids_temporary, "".join(json.dumps(i) + "\n" for i in kept_ids).encode("utf-8"))
     temporary.replace(matrix_path)
     ids_temporary.replace(ids_path)
     return rows - len(keep), []

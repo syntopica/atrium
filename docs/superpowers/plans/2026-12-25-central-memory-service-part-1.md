@@ -86,10 +86,15 @@ def test_init_creates_a_private_folder_and_one_source_key(tmp_path):
     [stored] = read_keys(tmp_path / "data").values()
     assert (stored.name, stored.permissions, stored.source) == ("source", {"sync"}, True)
 
+
 def test_no_file_holds_the_key_itself(data, key):
     assert all(key not in path.read_text() for path in data.rglob("*") if path.is_file())
 
-def test_init_refuses_a_folder_that_already_has_settings(data): ...  # FileExistsError, nothing changed
+
+def test_init_refuses_a_folder_that_already_has_settings(
+    data,
+): ...  # FileExistsError, nothing changed
+
 
 def test_revoked_key_is_gone_and_its_name_cannot_be_reused(data):
     add_key(data, "phone", frozenset({"read"}))
@@ -97,6 +102,7 @@ def test_revoked_key_is_gone_and_its_name_cannot_be_reused(data):
     assert "phone" not in {k.name for k in read_keys(data).values()}
     with pytest.raises(ValueError, match="phone"):
         add_key(data, "phone", frozenset({"read"}))
+
 
 def test_only_one_active_source_key(data): ...  # second add_key(source=True) raises ValueError
 def test_unknown_permission_is_refused(data): ...  # {"write"} raises ValueError

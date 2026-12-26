@@ -1,6 +1,5 @@
 """Remove every derived trace of erased conversations, resumably."""
 
-import os
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
@@ -11,9 +10,11 @@ from atrium.erase.erased_curation_candidates import erased_curation_candidates
 from atrium.erase.erased_record_files import erased_record_files
 from atrium.erase.erased_record_identifiers import erased_record_identifiers
 from atrium.erase.erasure_journal_file import erasure_journal_file
+from atrium.erase.fsync_directory_tree import fsync_directory_tree
 from atrium.erase.journaled_identifiers import journaled_identifiers
 from atrium.erase.remember_erased import remember_erased
 from atrium.erase.scrub_curation import scrub_curation
+from atrium.forget.fsync_directory import fsync_directory
 from atrium.server.drop_dense_matrix import drop_dense_matrix
 from atrium.sql.load_sql import load_sql
 from atrium.store.open_store import open_store
@@ -61,7 +62,10 @@ def finish_erasure(
     if unreadable:
         report["unreadable"] = [str(path) for path in unreadable]
     elif not checkpoint[0]:
-        # shortcut: one global sync instead of an fsync per rewritten file.
-        os.sync()
+        # The journal may only go once what it owed is on disk; rewritten files were
+        # synced as they were written, their names and the removals are synced here.
+        fsync_directory_tree(registry)
+        fsync_directory_tree(curation)
         journal.unlink()
+        fsync_directory(journal.parent)
     return report

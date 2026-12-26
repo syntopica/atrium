@@ -4,6 +4,8 @@ import os
 from collections.abc import Collection
 from pathlib import Path
 
+from atrium.erase.write_synced import write_synced
+
 
 def scrub_jsonl(path: Path, needles: Collection[str]) -> int:
     """Rewrite ``path`` without every line containing a needle; return lines dropped.
@@ -23,6 +25,6 @@ def scrub_jsonl(path: Path, needles: Collection[str]) -> int:
                 kept.append(line)
     if dropped:
         temporary = path.with_name(f".{path.name}.tmp-{os.getpid()}")
-        temporary.write_text("".join(kept), encoding="utf-8")
+        write_synced(temporary, "".join(kept).encode("utf-8"))
         temporary.replace(path)
     return dropped

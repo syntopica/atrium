@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-093d457b-567f-4b8c-aa69-542647baab47",
+  "title": "Avoid expanding the whole embedding token table on every embedding run",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-26: profiling showed one DequantizeLinear over the 262144 x 768 token table in every model run: 768 MB of temporary memory and about 0.3 to 0.45 s for each question, on the computer service and on the server. Batches multiply neither, but every single question pays it."
+  ],
+  "done_when": [
+    "One question embeds without the 768 MB temporary allocation and the vectors stay identical within the existing tolerance."
+  ]
+}

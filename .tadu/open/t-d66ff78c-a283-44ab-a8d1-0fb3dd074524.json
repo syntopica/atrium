@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-d66ff78c-a283-44ab-a8d1-0fb3dd074524",
+  "title": "Approve sending the first 1,000 real records to the hosted memory service (checkpoint B)",
+  "state": "pending",
+  "category": "infrastructure",
+  "type": "feature",
+  "priority": "high",
+  "kind": "decision",
+  "created": "2026-12-26",
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-26: the hosted trial passed its checks with invented data and the private export has no unexplained scan finding. Counts are in the operator's private notes."
+  ],
+  "done_when": [
+    "The owner answers yes or no."
+  ]
+}

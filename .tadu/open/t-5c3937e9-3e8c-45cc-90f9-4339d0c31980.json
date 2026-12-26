@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-5c3937e9-3e8c-45cc-90f9-4339d0c31980",
+  "title": "Keep hosted questions fast while the server embeds a large upload",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-26: with an upload being embedded and two context questions at once, half of the answers took more than 16 s and some were only partly reranked. The embedding pass and the questions take turns on one engine lock."
+  ],
+  "done_when": [
+    "Two questions at once stay under the plan's 8 s at the 95th percentile during an upload, or the guide says to load at a quiet time."
+  ]
+}

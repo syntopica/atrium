@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-a92e6ef4-8cfd-4930-9530-feeb243ea5be",
+  "title": "Rank the hosted search tool with the in-memory matrix",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-26: the hosted search tool scans the vectors table on each call, about 2.5 s with 136,000 vectors, while the context tool already uses the in-memory matrix."
+  ],
+  "done_when": [
+    "The hosted search tool returns the same order from the matrix and falls back to the table while the matrix is not ready."
+  ]
+}

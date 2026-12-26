@@ -28,7 +28,7 @@ atrium server init --data /srv/atrium/data --url https://memory.example.com \
   --socket /srv/atrium/socket/memory.sock --threads 4 | store-key source
 ```
 
-For lexical retrieval alone, add `--words-only` to `init` before the pipe. Otherwise cache the models once as the same user, with network access. The service below uses the offline cache.
+For lexical retrieval alone, add `--words-only` to `init` before the pipe. Otherwise cache the models once as the same user, with network access. The service below uses the offline cache. The first load writes to that cache, because it replaces the model files' symbolic links with hard links. Start the server once as a user who can write there before you make the cache read-only for the service. The check below does not open the embedding model, so it does not reveal this problem.
 
 ```sh
 hf download onnx-community/embeddinggemma-300m-ONNX tokenizer.json onnx/model_quantized.onnx onnx/model_quantized.onnx_data
@@ -36,7 +36,7 @@ hf download onnx-community/gte-multilingual-reranker-base tokenizer.json onnx/mo
 HF_HUB_OFFLINE=1 atrium server check --data /srv/atrium/data --json
 ```
 
-Inspect the warnings even when the command exits successfully. Check trigram support, available memory, model presence and the estimated candidates that fit in a reranking budget. A missing model warning is expected when you deliberately skipped the downloads for word search. The probe uses short invented text. It cannot predict latency on your questions. Each 100,000 vectors adds about 146 MiB of raw float32 data at 384 dimensions. Allow additional memory for the models, metadata, temporary copies and concurrent requests. The check's memory threshold is a heuristic. Full-engine resident memory has not been measured for this recipe.
+Inspect the warnings even when the command exits successfully. Check trigram support, available memory, model presence and the estimated candidates that fit in a reranking budget. A missing model warning is expected when you deliberately skipped the downloads for word search. The probe uses short invented text. It cannot predict latency on your questions. Each 100,000 vectors adds about 146 MiB of raw float32 data at 384 dimensions. Allow additional memory for the models, metadata, temporary copies and concurrent requests. The check's memory threshold is a heuristic. With the full engine, plan for at least 4 GB: each embedding briefly expands the model's token table, which takes 768 MB on top of the loaded models and vectors, and a 2 GB limit ends the process on a large index.
 
 ## Keep the service running
 

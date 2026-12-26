@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-2fc0c1ba-79ca-4adf-9ee8-fc44c840e827",
+  "title": "Make server check fail when the model files cannot be opened by the service",
+  "state": "pending",
+  "category": "infrastructure",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-26",
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-26: with a read-only model cache that still holds symbolic links, server check reported the model as present and server start then failed with OSError in materialized_model_file."
+  ],
+  "done_when": [
+    "server check reports the same failure that server start would raise."
+  ]
+}

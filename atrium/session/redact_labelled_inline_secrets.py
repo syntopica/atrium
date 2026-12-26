@@ -6,6 +6,7 @@ from atrium.session.is_file_path_value import is_file_path_value
 from atrium.session.is_inline_secret_label import is_inline_secret_label
 from atrium.session.is_non_secret_value import is_non_secret_value
 from atrium.session.is_password_label import is_password_label
+from atrium.session.redact_matched_values import redact_matched_values
 
 # A label of up to five words, a colon, then a token-shaped value, optionally
 # quoted or backticked. The label starts after a line start or a delimiter.
@@ -26,7 +27,7 @@ def redact_labelled_inline_secrets(text: str) -> str:
     a URL cut at its scheme's colon.
     """
 
-    def replace(match: re.Match[str]) -> str:
+    def hidden_start(match: re.Match[str]) -> int | None:
         value = match.group("value")
         label = re.split(r"[|*•;,/]| - ", match.group("label"))[-1].strip()
         has_shape = re.search(r"\d", value) and re.search(r"[A-Za-z]", value)
@@ -40,10 +41,7 @@ def redact_labelled_inline_secrets(text: str) -> str:
                 value, quoted=match["quote"] != "", password=is_password_label(label)
             )
         ):
-            return match.group(0)
-        start = match.start("value") - match.start(0)
-        end = match.end("value") - match.start(0)
-        whole = match.group(0)
-        return whole[:start] + "[REDACTED:secret]" + whole[end:]
+            return None
+        return match.start("value")
 
-    return _INLINE.sub(replace, text)
+    return redact_matched_values(text, _INLINE, hidden_start)

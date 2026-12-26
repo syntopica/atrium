@@ -47,7 +47,7 @@ class DenseMatrixHolder:
         if self._live_generation() != self.matrix.generation:
             self.cache.unlink(missing_ok=True)
 
-    def current(self, live: int | None) -> tuple[DenseMatrix | None, list[str]]:
+    def current(self, live: tuple[int, str] | None) -> tuple[DenseMatrix | None, list[str]]:
         """Return the matrix to rank and the warnings a reader must see with it."""
         with self._lock:
             matrix = self.matrix
@@ -60,7 +60,7 @@ class DenseMatrixHolder:
             return matrix, ["dense_matrix_stale_rebuilding"]
         return matrix, []
 
-    def refresh(self, live: int | None) -> None:
+    def refresh(self, live: tuple[int, str] | None) -> None:
         """Start one background rebuild unless the matrix is current or one runs."""
         with self._lock:
             matrix = self.matrix
@@ -95,7 +95,7 @@ class DenseMatrixHolder:
         with self._lock:
             self.matrix = matrix
 
-    def _live_generation(self) -> int | None:
+    def _live_generation(self) -> tuple[int, str] | None:
         connection = open_store(self.index, read_only=True)
         try:
             return read_dense_generation(connection)

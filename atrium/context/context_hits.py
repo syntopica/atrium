@@ -78,7 +78,14 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
         return []
     dense = (
         dense_matrix_hits(
-            connection, dense_matrix, vector, depth, curated=curated, workspace=workspace
+            connection,
+            dense_matrix,
+            vector,
+            depth,
+            curated=curated,
+            workspace=workspace,
+            warnings=exhausted,
+            deadline=deadline,
         )
         if dense_matrix is not None
         else dense_hits(connection, vector, depth, curated=curated, workspace=workspace)

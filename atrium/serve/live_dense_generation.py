@@ -7,8 +7,8 @@ from atrium.context.read_dense_generation import read_dense_generation
 from atrium.store.open_store import open_store
 
 
-def live_dense_generation(index: Path) -> int | None:
-    """Return the counter of ``index``, or None when it cannot be read."""
+def live_dense_generation(index: Path) -> tuple[int, str] | None:
+    """Return the counter and database token of ``index``, or None when it cannot be read."""
     try:
         connection = open_store(index, read_only=True)
         try:

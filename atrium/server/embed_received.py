@@ -36,7 +36,9 @@ def embed_received(data: Path, engine_lock: AbstractContextManager[object]) -> i
         for start in range(0, len(ids), 32):
             with hold_data_lock(data), engine_lock:
                 batch = json.dumps(ids[start : start + 32])
-                found = connection.execute(load_sql("server/texts_of_records"), (batch,)).fetchall()
+                found = connection.execute(
+                    load_sql("server/texts_of_records"), (batch, json.dumps(SEMANTIC_ROLES))
+                ).fetchall()
                 if not found:
                     continue
                 matrix = embedder.embed([text for _, _, text in found])

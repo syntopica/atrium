@@ -21,7 +21,8 @@ def save_dense_matrix(matrix: DenseMatrix, path: Path) -> None:
     with open(partial, "wb", opener=lambda name, flags: os.open(name, flags, 0o600)) as handle:
         np.savez(
             handle,
-            generation=np.array(-1 if matrix.generation is None else matrix.generation),
+            generation=np.array(-1 if matrix.generation is None else matrix.generation[0]),
+            identity=np.array("" if matrix.generation is None else matrix.generation[1]),
             ids=matrix.ids,
             roles=matrix.roles,
             workspaces=matrix.workspaces,

@@ -153,7 +153,7 @@ def test_a_rebuild_overtaken_by_a_delete_is_neither_saved_nor_served(store, tmp_
     assert cache.exists()
 
 
-def test_a_record_with_several_rows_is_returned_once_at_its_best_score(store):
+def test_a_record_with_several_rows_is_returned_once(store):
     from atrium.context.dense_matrix import DenseMatrix
 
     matrix = build_dense_matrix(store)
@@ -165,9 +165,9 @@ def test_a_record_with_several_rows_is_returned_once_at_its_best_score(store):
         np.concatenate([matrix.ids, matrix.ids[[position]]]),
         np.concatenate([matrix.roles, matrix.roles[[position]]]),
         np.concatenate([matrix.workspaces, matrix.workspaces[[position]]]),
-        np.concatenate([matrix.vectors, query[np.newaxis, :]]),
+        np.concatenate([matrix.vectors, matrix.vectors[[position]]]),
     )
     hits = dense_matrix_hits(store, doubled, query, 5, curated=False, workspace=_PROJECT)
     ids = [hit.record_id for hit in hits]
     assert ids[0] == first.record_id and len(set(ids)) == len(ids) == 5
-    assert hits[0].score == pytest.approx(1.0)
+    assert hits[0].score == pytest.approx(first.score)

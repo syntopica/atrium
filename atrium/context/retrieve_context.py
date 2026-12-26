@@ -22,6 +22,7 @@ from atrium.context.select_current_evidence import select_current_evidence
 from atrium.context.timed import timed
 from atrium.context.validate_request import validate_request
 from atrium.sql.load_sql import load_sql
+from atrium.store.read_snapshot import read_snapshot
 from atrium.store.verify_build_stamp import verify_build_stamp
 
 if TYPE_CHECKING:
@@ -55,6 +56,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
     history fusion and embedding choices remain unchanged. No link reads files.
     ``workspace`` is an already resolved ``project``, for a caller whose projects
     are not folders of this machine; pass one of the two.
+    Every index read of one request comes from a single snapshot.
     With ``reranker``, each population's fused candidates are reordered by it
     before links and evidence selection; off unless the caller passes one.
     """
@@ -63,73 +65,77 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
     response = context_response(query, project, workspace, limit, max_chars, lane, state)
     depth = limit * 4
     try:
-        ContextDeadlineError.check(deadline)
-        verify_build_stamp(connection, stamp_if_empty=False)
-        if not context_indexes_ready(connection):
-            response["warnings"].append("context_indexes_missing_run_prepare_context")
-            response["index_status"] = "unavailable"
-            return finalize_context(response)
-        response["index_status"] = (
-            "ready" if connection.execute(load_sql("store/any_record")).fetchone() else "empty"
-        )
-        route_context_passes(connection, response, lane, workspace, dense_matrix)
-        active_embedder = embedder if embedder is not None else LazyEmbedder()
-        # The word lane's broad pass runs under a wall-clock budget, and an
-        # exhausted budget returns nothing. Reported, that is "retrieval ran out
-        # of time"; unreported, it is indistinguishable from "this is not in the
-        # index", which is the one thing a memory must never say by accident.
-        exhausted: set[str] = set()
-
-        def collect(curated: bool) -> tuple[list[Hit], int]:
-            name = "curated" if curated else "history"
+        with read_snapshot(connection):
             ContextDeadlineError.check(deadline)
-            hits, ms = timed(
-                lambda: context_hits(
-                    connection,
-                    query,
-                    depth,
-                    response["route"][name + "_lane"],
-                    active_embedder,
-                    curated=curated,
-                    workspace=None if curated else workspace,
-                    exhausted=exhausted,
-                    dense_matrix=dense_matrix,
-                    deadline=deadline,
-                )
+            verify_build_stamp(connection, stamp_if_empty=False)
+            if not context_indexes_ready(connection):
+                response["warnings"].append("context_indexes_missing_run_prepare_context")
+                response["index_status"] = "unavailable"
+                return finalize_context(response)
+            response["index_status"] = (
+                "ready" if connection.execute(load_sql("store/any_record")).fetchone() else "empty"
             )
-            record_pass(response, name, len(hits), ms, deadline)
-            return hits, ms
+            route_context_passes(connection, response, lane, workspace, dense_matrix)
+            active_embedder = embedder if embedder is not None else LazyEmbedder()
+            # The word lane's broad pass runs under a wall-clock budget, and an
+            # exhausted budget returns nothing. Reported, that is "retrieval ran out
+            # of time"; unreported, it is indistinguishable from "this is not in the
+            # index", which is the one thing a memory must never say by accident.
+            exhausted: set[str] = set()
 
-        try:
-            (notes, curated_ms), (history, history_ms) = collect(True), collect(False)
-        except (OSError, RuntimeError, ValueError):
-            if lane not in ("auto", "dense"):
-                raise
-            response["route"]["curated_lane"] = "words"
-            response["route"]["history_lane"] = "words"
-            response["warnings"].append("semantic_unavailable_lexical_fallback")
-            (notes, curated_ms), (history, history_ms) = collect(True), collect(False)
-        reranked = None
-        if reranker is not None:
-            history, notes, reranked = rerank_populations(reranker, query, (history, notes), depth)
-            response["warnings"].extend(rerank_warnings(reranked))
-            response["steps"].append(reranked)
+            def collect(curated: bool) -> tuple[list[Hit], int]:
+                name = "curated" if curated else "history"
+                ContextDeadlineError.check(deadline)
+                hits, ms = timed(
+                    lambda: context_hits(
+                        connection,
+                        query,
+                        depth,
+                        response["route"][name + "_lane"],
+                        active_embedder,
+                        curated=curated,
+                        workspace=None if curated else workspace,
+                        exhausted=exhausted,
+                        dense_matrix=dense_matrix,
+                        deadline=deadline,
+                    )
+                )
+                record_pass(response, name, len(hits), ms, deadline)
+                return hits, ms
+
+            try:
+                (notes, curated_ms), (history, history_ms) = collect(True), collect(False)
+            except (OSError, RuntimeError, ValueError):
+                if lane not in ("auto", "dense"):
+                    raise
+                response["route"].update(curated_lane="words", history_lane="words")
+                response["warnings"].append("semantic_unavailable_lexical_fallback")
+                (notes, curated_ms), (history, history_ms) = collect(True), collect(False)
+            reranked = None
+            if reranker is not None:
+                history, notes, reranked = rerank_populations(
+                    reranker, query, (history, notes), depth
+                )
+                response["warnings"].extend(rerank_warnings(reranked))
+                response["steps"].append(reranked)
+                ContextDeadlineError.check(deadline)
+            (links, warnings), links_ms = timed(
+                lambda: linked_hits(connection, notes[:limit], depth)
+            )
+            response["warnings"].extend(sorted(exhausted) + warnings)
+            response["steps"] = context_steps(
+                response,
+                workspace,
+                depth,
+                limit,
+                counts=(len(history), len(notes), len(links)),
+                times=(history_ms, curated_ms, links_ms),
+            )
+            if reranked is not None:
+                response["steps"].append(reranked)
             ContextDeadlineError.check(deadline)
-        (links, warnings), links_ms = timed(lambda: linked_hits(connection, notes[:limit], depth))
-        response["warnings"].extend(sorted(exhausted) + warnings)
-        response["steps"] = context_steps(
-            response,
-            workspace,
-            depth,
-            limit,
-            counts=(len(history), len(notes), len(links)),
-            times=(history_ms, curated_ms, links_ms),
-        )
-        if reranked is not None:
-            response["steps"].append(reranked)
-        ContextDeadlineError.check(deadline)
-        candidates = ordered_candidates(history, notes, links, reranked)
-        select_current_evidence(connection, response, candidates, retirement_cache, deadline)
+            candidates = ordered_candidates(history, notes, links, reranked)
+            select_current_evidence(connection, response, candidates, retirement_cache, deadline)
     except ContextDeadlineError:
         response["index_status"] = "unavailable"
         response["warnings"].append("context_service_timeout")

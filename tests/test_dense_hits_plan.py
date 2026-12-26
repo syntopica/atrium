@@ -1,10 +1,14 @@
-"""The in-index dense scan must start from the vectors, not from every record."""
+"""The in-index dense reads must start from the vectors, not from every record."""
+
+import json
 
 from context_corpus import corpus as corpus  # noqa: PLC0414 -- explicit pytest fixture export
 from load_test_sql import load_test_sql
 
 from atrium.context.context_scope import context_scope
 from atrium.sql.load_sql import load_sql
+
+_ROLES = json.dumps(("note", "synthesis"))
 
 
 def test_the_dense_scan_is_driven_from_vectors(corpus):
@@ -16,5 +20,17 @@ def test_the_dense_scan_is_driven_from_vectors(corpus):
         statement = load_test_sql("context_indexes/explain_statement").format(
             statement=load_sql("context/dense_hits").format(scope=scope)
         )
-        plan = [row[3] for row in connection.execute(statement, parameters).fetchall()]
+        plan = [row[3] for row in connection.execute(statement, (_ROLES, *parameters)).fetchall()]
         assert plan[0].startswith("SCAN v"), plan
+
+
+def test_the_hit_recheck_is_driven_by_primary_keys(corpus):
+    connection, project, _, _ = corpus
+    scope, parameters = context_scope(False, str(project))
+    statement = load_test_sql("context_indexes/explain_statement").format(
+        statement=load_sql("context/records_by_ids").format(placeholders="?,?", scope=scope)
+    )
+    values = ("a", "b", _ROLES, *parameters)
+    plan = [row[3] for row in connection.execute(statement, values).fetchall()]
+    assert plan[0].startswith("SEARCH v"), plan
+    assert "record_id=?" in plan[1], plan

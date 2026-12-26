@@ -8,6 +8,7 @@ from atrium.context.dense_matrix import DenseMatrix
 from atrium.context.read_dense_generation import read_dense_generation
 from atrium.embed.semantic_roles import SEMANTIC_ROLES
 from atrium.sql.load_sql import load_sql
+from atrium.store.read_snapshot import read_snapshot
 
 
 def build_dense_matrix(connection: sqlite3.Connection) -> DenseMatrix:
@@ -19,15 +20,14 @@ def build_dense_matrix(connection: sqlite3.Connection) -> DenseMatrix:
     winners are fetched from the index afterwards.
     """
     placeholders = ",".join("?" * len(SEMANTIC_ROLES))
-    connection.execute(load_sql("context/begin_read"))
-    try:
+    with read_snapshot(connection):
         generation = read_dense_generation(connection)
         rows = connection.execute(
             load_sql("context/dense_matrix_rows").format(placeholders=placeholders),
             SEMANTIC_ROLES,
         ).fetchall()
-    finally:
-        connection.execute(load_sql("context/end_read"))
+    if len({len(row[3]) for row in rows}) > 1:
+        raise ValueError("the index holds vectors of different sizes")
     vectors = (
         np.frombuffer(b"".join(row[3] for row in rows), dtype=np.float32).reshape(len(rows), -1)
         if rows

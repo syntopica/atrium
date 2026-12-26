@@ -1,10 +1,12 @@
 """Semantic retrieval narrowed by role and workspace before ranking."""
 
+import json
 import sqlite3
 
 import numpy as np
 
 from atrium.context.context_scope import context_scope
+from atrium.embed.semantic_roles import SEMANTIC_ROLES
 from atrium.retrieve.hit import Hit
 from atrium.sql.load_sql import load_sql
 
@@ -20,7 +22,8 @@ def dense_hits(
     """Rank only indexed role=note vectors, using the existing cosine method."""
     scope, parameters = context_scope(curated, workspace)
     rows = connection.execute(
-        load_sql("context/dense_hits").format(scope=scope), parameters
+        load_sql("context/dense_hits").format(scope=scope),
+        (json.dumps(SEMANTIC_ROLES), *parameters),
     ).fetchall()
     if not rows:
         return []

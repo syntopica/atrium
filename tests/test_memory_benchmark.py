@@ -4,11 +4,11 @@ import json
 
 import numpy as np
 import pytest
+from load_test_sql import load_test_sql
 
 from atrium.record import Record
 from atrium.store.open_store import open_store
 from atrium.store.write_conversation import write_conversation
-from atrium.store.write_vectors import write_vectors
 from benchmarks.memory_compare.block_network import block_network
 from benchmarks.memory_compare.paired_differences import paired_differences
 from benchmarks.memory_compare.prepare_snapshot import prepare_snapshot
@@ -61,7 +61,10 @@ def test_snapshot_excludes_raw_and_third_party_content_and_never_changes_source(
         write_conversation(connection, key, [record])
     vector = np.zeros((len(layout), 384), dtype=np.float32)
     vector[:, 0] = 1
-    write_vectors(connection, [(key, "revision") for key, _ in layout], vector)
+    # Inserted directly: the writer refuses ineligible roles, and the snapshot must too.
+    connection.executemany(
+        load_test_sql("insert_vector"), [(key, vector[0].tobytes()) for key, _ in layout]
+    )
     connection.commit()
     connection.close()
     before = source.read_bytes()

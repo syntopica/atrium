@@ -1,9 +1,11 @@
 """Keep the vectors of unchanged text across a rebuild."""
 
+import json
 import logging
 import sqlite3
 from pathlib import Path
 
+from atrium.embed.semantic_roles import SEMANTIC_ROLES
 from atrium.sql.load_sql import load_sql
 
 
@@ -13,7 +15,7 @@ def carry_vectors(rebuilt: sqlite3.Connection, old: Path) -> None:
         rebuilt.execute(load_sql("server/attach_old"), (str(old),))
         try:
             with rebuilt:
-                rebuilt.execute(load_sql("server/carry_vectors"))
+                rebuilt.execute(load_sql("server/carry_vectors"), (json.dumps(SEMANTIC_ROLES),))
                 rebuilt.execute(load_sql("server/carry_dense_generation"))
         finally:
             rebuilt.execute(load_sql("server/detach_old"))

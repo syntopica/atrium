@@ -55,11 +55,17 @@ def run_embed(index: Path) -> int:
             # batch ran slow under a loaded machine.
             began = time.monotonic()
             batch = pending[start : start + batch_size]
-            matrix = embedder.embed([text for _, _, text in batch])
-            rows = [(rid, sha) for rid, sha, _ in batch]
-            written += commit_with_retry(
-                connection, partial(write_vectors, connection, rows, matrix)
-            )
+            # The list was read before the model loaded, hours ago on a long run.
+            found = connection.execute(
+                load_sql("server/texts_of_records"),
+                (json.dumps([rid for rid, _, _ in batch]), json.dumps(SEMANTIC_ROLES)),
+            ).fetchall()
+            if found:
+                matrix = embedder.embed([text for _, _, text in found])
+                rows = [(rid, sha) for rid, sha, _ in found]
+                written += commit_with_retry(
+                    connection, partial(write_vectors, connection, rows, matrix)
+                )
             processed += len(batch)
             print(
                 f"  embedded {written}/{len(pending)} at {time.strftime('%H:%M:%S')}"

@@ -1,9 +1,11 @@
 """Dense semantic retrieval -- the lane that works when no word overlaps."""
 
+import json
 import sqlite3
 
 import numpy as np
 
+from atrium.embed.semantic_roles import SEMANTIC_ROLES
 from atrium.retrieve.hit import Hit
 from atrium.retrieve.workspace_clause import workspace_clause
 from atrium.sql.load_sql import load_sql
@@ -17,14 +19,15 @@ def search_dense(
 ) -> list[Hit]:
     """Return the records whose vectors are nearest to ``query_vector``.
 
-    Brute-force cosine over every stored vector, deliberately: the semantic
+    Brute-force cosine over every eligible stored vector, deliberately: the semantic
     layer is ~34k vectors and a full scan measures 1.15 ms p50. An approximate
     index would buy nothing here and reintroduce the corruption class the
     previous system paid for (HNSW compaction failures, index divergence).
     """
     scope, scope_parameters = workspace_clause(workspace)
     rows = connection.execute(
-        load_sql("retrieve/search_dense").format(scope=scope), scope_parameters
+        load_sql("retrieve/search_dense").format(scope=scope),
+        (json.dumps(SEMANTIC_ROLES), *scope_parameters),
     ).fetchall()
     if not rows:
         return []

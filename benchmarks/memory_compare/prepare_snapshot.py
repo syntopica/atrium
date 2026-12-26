@@ -11,6 +11,7 @@ from atrium.context.save_dense_matrix import save_dense_matrix
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.sql.load_sql import load_sql
 from atrium.store.open_store import open_store
+from atrium.store.write_vectors import write_vectors
 
 
 def prepare_snapshot(index: Path, directory: Path) -> dict:
@@ -38,8 +39,8 @@ def prepare_snapshot(index: Path, directory: Path) -> dict:
             if not np.isfinite(norm) or abs(norm - 1) > 0.001:  # noqa: PLR2004 -- stored-vector tolerance
                 raise ValueError("invalid corpus vector")
             destination.execute(load_sql("store/insert_record"), values)
-            destination.execute(
-                load_sql("store/insert_vector_guarded"), (vector, values[0], values[3])
+            write_vectors(
+                destination, [(values[0], values[3])], np.frombuffer(vector, dtype=np.float32)[None]
             )
             item = dict(
                 zip(

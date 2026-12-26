@@ -13,5 +13,7 @@ def ensure_dense_generation(connection: sqlite3.Connection) -> None:
     """
     connection.execute(load_sql("store/create_dense_generation"))
     connection.execute(load_sql("store/seed_dense_generation"))
+    connection.execute(load_sql("store/create_dense_identity"))
+    connection.execute(load_sql("store/seed_dense_identity"))
     connection.execute(load_sql("store/create_dense_generation_insert_trigger"))
     connection.execute(load_sql("store/create_dense_generation_delete_trigger"))

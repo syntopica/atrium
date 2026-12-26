@@ -6,5 +6,5 @@ SELECT r.record_id, r.text, r.conversation_id, r.source_sha256, r.authored_at, r
        v.vector
 FROM vectors v
 CROSS JOIN records r ON r.record_id = v.record_id
-WHERE 1 = 1{scope}
+WHERE r.role IN (SELECT value FROM json_each(?)){scope}
 ORDER BY v.record_id

@@ -7,5 +7,5 @@ __pycache__/
 atrium.egg-info/
 *.egg-info/
 .coverage
-TODO_HISTORY_INDEX.jsonl
+.tadu/history-index.jsonl
 .benchmarks/

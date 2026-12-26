@@ -13,7 +13,7 @@ pre-commit:
       run: uv run ruff check {staged_files}
     4-affected:
       glob: "*.{py,toml,lock,cfg,ini,json,yml,yaml,sql}"
-      exclude: "{docs/**,todo/**,TODO_HISTORY_INDEX.jsonl}"
+      exclude: "{docs/**,.tadu/**}"
       run: uv run codeality-py affected
 
 # lefthook lists only pushed files that still exist and skips a command when that
@@ -33,6 +33,6 @@ pre-push:
     3-gate:
       # A push that touches only the backlog needs no more than `tadu doctor`.
       skip:
-        - run: git diff --name-only --no-renames "@{upstream}...HEAD" | awk '!/^(todo\/.*\.json|TODO_HISTORY_INDEX\.jsonl)$/ {code = 1} END {exit code || !NR}'
+        - run: git diff --name-only --no-renames "@{upstream}...HEAD" | awk '!/^(\.tadu\/.*\.jsonl?)$/ {code = 1} END {exit code || !NR}'
       files: echo lefthook.yml
       run: ": {files} && uv run --extra mcp codeality-py gate"

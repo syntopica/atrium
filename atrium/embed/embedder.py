@@ -54,14 +54,16 @@ class Embedder:
         """
         if not texts:
             return np.zeros((0, _DIM), dtype=np.float32)
+        # A batch is padded to its longest text, so texts of like length go
+        # together: 128 mixed texts took 7.6 s against 15.7-21.6 s in the given
+        # order, with the same vectors (2026-12-26).
+        order = sorted(range(len(texts)), key=lambda position: len(texts[position]))
+        matrix = np.empty((len(texts), _DIM), dtype=np.float32)
         with onnx_errors():
             self._lazy_load()
-            rows = [
-                row
-                for start in range(0, len(texts), _BATCH_SIZE)
-                for row in self._forward(texts[start : start + _BATCH_SIZE])
-            ]
-        matrix = np.asarray(rows, dtype=np.float32)
+            for start in range(0, len(order), _BATCH_SIZE):
+                chunk = order[start : start + _BATCH_SIZE]
+                matrix[chunk] = self._forward([texts[position] for position in chunk])
         norms = np.linalg.norm(matrix, axis=1)
         if not np.all(np.isfinite(matrix)) or not np.all(norms > 0.0):
             raise RuntimeError(

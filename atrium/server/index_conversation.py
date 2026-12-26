@@ -4,6 +4,7 @@ import sqlite3
 from collections.abc import Mapping
 from pathlib import Path
 
+from atrium.erase.delete_erased_rows import delete_erased_rows
 from atrium.ingest.join_output_parts import join_output_parts
 from atrium.ingest.record_identity import record_identity
 from atrium.ingest.rows_sha256 import rows_sha256
@@ -32,26 +33,30 @@ def index_conversation(
     registry = data / "synthesis"
     index_id = f"synthesis/{conversation_id}"
     indexed = connection.execute(load_sql("server/conversation_job_keys"), (index_id,))
+    if conversation_id in excluded:
+        # An exclusion can turn into an erasure, which cannot zero what was deleted before.
+        delete_erased_rows(connection, [conversation_id])
+        write_declarations(connection, index_id, [])
+        return
     records = []
-    if conversation_id not in excluded:
-        # Filename order, as a local ingest reads them: it settles a tie between recipes.
-        for job_key in sorted(job_keys.union(row[0] for row in indexed)):
-            try:
-                record = read_server_record(record_path(registry, job_key))
-            except OSError:
-                # A rebuild promises every file named in its scan. Removals have
-                # no new keys and must proceed even if an old file cannot be read.
-                if job_key in job_keys:
-                    raise
-                continue
-            # An empty or forgotten record must not win over one that can be served.
-            if (
-                record is not None
-                and record.get("conversation_id") == conversation_id
-                and join_output_parts(record.get("output") or {})
-                and record_identity(index_id, record["episode_id"]) not in forgotten
-            ):
-                records.append(record)
+    # Filename order, as a local ingest reads them: it settles a tie between recipes.
+    for job_key in sorted(job_keys.union(row[0] for row in indexed)):
+        try:
+            record = read_server_record(record_path(registry, job_key))
+        except OSError:
+            # A rebuild promises every file named in its scan. Removals have
+            # no new keys and must proceed even if an old file cannot be read.
+            if job_key in job_keys:
+                raise
+            continue
+        # An empty or forgotten record must not win over one that can be served.
+        if (
+            record is not None
+            and record.get("conversation_id") == conversation_id
+            and join_output_parts(record.get("output") or {})
+            and record_identity(index_id, record["episode_id"]) not in forgotten
+        ):
+            records.append(record)
     chosen = list(choose_server_records(data, records, reviews).values())
     rows = [row for r in chosen for row in to_synthesis_records(r, r.get("workspace"), reviews)]
     write_conversation(connection, index_id, rows)

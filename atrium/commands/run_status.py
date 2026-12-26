@@ -34,6 +34,7 @@ def run_status(  # noqa: PLR0913 -- the CLI surface: each argument is one flag
 
     from atrium.doctor.archive_freshness import archive_freshness
     from atrium.doctor.newest_content_gap import newest_content_gap
+    from atrium.doctor.pages_pull_health import pages_pull_health
     from atrium.doctor.pipeline_health import pipeline_health
     from atrium.doctor.refresh_health import refresh_health
     from atrium.doctor.writer_freeze import writer_freeze
@@ -53,6 +54,7 @@ def run_status(  # noqa: PLR0913 -- the CLI surface: each argument is one flag
         archive_freshness(archive, selected_only=True),
         refresh_health(stamp),
         pipeline_health(stamp),
+        pages_pull_health(stamp),
         writer_freeze(freeze_sentinel_path()),
         newest_content_gap(connection),
     ]

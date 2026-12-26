@@ -9,6 +9,7 @@ from atrium.ingest.group_instance_pages import group_instance_pages
 from atrium.ingest.indexed_pages import indexed_pages
 from atrium.ingest.page_group_ready import page_group_ready
 from atrium.state.instance_directory import instance_directory
+from atrium.state.record_pull_refusals import record_pull_refusals
 from atrium.state.record_refresh import record_refresh
 
 
@@ -22,12 +23,14 @@ def run_ingest_pages(args: Namespace, refresh_stamp: Path) -> int:
         groups = group_instance_pages(data)
         inventory = indexed_pages(args.index)
         processed = skipped = lost = 0
+        outcomes: dict[str, str | None] = {}
         for group in groups:
             if args.list:
                 print(f"{group.provider}: {group.repository}")
                 for root in group.directories:
                     print(f"  {root} ({'present' if root.is_dir() else 'missing'})")
-            if not page_group_ready(group, pull=args.pull and not args.list):
+            pull = args.pull and not args.list
+            if not page_group_ready(group, pull=pull, outcomes=outcomes):
                 skipped += 1
                 lost += bool(inventory.get(group.provider))
                 continue
@@ -38,6 +41,8 @@ def run_ingest_pages(args: Namespace, refresh_stamp: Path) -> int:
                 inventory.get(group.provider, set()),
             )
             processed += 1
+        if args.pull and not args.list:
+            record_pull_refusals(refresh_stamp, outcomes, {group.provider for group in groups})
         if processed and not skipped and not args.list:
             record_refresh(refresh_stamp)
     except (OSError, ValueError, RuntimeError) as error:

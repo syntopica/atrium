@@ -6,6 +6,7 @@ from pathlib import Path
 
 from atrium.embed.embedder import Embedder
 from atrium.embed.semantic_roles import SEMANTIC_ROLES
+from atrium.erase.read_erased import read_erased
 from atrium.server.hold_data_lock import hold_data_lock
 from atrium.sql.load_sql import load_sql
 from atrium.store.open_store import open_store
@@ -36,8 +37,11 @@ def embed_received(data: Path, engine_lock: AbstractContextManager[object]) -> i
         for start in range(0, len(ids), 32):
             with hold_data_lock(data), engine_lock:
                 batch = json.dumps(ids[start : start + 32])
+                # Its removal may still be pending, or have failed.
+                erased = [name for one in read_erased(data) for name in (one, f"synthesis/{one}")]
                 found = connection.execute(
-                    load_sql("server/texts_of_records"), (batch, json.dumps(SEMANTIC_ROLES))
+                    load_sql("server/texts_to_embed"),
+                    (batch, json.dumps(SEMANTIC_ROLES), json.dumps(erased)),
                 ).fetchall()
                 if not found:
                     continue

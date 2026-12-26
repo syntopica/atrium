@@ -9,6 +9,7 @@ from atrium.context.dense_matrix import DenseMatrix
 from atrium.context.load_dense_matrix import load_dense_matrix
 from atrium.context.read_dense_generation import read_dense_generation
 from atrium.context.save_dense_matrix import save_dense_matrix
+from atrium.serve.publish_current_matrix import publish_current_matrix
 from atrium.store.open_store import open_store
 
 
@@ -42,10 +43,8 @@ class DenseMatrixHolder:
             self.matrix = build_dense_matrix(connection)
         finally:
             connection.close()
-        save_dense_matrix(self.matrix, self.cache)
-        # Served anyway, flagged stale by `current`; only the file is taken back.
-        if self._live_generation() != self.matrix.generation:
-            self.cache.unlink(missing_ok=True)
+        # Served even when stale, flagged by `current`; only the file is taken back.
+        publish_current_matrix(self.matrix, self.cache, save_dense_matrix, self._live_generation)
 
     def current(self, live: tuple[int, str] | None) -> tuple[DenseMatrix | None, list[str]]:
         """Return the matrix to rank and the warnings a reader must see with it."""
@@ -80,12 +79,12 @@ class DenseMatrixHolder:
                 connection.close()
             # An erase may have deleted vectors while this snapshot was copied,
             # and unlinked the saved file: neither save nor serve a matrix the
-            # index has already moved past, and take back a save that raced it.
+            # index has already moved past.
             if self._live_generation() != matrix.generation:
                 return
-            save_dense_matrix(matrix, self.cache)
-            if self._live_generation() != matrix.generation:
-                self.cache.unlink(missing_ok=True)
+            if not publish_current_matrix(
+                matrix, self.cache, save_dense_matrix, self._live_generation
+            ):
                 return
         except Exception as error:
             # The error text can quote a stored value; the memory server runs this too.

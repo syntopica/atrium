@@ -373,7 +373,11 @@ directory only. Unset, nothing changes.
 
 The bundled refresh runs `atrium ingest-pages --pull`. It reads `brain.pages` from the instance configuration, with local arrays replacing tracked arrays. Paths are relative to the instance. Files below `brain.sources` stay outside curated retrieval. Each repository declared in `brain.shared` owns its configured page directories and uses the provider `brain-<directory name>`. Give mounts distinct names. In the index and in sync exports, each note's identifier includes its full path from the instance root. Use the instance root for the corresponding sync page folders.
 
-Use `atrium ingest-pages --list` before migrating. This preview skips pulls and prints the groups, missing directories and paths a sweep would remove. A missing directory preserves its group's current index. A sweep that would remove more than a tenth of a provider's pages requires an explicit `atrium ingest-pages --allow-shrink` after reviewing the preview. The scheduled job never passes that flag. Shared checkouts accept fast-forwards only. When the update cannot run, the refresh warns and reads the available tree.
+Use `atrium ingest-pages --list` before migrating. This preview skips pulls and prints the groups, missing directories and paths a sweep would remove. A missing directory preserves its group's current index. A sweep that would remove more than a tenth of a provider's pages requires an explicit `atrium ingest-pages --allow-shrink` after reviewing the preview. The scheduled job never passes that flag. Shared checkouts accept fast-forwards only. When the update cannot run, the refresh warns, reads the available tree and still exits 0.
+
+`ingest-pages --pull` records each repository it could not update in `<state>/pull-refusals.json`, as `{"brain-<name>": "<reason>"}`. `atrium status` and `atrium doctor` warn while it exists. The next successful pull of that repository removes the entry, and so does removing the repository from the configuration. Runs without `--pull` and `--list` previews leave the file alone. The command writes it itself, so your own refresh script needs nothing extra.
+
+The reasons are `repository busy`, `detached HEAD or no upstream`, `fetch failed`, `fast-forward refused`, `timeout` and `unavailable repository`.
 
 ## Where state lives
 
@@ -412,7 +416,8 @@ one writer, and is published atomically (temporary file in the same directory,
 
 - `refresh.json`: written by `atrium status --publish`, which only the refresh
   job runs, as its last step. Records per source; archive, refresh and newest
-  content instants (`at`, `ageSeconds` at writing time); per synthesis
+  content instants (`at`, `ageSeconds` at writing time); `pipeline` (from
+  `pipeline.json`, below, or null) and `refusedPulls` (provider to reason); per synthesis
   population `records`, `episodes`, `intended`, `indexed`, `excluded` (episodes of
   automation the ingest refuses, not counted as intended); `writtenAt`.
 - `synthesis.json`: written by `atrium synthesize` when a pass ends (never on
@@ -421,6 +426,20 @@ one writer, and is published atomically (temporary file in the same directory,
   `deferred` counts conversations a quota wall or a full worker queue left
   unattempted with no record at their current revision; one that already has
   a record at that revision counts under `skipped` instead.
+
+`bin/atrium-refresh` also writes `<state>/pipeline.json`, beside `status/`, after
+a pass that reached a stage, whether it passed or failed:
+
+```json
+{"complete": false, "finished_at": 1790000000, "stages": {"export": 0, "import": 0, "ingest": 0, "ingest-synthesis": 0, "ingest-pages": 1, "embed": 0}}
+```
+
+`stages` maps each stage that ran to its exit status, in run order. A failed
+`ingest-pages` still lets `embed` run; any other failure ends the pass, so later
+stages are absent. `complete` is true only when every recorded status is 0.
+`finished_at` is in Unix seconds. `atrium status` and `atrium doctor` warn on a
+failed stage, a damaged file or a complete pass that is too old. A missing file
+is not a warning: your own refresh script does not have to write it.
 
 `atrium doctor --json` prints `{"schemaVersion", "ok", "checks": [{"name",
 "ok", "severity", "code"}]}`, where `code` is a fixed machine word and `ok` is

@@ -10,6 +10,7 @@ from atrium.server.inside_folder import inside_folder
 from atrium.server.read_reversible_exclusions import read_reversible_exclusions
 from atrium.server.read_unwanted import read_unwanted
 from atrium.server.reindex_lifted import reindex_lifted
+from atrium.server.truncate_erased_log import truncate_erased_log
 from atrium.server.unwanted_files import unwanted_files
 from atrium.sql.load_sql import load_sql
 from atrium.store.open_store import open_store
@@ -17,6 +18,9 @@ from atrium.store.open_store import open_store
 
 def remove_unwanted(data: Path) -> None:
     """Scan the registry once; delete the unwanted rows first, then their files.
+
+    An erasure is done only when the write-ahead log was truncated after it; a
+    busy log raises ``OSError`` so the caller tries again.
 
     A conversation excluded but not erased loses its rows and keeps its files.
 
@@ -38,6 +42,8 @@ def remove_unwanted(data: Path) -> None:
                 with connection:
                     index_conversation(data, connection, conversation_id, set(), unwanted)
             reindex_lifted(data, connection, reversible, unwanted)
+            erased = frozenset(one for one in excluded - reversible if not one.startswith("#"))
+            truncated = truncate_erased_log(data, connection, erased, affected)
         finally:
             connection.close()
         for paths in doomed.values():
@@ -45,5 +51,5 @@ def remove_unwanted(data: Path) -> None:
                 inside_folder(data, path).unlink()
         # A vector can spell out its text: the saved copy goes with the records.
         drop_dense_matrix(data)
-        if incomplete:
-            raise OSError("the registry was not fully readable; retry removals")
+        if incomplete or not truncated:
+            raise OSError("removals are incomplete; retry them")

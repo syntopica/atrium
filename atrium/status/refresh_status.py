@@ -13,6 +13,7 @@ from atrium.status.indexed_synthesis_episodes import indexed_synthesis_episodes
 from atrium.status.iso_utc import iso_utc
 from atrium.status.population_counts import population_counts
 from atrium.status.read_pipeline_receipt import read_pipeline_receipt
+from atrium.status.read_pull_refusals import read_pull_refusals
 from atrium.status.refresh_stamp_time import refresh_stamp_time
 from atrium.status.status_schema_version import STATUS_SCHEMA_VERSION
 from atrium.store.read_excluded_conversations import read_excluded_conversations
@@ -42,6 +43,7 @@ def refresh_status(
         },
         "refresh": freshness(refresh_stamp_time(stamp), now),
         "pipeline": read_pipeline_receipt(stamp),
+        "refusedPulls": read_pull_refusals(stamp),
         "content": freshness(authored, now),
         "populations": population_counts(
             registry,

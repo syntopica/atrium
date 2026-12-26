@@ -65,3 +65,33 @@ def test_private_push(
         assert "hidden-123" not in str(exc.value)
     else:
         check_push([line])
+
+
+def test_a_new_ref_is_checked_for_what_the_remote_lacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        monkeypatch.delenv(key, raising=False)
+    patterns = tmp_path / "patterns"
+    patterns.write_text(r"HIDDEN-\d+")
+    monkeypatch.setenv("SYNTOPICA_PERSONAL_DATA_PATTERNS", str(patterns))
+    git = ["git", "-c", "user.name=Tester", "-c", "user.email=test@example.invalid"]
+    git += ["-c", "core.hooksPath=" + os.devnull, "-c", "commit.gpgSign=false"]
+
+    def new_ref(message: str) -> str:
+        subprocess.run([*git, "commit", "--allow-empty", "-qm", message], check=True)
+        tip = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+        return f"refs/heads/topic {tip} refs/heads/topic {'0' * 40}"
+
+    subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+    published = new_ref("hidden-123")
+    subprocess.run([*git, "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+    check_push([published], "origin")
+    check_push([new_ref("clean")], "origin")
+    # A remote with no known refs, or one named by its URL, gets the whole history checked.
+    for remote in ("", "mirror", "https://example.invalid/r.git"):
+        with pytest.raises(ValueError, match="messages"):
+            check_push([published], remote)
+    with pytest.raises(ValueError, match="messages"):
+        check_push([new_ref("hidden-456")], "origin")

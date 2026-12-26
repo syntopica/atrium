@@ -30,7 +30,7 @@ pre-push:
     2-private-names:
       files: echo lefthook.yml
       use_stdin: true
-      run: ": {files} && python3 -m hooks.private_names.check_push"
+      run: ": {files} && python3 -m hooks.private_names.check_push {1}"
     2-backlog:
       files: echo lefthook.yml
       run: ": {files} && tadu doctor ."

@@ -1,6 +1,8 @@
 """What the client lists: unreadable, withheld and unmapped pages are not deletions."""
 
-from test_sync_export import LONG, _notes, state  # noqa: F401
+from atrium_state_fixture import atrium_state_fixture  # noqa: F401
+from ingested_notes import ingested_notes as _notes
+from long_summary import LONG
 
 from atrium.store.open_store import open_store
 from atrium.sync.read_pages import read_pages
@@ -14,7 +16,7 @@ def _listed(index, roots, held_back, previous):
         connection.close()
 
 
-def test_a_held_back_page_already_sent_stays_listed_without_a_body(state, tmp_path):  # noqa: F811
+def test_a_held_back_page_already_sent_stays_listed_without_a_body(state, tmp_path):
     index, root = _notes(state, tmp_path, {"a.md": LONG, "b.md": LONG, "c.md": LONG})
     previous = {"brain/a.md": "1" * 64}
     held_back = frozenset({"brain/a.md", "brain/c.md"})
@@ -26,7 +28,7 @@ def test_a_held_back_page_already_sent_stays_listed_without_a_body(state, tmp_pa
     assert list(pages) == ["brain/b.md"]
 
 
-def test_the_pages_of_an_unmapped_provider_stay_listed(state, tmp_path):  # noqa: F811
+def test_the_pages_of_an_unmapped_provider_stay_listed(state, tmp_path):
     index, root = _notes(state, tmp_path, {"a.md": LONG})
     previous = {"docs/x.md": "2" * 64, "brain/gone.md": "3" * 64}
 

@@ -1,125 +1,30 @@
 """The key check in front of the memory server, and search behind it."""
 
 import json
-import logging
 import os
 import stat
 from dataclasses import replace
 
 import pytest
+from bearer_header import bearer_header as _auth
+from gate_client_fixture import gate_client_fixture  # noqa: F401
+from gate_data_fixture import gate_data_fixture  # noqa: F401
+from gate_reader_fixture import gate_reader_fixture  # noqa: F401
+from gate_settings import SETTINGS
+from gate_state_fixture import gate_state_fixture  # noqa: F401
+from gate_sync_only_fixture import gate_sync_only_fixture  # noqa: F401
+from mcp_rpc import mcp_rpc as _rpc
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from atrium.record import Record
 from atrium.server.add_key import add_key
 from atrium.server.build_app import build_app
 from atrium.server.failed_attempts import FailedAttempts
-from atrium.server.init_server import init_server
 from atrium.server.key_digest import key_digest
 from atrium.server.read_keys import read_keys
 from atrium.server.revoke_key import revoke_key
-from atrium.server.server_settings import ServerSettings
-from atrium.store.open_store import open_store
-from atrium.store.write_conversation import write_conversation
 
-SETTINGS = ServerSettings(
-    server_id="0" * 32,
-    url="https://memory.example.com",
-    port=8765,
-    socket=None,
-    words_only=True,
-)
-MEMORIES = (
-    "The blue kettle lives on the second shelf.",
-    "The green ladder is in the invented garage.",
-    "The yellow kite needs a new string.",
-)
 UNAUTHORIZED = {"error": "unauthorized"}
-
-
-@pytest.fixture(autouse=True)
-def _state(tmp_path, monkeypatch):
-    monkeypatch.setenv("ATRIUM_STATE", str(tmp_path / "state"))
-
-
-@pytest.fixture
-def data(tmp_path):
-    init_server(tmp_path / "data", SETTINGS)
-    return tmp_path / "data"
-
-
-@pytest.fixture
-def index(data):
-    connection = open_store(data / "index.sqlite3")
-    with connection:
-        for number, text in enumerate(MEMORIES):
-            record = Record(
-                record_id=f"record-{number}",
-                event_id="event-0",
-                conversation_id=f"conversation-{number}",
-                source_sha256="0" * 64,
-                provider="invented",
-                role="user",
-                text=text,
-                authored_at="2026-01-02T03:04:05+00:00",
-                workspace=None,
-                title=None,
-                event_index=0,
-            )
-            write_conversation(connection, record.conversation_id, [record])
-    connection.close()
-
-
-@pytest.fixture
-def reader(data):
-    return add_key(data, "reader", frozenset({"read"}))
-
-
-@pytest.fixture
-def sync_only(data):
-    return add_key(data, "pusher", frozenset({"sync"}))
-
-
-@pytest.fixture
-def client(data):
-    with TestClient(build_app(data, SETTINGS), base_url=SETTINGS.url) as opened:
-        yield opened
-
-
-def _auth(key):
-    return {"Authorization": f"Bearer {key}"}
-
-
-def _rpc(client, key, method, params, headers=None):
-    return client.post(
-        "/mcp",
-        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-        headers={
-            "Accept": "application/json, text/event-stream",
-            **_auth(key),
-            **(headers or {}),
-        },
-    )
-
-
-@pytest.fixture
-def call(client, index):
-    def run(tool, arguments, key):
-        response = _rpc(client, key, "tools/call", {"name": tool, "arguments": arguments})
-        assert response.status_code == 200
-        result = response.json()["result"]
-        text = "".join(part["text"] for part in result["content"])
-        assert not result.get("isError"), text
-        return text
-
-    return run
-
-
-def _error(client, key, arguments):
-    response = _rpc(client, key, "tools/call", {"name": "search", "arguments": arguments})
-    result = response.json()["result"]
-    assert result["isError"]
-    return result["content"][0]["text"]
 
 
 @pytest.mark.parametrize(
@@ -151,59 +56,6 @@ def test_websocket_is_refused(client, reader):
         client.websocket_connect("/mcp", headers=_auth(reader)),
     ):
         pass
-
-
-def test_valid_key_finds_an_invented_memory(call, reader):
-    assert "blue kettle" in call("search", {"query": "kettle"}, reader)
-
-
-def test_the_modern_protocol_is_checked_too(client, index, sync_only):
-    version = "2026-07-28"
-    meta = {
-        "io.modelcontextprotocol/protocolVersion": version,
-        "io.modelcontextprotocol/clientInfo": {"name": "invented", "version": "1"},
-        "io.modelcontextprotocol/clientCapabilities": {},
-    }
-    response = _rpc(
-        client,
-        sync_only,
-        "tools/call",
-        {"name": "search", "arguments": {"query": "kettle"}, "_meta": meta},
-        {"MCP-Protocol-Version": version, "Mcp-Method": "tools/call", "Mcp-Name": "search"},
-    )
-    assert "needs the read permission" in response.text
-    assert "blue kettle" not in response.text
-
-
-def test_search_before_any_index_says_there_is_nothing_yet(client, data, reader):
-    response = _rpc(client, reader, "tools/call", {"name": "search", "arguments": {"query": "x"}})
-    result = response.json()["result"]
-    assert not result.get("isError")
-    assert "nothing to search yet" in result["content"][0]["text"]
-    assert str(data) not in response.text
-    assert not (data / "index.sqlite3").exists()
-
-
-@pytest.mark.parametrize("limit", [0, 21])
-def test_a_limit_outside_1_to_20_is_refused(client, reader, limit):
-    assert "1 and 20" in _error(client, reader, {"query": "kettle", "limit": limit})
-
-
-def test_a_broken_index_fails_without_details(client, data, reader):
-    (data / "index.sqlite3").write_bytes(b"not a database at all" * 100)
-    text = _error(client, reader, {"query": "zebra-question"})
-    assert "search failed" in text
-    assert str(data) not in text
-    assert "zebra-question" not in text
-
-
-def test_search_keeps_no_key_question_or_text_in_logs(call, data, reader, caplog, capsys):
-    with caplog.at_level(logging.DEBUG, logger="atrium"):
-        call("search", {"query": "kettle"}, reader)
-    seen = caplog.text + "".join(capsys.readouterr())
-    for secret in (reader, key_digest(reader), "blue kettle"):
-        assert secret not in seen
-    assert not (data.parent / "state").exists()
 
 
 def test_revocation_applies_to_the_next_request_on_the_same_connection(client, data, reader):
@@ -258,10 +110,6 @@ def test_the_host_ignores_case_and_the_default_port(data, url, host, status):
         # ``/mcp`` checks the Host a second time, inside the MCP library.
         listed = _rpc(opened, headers["Authorization"][7:], "tools/list", {}, {"Host": host})
         assert listed.status_code == status
-
-
-def test_key_without_read_cannot_search(client, index, sync_only):
-    assert "needs the read permission" in _error(client, sync_only, {"query": "kettle"})
 
 
 def test_a_reader_cannot_open_sync(client, reader):

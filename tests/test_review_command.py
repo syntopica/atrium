@@ -9,7 +9,7 @@ from hosted_memory import remembered, rpc, seeded, session_key
 from load_test_sql import load_test_sql
 from server_memory import found
 from sync_memory import Computer, Server
-from test_sync_client import _wait
+from wait_until import wait_until as _wait
 
 from atrium.cli import main
 from atrium.erase.writer_commands import WRITER_COMMANDS

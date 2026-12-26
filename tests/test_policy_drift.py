@@ -4,7 +4,7 @@ import json
 
 import pytest
 from load_test_sql import load_test_sql
-from test_scribe_segment_contract import MATERIALIZED
+from scribe_materialized import MATERIALIZED
 
 from atrium.cli import main
 from atrium.forget.append_ledger import append_ledger

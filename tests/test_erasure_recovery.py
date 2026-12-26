@@ -5,16 +5,14 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+from count_records_of import count_records_of as _count
+from erasable_instance import erasable_instance as _erasable
 from load_test_sql import load_test_sql
-from test_scribe_segment_contract import (
-    CLAUDE,
-    EXPORT,
-    MATERIALIZED,
-    PLAN,
-    _count,
-    _erasable,
-    _query,
-)
+from query_index import query_index as _query
+from scribe_erased_id import CLAUDE
+from scribe_export import EXPORT
+from scribe_materialized import MATERIALIZED
+from scribe_plan import PLAN
 
 from atrium.cli import main
 from atrium.erase.hold_locks import hold_locks

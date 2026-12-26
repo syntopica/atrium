@@ -4,7 +4,7 @@
   "title": "Decide whether to pay for synthesizing old episodes whose content may have changed",
   "state": "pending",
   "category": "synthesis",
-  "type": "decision",
+  "type": "chore",
   "priority": "low",
   "kind": "decision",
   "created": "2026-12-26",

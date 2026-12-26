@@ -4,7 +4,7 @@
   "title": "Watch the first refresh on each computer after the 2026-12-26 reliability release",
   "state": "pending",
   "category": "recovery",
-  "type": "validation",
+  "type": "test",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-26",

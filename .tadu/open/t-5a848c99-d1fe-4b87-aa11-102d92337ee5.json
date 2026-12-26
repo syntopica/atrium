@@ -4,7 +4,7 @@
   "title": "Measure vector recheck latency on a live-sized index and close the remaining snapshot gaps",
   "state": "pending",
   "category": "retrieval",
-  "type": "performance",
+  "type": "perf",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-26",

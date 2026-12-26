@@ -5,18 +5,37 @@ import json
 from pathlib import Path
 from typing import Any
 
+from atrium.server.valid_key_event import valid_key_event
+
 
 def read_key_events(data: Path) -> list[dict[str, Any]]:
     """Return the events of ``keys.jsonl``; an absent file holds none.
 
-    A final line without its newline is an append that never returned, and is
-    skipped. A damaged line anywhere else raises: reading past it could bring a
-    revoked key back.
+    A complete final event remains authoritative without a newline. Refuse
+    the entire ledger if any entry is damaged, including a partial revocation.
     """
     path = data / "keys.jsonl"
-    if not path.exists():
+    try:
+        handle = path.open("rb")
+    except FileNotFoundError:
         return []
-    with path.open("rb") as handle:
+    active: set[str] = set()
+    events = []
+    with handle:
         fcntl.flock(handle, fcntl.LOCK_SH)
-        text = handle.read().decode("utf-8")
-    return [json.loads(line) for line in text.split("\n")[:-1]]
+        for number, line in enumerate(handle, 1):
+            try:
+                event = json.loads(line.decode("utf-8"))
+            except (ValueError, RecursionError):
+                event = None
+            if not valid_key_event(event, active):
+                raise ValueError(
+                    f"damaged keys.jsonl line {number}. Stop serving, remove that line "
+                    "and repeat the key command before restarting."
+                )
+            if event["event"] == "add":
+                active.add(event["name"])
+            else:
+                active.remove(event["name"])
+            events.append(event)
+    return events

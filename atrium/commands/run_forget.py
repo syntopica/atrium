@@ -1,17 +1,24 @@
 """The `forget` handler of the atrium CLI."""
 
 import json
+from contextlib import ExitStack
 from datetime import UTC, datetime
 from pathlib import Path
 
 from atrium.erase.hold_locks import hold_locks
 from atrium.forget.append_ledger import append_ledger
 from atrium.forget.forget_ledger_file import forget_ledger_file
+from atrium.forget.forget_selection import ForgetSelection
 from atrium.forget.selected_forget_plan import selected_forget_plan
+from atrium.review.decision_lock import decision_lock
 
 
 def run_forget(
-    index: Path, state: Path, *, restore: str | None, apply: bool, echoes: bool = False
+    index: Path,
+    state: Path,
+    selection: ForgetSelection,
+    *,
+    apply: bool,
 ) -> int:
     """Forget what the retirement or echo rule selects, or restore a selection.
 
@@ -22,17 +29,21 @@ def run_forget(
     """
     ledger = forget_ledger_file()
     today = datetime.now(UTC).date().isoformat()
-    events, report = selected_forget_plan(index, ledger, restore, today, echoes=echoes)
-    if apply:
-        try:
-            with hold_locks([state / "refresh.lock"]):
-                # Planned again under the lock: a refresh may have changed the index.
-                events, report = selected_forget_plan(index, ledger, restore, today, echoes=echoes)
+    try:
+        with ExitStack() as locks:
+            if apply:
+                locks.enter_context(hold_locks([state / "refresh.lock"]))
+                locks.enter_context(decision_lock(state))
+            events, report = selected_forget_plan(index, state, ledger, today, selection)
+            if apply:
                 append_ledger(ledger, events)
-        except BlockingIOError:
-            print("refused: a refresh holds the instance; run again after it")
-            return 3
-        report["applied"] = True
+                report["applied"] = True
+    except BlockingIOError:
+        print("refused: a refresh holds the instance; run again after it")
+        return 3
+    except ValueError as error:
+        print(f"refused: {error}")
+        return 2
     report["ledger"] = str(ledger)
     print(json.dumps(report, ensure_ascii=False, sort_keys=True))
     if apply and events:

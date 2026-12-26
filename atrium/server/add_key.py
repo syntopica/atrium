@@ -40,6 +40,6 @@ def add_key(data: Path, name: str, permissions: frozenset[str], *, source: bool 
             "created": datetime.now(UTC).date().isoformat(),
             "digest": key_digest(key),
         }
-        append_ledger(data / "keys.jsonl", [event])
+        append_ledger(data / "keys.jsonl", [event], validated_tail=True)
         (data / "keys.jsonl").chmod(0o600)
     return key

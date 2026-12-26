@@ -6,6 +6,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from initialize_server_data import initialize_server_data
 from load_test_sql import load_test_sql
 from server_memory import PROJECT, access_key, exported, marks, rows, send
 
@@ -87,6 +88,7 @@ def test_the_server_index_has_the_same_rows_as_the_local_one(data, tmp_path):
 
 
 def test_a_deleted_server_folder_comes_back_equal(data, tmp_path):
+    initialize_server_data(data)
     local, records, pages = _computer(tmp_path)
     _send_all(data, records, pages)
     (data / "index.sqlite3").unlink()
@@ -136,6 +138,7 @@ def test_received_records_get_vectors_in_batches_that_free_the_engine(data, monk
 
 
 def test_a_rebuild_keeps_the_vectors_of_unchanged_text(data, monkeypatch):
+    initialize_server_data(data)
     monkeypatch.setattr(embedding, "Embedder", _Embedder)
     send(data, [exported("conv")])
     embed_received(data, threading.Lock())
@@ -155,6 +158,7 @@ def test_words_only_loads_no_model(data, monkeypatch):
 
 
 def test_a_rebuild_that_fails_leaves_the_old_index(data, monkeypatch):
+    initialize_server_data(data)
     from atrium.server import rebuild_index as module
 
     send(data, [exported("conv")])
@@ -210,6 +214,7 @@ def _identity(conversation_id):
 
 
 def test_the_marks_are_those_of_a_rebuild_after_every_path(data):
+    initialize_server_data(data)
     target = _identity("t")
     import_source_file(data, "recipes", b'{"model_priority": ["model-a"]}')
     first = _declaring("a", [target], "2026-10-01T00:00:00Z")

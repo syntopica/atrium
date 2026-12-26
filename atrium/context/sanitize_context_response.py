@@ -25,6 +25,7 @@ def sanitize_context_response(response: dict[str, Any]) -> dict[str, Any]:
         # Never grow an already-budgeted response at the adapter boundary.
         item["text"] = sanitized[: len(original)]
         if item["text"] != original:
+            item.pop("excerpt_focus", None)
             item["excerpt_start"] = None
             item["excerpt_end"] = None
             item["excerpt_basis"] = "redacted_text"

@@ -10,7 +10,7 @@ def restore_events(
     """Restore one record id, every record of a rule, or of a rule's detail.
 
     ``selector`` is a record id, ``<rule>`` or ``<rule>:<detail>`` (for
-    example ``retired:Holded``). Only records whose latest event is ``forget``
+    example ``retired:OldLedger``). Only records whose latest event is ``forget``
     are restored; the restore event pins them, so no later pass forgets them
     again.
     """

@@ -98,3 +98,13 @@ def test_the_fullest_usage_window_is_reported(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(subprocess, "run", _stub(0, result, windows=windows))
     answer = claude_cli_lane_call("system", "transcript", SYNTHESIS_TOOL, "m")
     assert answer["utilization"] == 0.62
+
+
+def test_answer_without_structured_data_is_not_a_quota_error(monkeypatch):
+    monkeypatch.setattr(
+        subprocess, "run", _stub(0, {"is_error": False, "result": "a quota dashboard"})
+    )
+    with pytest.raises(RuntimeError) as caught:
+        claude_cli_lane_call("system", "user", SYNTHESIS_TOOL, "m")
+    assert not isinstance(caught.value, QuotaExhaustedError)
+    assert "dashboard" not in str(caught.value)

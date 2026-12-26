@@ -11,7 +11,7 @@ def claim_retirement(claim: dict[str, Any], retirements: list[Retirement]) -> Re
 
     Same rule as forgetting: a claim last stated before the retirement date
     describes the retired thing as current, and proposing it for a page would
-    put Holded back on the invoicing page. A later claim naming it is usually
+    put OldLedger back on the invoicing page. A later claim naming it is usually
     the migration itself, and stays.
     """
     seen = str(claim.get("last_seen") or "")

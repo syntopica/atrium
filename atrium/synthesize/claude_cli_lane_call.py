@@ -36,7 +36,9 @@ def claude_cli_lane_call(
     result = claude_stream_result(completed.stdout)
     output = result.get("structured_output")
     if completed.returncode != 0 or result.get("is_error") or not isinstance(output, dict):
-        streams = f"{completed.stderr}\n{result.get('result') or completed.stdout}"
+        streams = completed.stderr
+        if result.get("is_error") is True:
+            streams += f"\n{result.get('result', '')}"
         raise claude_cli_failure(completed.returncode, streams, result.get("api_error_status"))
     missing = [key for key in tool["input_schema"]["required"] if key not in output]
     if missing:

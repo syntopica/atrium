@@ -2,12 +2,15 @@ import json
 import socket
 import threading
 import time
+from copy import copy
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pytest
 from engine_server import EngineServer, filled, waited
 from fake_models import install_fake_models
+
+from atrium.server.add_key import add_key
 
 
 @pytest.fixture
@@ -56,15 +59,18 @@ def test_the_ninth_simultaneous_request_gets_busy(data, reranker):
     server = EngineServer(data)
     try:
         reranker.gate.clear()
-        threads, outcomes = asking(server, 8)
+        other = copy(server)
+        other.key = add_key(data, "reader-two", frozenset({"read"}))
+        threads, outcomes = asking(server, 4)
+        others, more = asking(other, 4)
         waited(lambda: running(server) == 8)
         status, headers = post(server, "/sync/have")
         assert (status, headers["retry-after"]) == (503, "5")
         assert post(server, key=False)[0] == 401
         reranker.gate.set()
-        for thread in threads:
+        for thread in threads + others:
             thread.join(20)
-        assert outcomes == [False] * 8
+        assert outcomes + more == [False] * 8
         waited(lambda: running(server) == 0)
     finally:
         reranker.gate.set()

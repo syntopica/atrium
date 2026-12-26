@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from retired_line import retired_line
+
 _MIN_PROMPT_CHARACTERS = 24
 # A background-task notice the harness submits as a prompt; nobody asked it.
 _AUTOMATIC_NOTICE_OPENINGS = ("<task-notification>", "[SYSTEM NOTIFICATION - NOT USER INPUT]")
@@ -63,12 +65,15 @@ def _in_project(cwd: str) -> bool:
     return False
 
 
-def _excerpt(text: str) -> str:
+def _excerpt(text: str, focus: int = 0) -> str:
     """One line, bounded: the block is a pointer to evidence, not the evidence."""
     flat = " ".join(text.split())
     if len(flat) <= _EXCERPT_CHARACTERS:
         return flat
-    return flat[:_EXCERPT_CHARACTERS].rstrip() + "..."
+    middle = len(" ".join(text[:focus].split())) if isinstance(focus, int) else 0
+    start = max(0, min(middle - _EXCERPT_CHARACTERS // 2, len(flat) - _EXCERPT_CHARACTERS))
+    end = start + _EXCERPT_CHARACTERS
+    return ("..." if start else "") + flat[start:end].strip() + ("..." if end < len(flat) else "")
 
 
 def _line(item: dict) -> str:
@@ -77,13 +82,14 @@ def _line(item: dict) -> str:
     where = item.get("note_path") or item.get("conversation_id") or ""
     if where and not item.get("note_path"):
         where = where.split("/")[0] + "/" + where.split("/")[-1][:12]
+    retired = f"[retired: {item['retired']}]" if item.get("retired") else ""
     superseded = (
         f"[superseded {(item.get('superseded_at') or '')[:10]}]"
         if item.get("superseded_by")
         else ""
     )
-    head = " ".join(part for part in (f"[{label}]", superseded, stamp, where) if part)
-    return f"- {head}\n  {_excerpt(item.get('text', ''))}"
+    head = " ".join(part for part in (f"[{label}]", retired, superseded, stamp, where) if part)
+    return f"- {head}\n  {_excerpt(item.get('text', ''), item.get('excerpt_focus', 0))}"
 
 
 def _retrieved(command: list[str]) -> str:
@@ -177,6 +183,7 @@ def main() -> int:
     evidence = [item for item in (result.get("evidence") or []) if item.get("role") != "source"]
     if not evidence:
         return 0
+    retirements = [retired_line(mark) for mark in result.get("retired") or []]
     body = "\n".join(
         [
             "# atrium context (retrieved for this prompt)",
@@ -187,6 +194,8 @@ def main() -> int:
             "`atrium search` or `atrium context` when this is close but not enough.",
             "When your answer relies on a note, name its path (`brain/...md`).",
             "",
+            *retirements,
+            *([""] if retirements else []),
             *[_line(item) for item in evidence],
         ]
     )

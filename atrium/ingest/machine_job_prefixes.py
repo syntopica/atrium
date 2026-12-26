@@ -7,7 +7,6 @@ MACHINE_JOB_PREFIXES = (
     "# How the owner answers Mined from the owner's own replies",
     "Review this change for security vulnerabilities. Changed files (you may Read these",
     "You previously flagged these candidate vulnerabilities: [",
-    "You are an email classifier for Vexa, a personal email intelligence tool.",
     "You are an expert invoice schema formatter. SECURITY PREAMBLE",
     "<role> You are an expert invoice extraction and reconciliation engine.",
     # Atrium's own stages: run through Codex or the local lane, they land in the

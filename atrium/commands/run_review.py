@@ -4,6 +4,7 @@ import sys
 from argparse import Namespace
 
 from atrium.review.accept_memories import accept_memories
+from atrium.review.decision_lock import decision_lock
 from atrium.review.hosted_records import hosted_records
 from atrium.review.pending_memories import pending_memories
 from atrium.review.print_pending import print_pending
@@ -26,7 +27,8 @@ def run_review(args: Namespace) -> int:
         return 2
     apply = accept_memories if args.accept else withdraw_memories
     memories = {record_id: hosted[record_id] for record_id in ids}
-    indexed = apply(args.index, memories) if memories else True
+    with decision_lock(default_registry().parent):
+        indexed = apply(args.index, memories) if memories else True
     print(f"{'accepted' if args.accept else 'withdrew'} {len(memories)} hosted memories")
     if not indexed:
         print("the index is busy: the next ingest applies the decision to it")

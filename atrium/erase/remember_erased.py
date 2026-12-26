@@ -5,6 +5,7 @@ from collections.abc import Collection
 from pathlib import Path
 
 from atrium.erase.erased_conversations_file import erased_conversations_file
+from atrium.forget.drop_cut_tail import drop_cut_tail
 
 
 def remember_erased(state: Path, conversation_ids: Collection[str]) -> None:
@@ -17,12 +18,12 @@ def remember_erased(state: Path, conversation_ids: Collection[str]) -> None:
     """
     path = erased_conversations_file(state)
     created = not path.is_file()
-    known = set(path.read_text(encoding="utf-8").split()) if path.is_file() else set()
-    missing = sorted(set(conversation_ids) - known)
-    if not missing:
-        return
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write("".join(f"{conversation_id}\n" for conversation_id in missing))
+    with path.open("a+b") as handle:
+        drop_cut_tail(handle)
+        handle.seek(0)
+        known = set(handle.read().decode("utf-8").split())
+        missing = sorted(set(conversation_ids) - known)
+        handle.write("".join(f"{item}\n" for item in missing).encode("utf-8"))
         handle.flush()
         os.fsync(handle.fileno())
     if created:

@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-02301d84-fee5-491a-8402-51d57926e920",
+  "title": "Isolate ATRIUM_STATE and the instance in tests/conftest.py so the suite cannot write to the real ~/.atrium",
+  "state": "done",
+  "category": "config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-f3025c76-8970-4976-9b42-9cf4da49eb37"
+  ],
+  "notes": [
+    "Observation (2026-12-08, read-only): a stray ~/.atrium exists on this Mac beside the real state: index.sqlite3 about 236 KB with 6 conversation_revisions and an empty archive_generation table; lane-usage/2026-12-08.jsonl holds 60 events in 8 minutes (30 mcp.context, 20 cli.recall, 10 cli.search) ending 13:17:09, and last-refresh was written 0.05 s later.",
+    "Hypothesis, NOT proven (no test was run): the test suite is the writer. tests/conftest.py:8-22 isolates only ROCKET_AGENTS_CONVERSATION_STATE; many tests call main(...) with no state variable, and with no instance resolved atrium falls back to ~/.atrium (atrium/state/state_directory.py:21,35). Every real entry point read (MCP registrations, Stop hook, LaunchAgents through the wrapper) sets SYNTOPICA_DATA.",
+    "Why it matters now: once the default-instance file from docs/designs/default-instance.md exists, the same tests would stamp last-refresh and lane-usage in the REAL instance and hide real staleness. This must land first.",
+    "Smallest next step: when the machine is idle, note ~/.atrium mtimes, run one test that calls main(), compare; then add an autouse fixture pointing ATRIUM_STATE and SYNTOPICA_DATA at tmp_path. After that, trash ~/.atrium only with the owner's approval."
+  ],
+  "closed": "2026-12-26",
+  "result": "Isolate ATRIUM_STATE and the instance in tests/conftest.py so the suite cannot write to the real ~/.atrium",
+  "evidence": [
+    "Collection and each test isolate state, home, index and instance. The targeted 128-test run passes including the previously exposed entry points."
+  ]
+}

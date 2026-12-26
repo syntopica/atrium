@@ -7,7 +7,7 @@
 # clear, compact), so a compacted or cleared session is recalled again:
 #   {"type": "command", "command": "bash /path/to/atrium/hooks/session-start-recall.sh", "timeout": 25}
 #
-# Replaces the mempalace recall hook. That one injected literal message tails
+# Replaces the previous recall hook. That one injected literal message tails
 # filed as CHECKPOINT drawers -- a wall of near-duplicate lines with no content.
 # This injects synthesized episode titles, which is the thing sessions actually
 # needed from it.

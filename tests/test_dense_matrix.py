@@ -113,6 +113,10 @@ def test_saved_matrix_round_trips_and_refuses_damage(store, tmp_path):
     assert loaded.generation == matrix.generation
     assert list(loaded.ids) == list(matrix.ids)
     assert np.array_equal(loaded.vectors, matrix.vectors)
+    raw = path.read_bytes()
+    for damaged in (raw[: len(raw) // 2], b""):
+        path.write_bytes(damaged)
+        assert load_dense_matrix(path) is None
     path.write_bytes(b"not a matrix")
     assert load_dense_matrix(path) is None
     assert load_dense_matrix(tmp_path / "missing.npz") is None

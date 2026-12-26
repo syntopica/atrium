@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7a4fbc13-16c9-48e9-99e0-7a556d25f478",
   "title": "Redact quoted-key, lowercase underscore and bold-label credential assignments",
-  "state": "pending",
+  "state": "in_progress",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "2026-12-24 review, synthetic values only. `atrium/session/redact_sensitive_text.py` returns these unchanged: JSON or Python-dict quoted keys (`\"password\": \"...\"`, `\"client_secret\": \"...\"`, `\"token\": \"...\"`, also with escaped quotes), lowercase underscore names (`db_password=...`, `export db_password=...`, `aws_secret_access_key = ...`), camelCase `dbPassword: \"...\"`, bold Markdown labels (`- **Password:** ...`, `- **Contraseña**: ...`), `Authorization: Basic ...`, `curl -u user:...` and `--password ...` with a space.",
     "Causes: `atrium/session/redact_assigned_secrets.py:10` wants a word boundary before the key and the separator right after it, so an underscore before or a quote after defeats it; `atrium/session/redact_environment_secret_assignments.py:10` accepts uppercase names only; `atrium/session/redact_labelled_inline_secrets.py:11` accepts only a colon directly after the label.",

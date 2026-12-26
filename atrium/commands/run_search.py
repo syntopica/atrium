@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from atrium.commands.search_field import search_field
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.store.open_store import open_store
 from atrium.store.read_record_hosts import read_record_hosts
@@ -31,17 +32,19 @@ def run_search(index: Path, query: str, limit: int, lane: str, project: Path | N
         print("  no matches")
         return 0
     for position, hit in enumerate(hits, start=1):
-        stamp = (hit.authored_at or "")[:10]
+        stamp = search_field(hit.authored_at or "", 10)
         origin = {
             "source": "  UNTRUSTED THIRD-PARTY TEXT",
             "unreviewed": "  unreviewed: not accepted by the owner",
         }.get(hit.role, "")
         print(
-            f"\n  [{position}] {hit.provider} {stamp}  "
-            f"score={hit.score:.3f} lane={hit.lane}{origin}"
+            f"\n  [{position}] {search_field(hit.provider)} {stamp}  "
+            f"score={hit.score:.3f} lane={search_field(hit.lane)}{origin}"
         )
-        print(f"      {redact_sensitive_text(hit.text)[:200].strip()}")
-        print(f"      source: {hit.source_sha256[:12]} conversation: {hit.conversation_id[:12]}")
+        print(f"      {search_field(redact_sensitive_text(hit.text))}")
+        print(
+            f"      source: {search_field(hit.source_sha256, 12)} conversation: {search_field(hit.conversation_id, 12)}"
+        )
         if hit.record_id in hosts:
             print(f"      observed hosts: {hosts[hit.record_id]!r}")
     return 0

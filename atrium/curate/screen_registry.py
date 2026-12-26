@@ -6,14 +6,18 @@ from typing import Any
 
 from atrium.curate.candidate_identity import candidate_identity
 from atrium.curate.claim_candidate import ClaimCandidate
+from atrium.curate.excluded_conversations import excluded_conversations
 from atrium.curate.normalized_claim import normalized_claim
 from atrium.curate.record_facts import record_facts
 from atrium.curate.runtime_debris import runtime_debris
 from atrium.curate.screening_report import ScreeningReport
+from atrium.forget.forget_ledger_file import forget_ledger_file
+from atrium.forget.forgotten_ids import forgotten_ids
+from atrium.ingest.record_identity import record_identity
 from atrium.review.review_ledger_file import review_ledger_file
 from atrium.review.review_states import review_states
 from atrium.review.reviewed_role import reviewed_role
-from atrium.synthesize.read_records import read_records
+from atrium.synthesize.read_chosen_records import read_chosen_records
 
 
 def screen_registry(registry: Path) -> ScreeningReport:
@@ -28,14 +32,20 @@ def screen_registry(registry: Path) -> ScreeningReport:
     reasons: Counter[str] = Counter()
     records = facts = 0
     reviews = review_states(review_ledger_file())
-    for record in read_records(registry):
+    excluded = excluded_conversations(registry.parent / "index.sqlite3")
+    forgotten = forgotten_ids(forget_ledger_file())
+    for record in read_chosen_records(registry, reviews).values():
         # A claim from a memory nobody accepted must not be proposed for the brain.
         if reviewed_role(record, reviews) != "synthesis":
             continue
-        records += 1
         job_key = record.get("job_key", "")
         episode_id = record.get("episode_id", "")
         conversation_id = record.get("conversation_id", "")
+        if conversation_id in excluded:
+            continue
+        if record_identity(f"synthesis/{conversation_id}", episode_id) in forgotten:
+            continue
+        records += 1
         authored_at = (record.get("authored_at") or "")[:10]
         model = record.get("model_requested", "")
         for fact in record_facts(record):

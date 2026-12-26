@@ -187,3 +187,52 @@ def test_the_home_directory_is_not_a_project(tmp_path):
     home.mkdir(parents=True, exist_ok=True)
     (home / ".git").mkdir()
     assert project_workspace(home, home) is None
+
+
+def test_external_worktrees_resolve_the_repository_even_outside_the_projects_folder(tmp_path):
+    import os
+    import subprocess
+
+    home, root = _project(tmp_path, "sources", "mem")
+    git = [
+        "git",
+        "-c",
+        "user.name=Tester",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgSign=false",
+        "-c",
+        "core.hooksPath=" + os.devnull,
+    ]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    subprocess.run([*git, "init", "-q", "-b", "main"], cwd=root, env=env, check=True)
+    subprocess.run([*git, "commit", "--allow-empty", "-qm", "seed"], cwd=root, env=env, check=True)
+    for layout in ("orca/workspaces/mem/topic", ".codex/worktrees/1234/mem", "unusual/anywhere"):
+        branch = home / layout
+        subprocess.run(
+            [*git, "worktree", "add", "--detach", "-q", str(branch)],
+            cwd=root,
+            env=env,
+            check=True,
+        )
+        assert project_workspace(branch / "src", home) == "[HOME]/sources/mem"
+
+
+def test_recall_from_the_trunk_includes_external_worktree_records(tmp_path):
+    from atrium.ingest.canonical_workspace import canonical_workspace
+
+    connection = open_store(tmp_path / "index.sqlite3")
+    paths = ["p/mem.worktrees/topic", "orca/workspaces/mem/fix", ".codex/worktrees/1234/mem"]
+    with connection:
+        for index, path in enumerate(paths):
+            name = f"synthesis/{index}"
+            workspace = canonical_workspace(f"[HOME]/{path}", home=tmp_path)
+            write_conversation(
+                connection,
+                name,
+                [_episode(index, name, workspace, "2026-08-01T00:00:00Z")],
+            )
+    hits = recent_episodes(connection, "[HOME]/p/mem", 10)
+    connection.close()
+    assert {hit.text for hit in hits} == {"episode 0", "episode 1", "episode 2"}

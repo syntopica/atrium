@@ -10,12 +10,22 @@ import uvicorn
 
 from atrium.server.bind_socket import bind_socket
 from atrium.server.lock_socket import lock_socket
+from atrium.server.require_private_data import require_private_data
 from atrium.server.server_settings import ServerSettings
+from atrium.store.open_store import open_store
 
 
 def start_server(data: Path) -> int:
     """Listen where the settings of ``data`` say and answer until stopped."""
+    require_private_data(data)
     settings = ServerSettings.read(data)
+    # SQLite creates its journal and shared memory with the database's mode.
+    index = data / "index.sqlite3"
+    if not index.exists():
+        index.touch(mode=0o600, exist_ok=False)
+    if not index.stat().st_size:
+        # The dense engine opens the first index read-only during warmup.
+        open_store(index).close()
     # The engine reads the folder's ledgers and its thread count from these.
     os.environ["ATRIUM_STATE"] = str(data)
     os.environ["ATRIUM_THREADS"] = str(settings.threads)

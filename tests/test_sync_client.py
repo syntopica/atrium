@@ -188,6 +188,10 @@ def test_a_restored_record_is_sent_again(computer, server):
 
 @pytest.mark.usefixtures("unverified_writers")
 def test_a_computer_that_is_not_the_source_sends_no_pages_or_files(tmp_path, server, monkeypatch):
+    one = Computer(tmp_path / "one", monkeypatch)
+    one.records()
+    one.connect(server)
+    one.sync()
     two = Computer(tmp_path / "two", monkeypatch)
     hosted = exported("hosted")
     hosted.record["writer"] = "laptop"
@@ -388,11 +392,11 @@ def test_a_file_error_is_reported_without_its_path(computer, monkeypatch, capsys
 def test_a_decision_file_over_the_limit_stops_the_pass(computer, server, monkeypatch, name):
     computer.records(exported("conv"))
     computer.pages(kettle="The kettle is blue.")
-    content = b"x" * (4 * 1024 * 1024 + 1)
+    content = b"x" * (32 * 1024 * 1024 + 1)
     monkeypatch.setattr("atrium.sync.run_sync_pass.source_files", lambda *_args: {name: content})
     server.requests.clear()
 
-    with pytest.raises(SyncError, match=rf"{name}.*4 MiB"):
+    with pytest.raises(SyncError, match=rf"{name}.*32 MiB"):
         computer.sync()
 
     assert (server.posts("/sync/records"), server.posts("/sync/pages/list")) == (0, 0)

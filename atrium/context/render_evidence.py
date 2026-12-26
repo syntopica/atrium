@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any
 
-from atrium.context.matched_excerpt import matched_excerpt
+from atrium.context.focused_excerpt import focused_excerpt
 from atrium.context.note_path import note_path
 from atrium.context.render_hit import render_hit
 from atrium.retrieve.hit import Hit
@@ -14,7 +14,7 @@ def render_evidence(
 ) -> dict[str, Any]:
     """Keep indexed provenance separate from present-day verification."""
     result = render_hit(hit)
-    text, start, end = matched_excerpt(result["text"], query, budget)
+    text, start, end, focus = focused_excerpt(result["text"], query, budget)
     date_status = "unknown"
     if hit.authored_at:
         try:
@@ -34,6 +34,7 @@ def render_evidence(
             "excerpt_basis": "redacted_text",
             "excerpt_start": start,
             "excerpt_end": end,
+            "excerpt_focus": focus,
             "via": via,
             "parent_record_id": parent,
         }

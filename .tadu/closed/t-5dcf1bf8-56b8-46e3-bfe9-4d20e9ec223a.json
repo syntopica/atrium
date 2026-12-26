@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-5dcf1bf8-56b8-46e3-bfe9-4d20e9ec223a",
+  "title": "Decide whether a full ingest verifies the export manifest record count before sweeping missing conversations",
+  "state": "done",
+  "category": "ingest-store",
+  "type": "bug",
+  "priority": "low",
+  "kind": "decision",
+  "created": "2026-12-08",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-14d56d99-44e1-4e2d-ba8f-b5c491d363b6"
+  ],
+  "notes": [
+    "Observation (2026-12-08, verified, risk rated low): the manifest records count is never compared with records read (atrium/commands/run_ingest.py:65,101,108,114); an export truncated at a line boundary would pass and the full-ingest sweep (run_ingest.py:100-105) would delete the missing conversations from the index. Mitigation already present: scribe writes the export to a temp file and renames it (writeConversationExportFromRecords.ts:41,57). atrium/store read_archive.py:14-17 deliberately leaves verification to scribe, hence a decision rather than a task.",
+    "Smallest next step if accepted: compare line count with manifest.records before the sweep and refuse the sweep on mismatch."
+  ],
+  "closed": "2026-12-26",
+  "result": "Decide whether a full ingest verifies the export manifest record count before sweeping missing conversations",
+  "evidence": [
+    "A full ingest with a declared records count now rolls back before the sweep on mismatch. The line-aligned truncation regression preserves the previous index and stamp. 118 focused tests passed."
+  ]
+}

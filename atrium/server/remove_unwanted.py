@@ -1,14 +1,15 @@
 """Apply the forget ledger and the excluded list to everything already stored."""
 
+import json
 from pathlib import Path
 
-from atrium.ingest.record_identity import record_identity
-from atrium.ledger.read_record_file import read_record_file
 from atrium.server.drop_dense_matrix import drop_dense_matrix
 from atrium.server.hold_data_lock import hold_data_lock
 from atrium.server.index_conversation import index_conversation
 from atrium.server.inside_folder import inside_folder
 from atrium.server.read_unwanted import read_unwanted
+from atrium.server.unwanted_files import unwanted_files
+from atrium.sql.load_sql import load_sql
 from atrium.store.open_store import open_store
 
 
@@ -20,18 +21,15 @@ def remove_unwanted(data: Path) -> None:
     with hold_data_lock(data):
         unwanted = read_unwanted(data)
         forgotten, excluded, _ = unwanted
-        doomed: dict[str, list[Path]] = {}
-        for path in (data / "synthesis" / "records").glob("*.json"):
-            record = read_record_file(path)
-            if record is None:
-                continue
-            conversation_id = record["conversation_id"]
-            record_id = record_identity(f"synthesis/{conversation_id}", record["episode_id"])
-            if record_id in forgotten or conversation_id in excluded:
-                doomed.setdefault(conversation_id, []).append(path)
+        doomed, incomplete = unwanted_files(data, forgotten, excluded)
         connection = open_store(data / "index.sqlite3")
         try:
-            for conversation_id in doomed:
+            indexed = connection.execute(
+                load_sql("server/affected_conversations"),
+                (json.dumps(sorted(forgotten)), json.dumps(sorted(excluded))),
+            )
+            affected = {row[0].removeprefix("synthesis/") for row in indexed}
+            for conversation_id in affected | doomed.keys():
                 with connection:
                     index_conversation(data, connection, conversation_id, set(), unwanted)
         finally:
@@ -41,3 +39,5 @@ def remove_unwanted(data: Path) -> None:
                 inside_folder(data, path).unlink()
         # A vector can spell out its text: the saved copy goes with the records.
         drop_dense_matrix(data)
+        if incomplete:
+            raise OSError("the registry was not fully readable; retry removals")

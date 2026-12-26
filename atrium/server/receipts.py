@@ -32,7 +32,14 @@ class Receipts:
 
     def received(self, key_id: str, position: int) -> None:
         """Keep the highest ``received`` position of the key; never fail the request."""
-        self._update(key_id, lambda old: {**old, "received": max(position, old.get("received", 0))})
+        self._update(
+            key_id,
+            lambda old: {
+                **old,
+                "last_sync": datetime.now(UTC).isoformat(),
+                "received": max(position, old.get("received", 0)),
+            },
+        )
 
     def _update(self, key_id: str, change: Callable[[dict[str, Any]], dict[str, Any]]) -> None:
         receipt = self.folder / f"{key_id}.json"

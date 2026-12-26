@@ -1,0 +1,41 @@
+"""Select evidence using the current retirement and supersession records."""
+
+import sqlite3
+from typing import TYPE_CHECKING, Any
+
+from atrium.context.annotate_retired import annotate_retired
+from atrium.context.annotate_superseded import annotate_superseded
+from atrium.context.context_deadline_error import ContextDeadlineError
+from atrium.context.current_first import current_first
+from atrium.context.read_retirements import read_retirements
+from atrium.context.retired_mentions import retired_mentions
+from atrium.context.select_evidence import select_evidence as select
+from atrium.forget.forget_ledger_file import forget_ledger_file
+from atrium.forget.forgotten_by_term import forgotten_by_term
+from atrium.retrieve.hit import Hit
+
+if TYPE_CHECKING:
+    from atrium.context.retirement_cache import RetirementCache
+
+
+def select_current_evidence(
+    connection: sqlite3.Connection,
+    response: dict[str, Any],
+    candidates: list[tuple[Hit, str, str | None]],
+    retirement_cache: "RetirementCache | None",
+    deadline: float | None,
+) -> None:
+    """Use one retirement snapshot for candidate ordering and annotations."""
+    query = response["query"]
+    retirements = (
+        retirement_cache.read(connection)
+        if retirement_cache is not None
+        else read_retirements(connection)
+    )
+    ContextDeadlineError.check(deadline)
+    mentions = retired_mentions(candidates, retirements)
+    select(current_first(connection, candidates, mentions, query), response, connection)
+    annotate_superseded(connection, response)
+    annotate_retired(
+        response, mentions, retirements, lambda: forgotten_by_term(forget_ledger_file())
+    )

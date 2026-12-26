@@ -6,7 +6,7 @@ import numpy as np
 def paired_differences(results: dict[str, list[dict]]) -> dict:
     """Bootstrap query-level recall deltas with a fixed seed; retain win/loss counts."""
     output = {}
-    for split in ("acceptance", "holdout"):
+    for split in sorted({row["split"] for rows in results.values() for row in rows}):
         baseline = {row["id"]: row for row in results["atrium_reranked"] if row["split"] == split}
         for name, rows in results.items():
             if name == "atrium_reranked":

@@ -27,3 +27,12 @@ def test_other_failures_stay_runtime_errors(monkeypatch: pytest.MonkeyPatch) -> 
     with pytest.raises(RuntimeError) as caught:
         codex_lane_call("system", "user", SYNTHESIS_TOOL)
     assert not isinstance(caught.value, QuotaExhaustedError)
+
+
+def test_echoed_prompt_never_spends_quota(monkeypatch):
+    failure = subprocess.CompletedProcess([], 1, "the quota dashboard", "stream disconnected")
+    monkeypatch.setattr(subprocess, "run", lambda *_args, **_kwargs: failure)
+    with pytest.raises(RuntimeError) as caught:
+        codex_lane_call("system", "user", SYNTHESIS_TOOL)
+    assert not isinstance(caught.value, QuotaExhaustedError)
+    assert "dashboard" not in str(caught.value)

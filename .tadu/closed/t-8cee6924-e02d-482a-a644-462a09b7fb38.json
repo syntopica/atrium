@@ -8,8 +8,7 @@
   "priority": "untriaged",
   "notes": [
     "All 358,294",
-    "",
-    "human-sized raw records embedded on nova (12 shards x 2 ONNX threads, 2026-10-11 18:02 to",
+    "human-sized raw records embedded on production-host (12 shards x 2 ONNX threads, 2026-10-11 18:02 to",
     "2026-10-12 06:39 UTC; `/root/atrium-embed` removed). `raw_dense.py score` on the 85-question",
     "acceptance set, dense lane only, R@10 / MRR: shipped 0.20 / 0.10; raw in the same ranking",
     "0.19 / 0.12; raw as its own lane fused by RRF (k=60) 0.18 / 0.11. Raw finds unsynthesized",

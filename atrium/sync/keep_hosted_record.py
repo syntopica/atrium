@@ -13,6 +13,7 @@ from atrium.store.open_store import open_store
 from atrium.sync.sync_report import SyncReport
 from atrium.sync.verified_hosted_record import verified_hosted_record
 from atrium.synthesize.has_record import has_record
+from atrium.synthesize.sync_record_file import sync_record_file
 from atrium.synthesize.write_record import write_record
 
 
@@ -38,6 +39,7 @@ def keep_hosted_record(  # noqa: PLR0913 -- one record, this computer's decision
         return
     new = not has_record(registry, record["job_key"])
     path = write_record(registry, record["job_key"], record)
+    sync_record_file(path)
     record = read_record_file(path) or record
     report.received += new
     if reviewed_role(record, reviews) is None:

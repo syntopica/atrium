@@ -16,13 +16,18 @@ def equivalence_clusters(equivalent: list[tuple[int, int]]) -> list[tuple[int, .
     """
     edges = {(min(a, b), max(a, b)) for a, b in equivalent}
     clusters: list[set[int]] = []
-    for left, right in ((a, b) for a, b in equivalent):
-        for cluster in clusters:
-            if left in cluster or right in cluster:
-                joining = right if left in cluster else left
-                if all((min(joining, member), max(joining, member)) in edges for member in cluster):
-                    cluster.add(joining)
-                break
-        else:
-            clusters.append({left, right})
-    return [tuple(sorted(cluster)) for cluster in clusters if len(cluster) > 1]
+    assigned: dict[int, set[int]] = {}
+    for left, right in equivalent:
+        if left == right or (left in assigned and right in assigned):
+            continue
+        if left not in assigned and right not in assigned:
+            cluster = {left, right}
+            clusters.append(cluster)
+            assigned[left] = assigned[right] = cluster
+            continue
+        member, joining = (left, right) if left in assigned else (right, left)
+        cluster = assigned[member]
+        if all((min(joining, other), max(joining, other)) in edges for other in cluster):
+            cluster.add(joining)
+            assigned[joining] = cluster
+    return [tuple(sorted(cluster)) for cluster in clusters]

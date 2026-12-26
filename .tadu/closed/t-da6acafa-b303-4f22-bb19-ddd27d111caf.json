@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-da6acafa-b303-4f22-bb19-ddd27d111caf",
+  "title": "Make atrium-refresh index every brain.pages directory, shared brains included, and fast-forward mounted shared repositories first",
+  "state": "done",
+  "category": "general",
+  "type": "chore",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-11-24",
+  "created_by": "agent:claude",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "bin/atrium-refresh runs ingest-notes only on $SYNTOPICA_DATA/pages, so a shared brain cloned at shared/vibra (Vibra-Lab/brain-vibra, listed in brain.pages of the office instance since 2026-11-24) is never re-indexed after a pull.",
+    "ingest-notes on the wiki root rejects the clone as git-ignored (12 files rejected on the office Mac); it must be run on the clone itself, with a provider of its own so the per-provider sweep does not remove the instance's notes. The office Mac and the MBP dotfiles refresh (dotfiles 21cc5d2) both carry a local loop for this.",
+    "The clone's README.md is indexed as a note today; only files under the configured page directories should be.",
+    "2026-12-08 design: docs/designs/brain-pages-indexing.md (verification pass included). Verified: engine bin/atrium-refresh:74 indexes only $SYNTOPICA_DATA/pages, which the hub does not have; the live job is the dotfiles script (~/.local/bin/atrium-refresh is a symlink to it), which indexes the wiki root (:291-293) and each shared clone (:301-307). Counts by read-only listing: the root ingest indexes 487 notes, brain.pages covers 406, so switching drops 81 (docs/ 31, agents-skills/ 30, tools/ 12, worker/ 2, agents-project-skills/ 1, root CLAUDE.md and README.md, brain/index.md, log.md, SCHEMA.md): owner decision before any sweep. brain.pages is a required config key with no default. Fast-forward design: fetch then ff-only merge with a 60 s per-mount timeout; on no upstream, detached HEAD, merge in progress, index.lock, divergence or fetch failure, index the stale tree, warn, exit 0. Also: dotfiles atrium-refresh:302 tests -d \"$shared/.git\" and so skips a worktree or submodule mount."
+  ],
+  "done_when": [
+    "After git pull in a mounted shared brain, the next scheduled refresh indexes the changed page with no manual command, on an instance set up only by the hub."
+  ],
+  "closed": "2026-12-26",
+  "result": "Make atrium-refresh index every brain.pages directory, shared brains included, and fast-forward mounted shared repositories first",
+  "evidence": [
+    "Configured roots and fast-forward tests passed. The launcher in dotfiles b413475 selects ingest-pages --pull. Local migration and repeated preview showed 423 hub and 12 mounted pages with no further removals."
+  ]
+}

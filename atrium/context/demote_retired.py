@@ -14,7 +14,7 @@ def demote_retired(
     """Keep order within each group; leave everything in place when asked by name.
 
     Nothing is dropped. A question that names the retired thing is a question
-    about its history -- where Holded's archive went, what a Holded invoice
+    about its history -- where OldLedger's archive went, what a OldLedger invoice
     said -- and gets that history ranked as found.
     """
     asked = {one for one in mentions.values() if names_retirement(query, one)}

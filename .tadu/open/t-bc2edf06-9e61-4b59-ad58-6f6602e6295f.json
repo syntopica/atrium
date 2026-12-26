@@ -2,11 +2,12 @@
   "tadu": 2,
   "id": "t-bc2edf06-9e61-4b59-ad58-6f6602e6295f",
   "title": "Segment archive v2 stage 3 workstream 2 (erase, parity, generation): cutover happened 2026-11-05; confirm and close",
-  "state": "in_progress",
+  "state": "blocked",
   "category": "ingest-store",
   "type": "feature",
   "priority": "low",
   "kind": "task",
+  "blocker": "Local inventory shows 80079 conversations, 1212 segments and zero pending. The Scribe full-size drill, parity and multi-installation checks still lack acceptance evidence.",
   "notes": [
     "`docs/plans/2026-10-11-segment-archive-v2-stage-3.md`, contracts at scribe `31d70f8`).**",
     "No live cutover before the parity and recoverability checks pass. State on 2026-10-11:",

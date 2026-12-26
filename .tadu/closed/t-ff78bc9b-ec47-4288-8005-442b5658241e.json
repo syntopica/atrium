@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-ff78bc9b-ec47-4288-8005-442b5658241e",
+  "title": "Include aggregate coverage in status JSON when requested",
+  "state": "done",
+  "category": "observability",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "run_status computes project coverage but drops it in JSON mode. Include only project counts and floor, never workspace names."
+  ],
+  "closed": "2026-12-26",
+  "result": "Include aggregate coverage in status JSON when requested",
+  "evidence": [
+    "The command dropped computed coverage from JSON. Six tests now pass including a sentinel showing no uncovered project paths appear. Live status --coverage --json reports coverage for 104 of 105 projects at a floor of 20."
+  ]
+}

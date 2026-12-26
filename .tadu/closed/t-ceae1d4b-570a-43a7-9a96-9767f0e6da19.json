@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-ceae1d4b-570a-43a7-9a96-9767f0e6da19",
+  "title": "Index string-valued synthesis facts as facts, not one character per line",
+  "state": "done",
+  "category": "synthesis",
+  "type": "bug",
+  "priority": "normal",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/ingest/to_synthesis_records.py:33-34 runs `parts += output.get(\"facts\") or []` and the same for `open_ends`. When the model stored the list as a string, `+=` adds it character by character, so the record text reads one letter per line: useless to the word index, and it spends the vector on noise.",
+    "Reproduced by calling `to_synthesis_records` with `facts: \"one long sentence\"`: the text came out one character per line. With `facts: [{\"fact\": \"x\"}]` it raises `TypeError: sequence item 2: expected str instance, dict found`, and atrium/commands/run_ingest_synthesis.py:91 has no per-record handling, so one such record would stop the whole `ingest-synthesis`.",
+    "Live count on 2026-12-24 (no text printed): of 154,426 registry records, 69 hold `facts` as a string and 4 hold `open_ends` as one, all from claude-sonnet-5; 53 of the 69 are in the served index. 52 of the strings start with `[` (a JSON array encoded twice) and 17 with `<`. No list with a non-string item exists today.",
+    "atrium/curate/record_facts.py already handles this shape. atrium/ledger/synthesis_record_detail.py:39-40 and atrium/ledger/record_metadata.py:40 have the same fault in the ledger.",
+    "Smallest next step: read both fields through one shared normalizer (as record_facts does) in the projection and the ledger, then re-ingest the synthesis."
+  ],
+  "done_when": [
+    "A test covers a string value, a JSON-encoded list and a non-string item, and no served synthesis record is one character per line."
+  ],
+  "closed": "2026-12-26",
+  "result": "Index string-valued synthesis facts as facts, not one character per line",
+  "evidence": [
+    "Projection, ledger and curation agree on string, encoded list and mixed items. Live re-ingest wrote 7205 rows. Of 129756 served synthesis rows the single remaining 8-line character run exists in the source list itself, down from 54 before."
+  ]
+}

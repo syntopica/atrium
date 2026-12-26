@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -17,19 +18,24 @@ from atrium.server.mark_pending import mark_pending
 from atrium.server.publish_bytes_atomically import publish_bytes_atomically
 from atrium.server.read_unwanted import read_unwanted
 from atrium.server.resolve_project import resolve_project
+from atrium.server.save_quota import SaveQuota
 from atrium.sync.redact_output import redact_output
 from atrium.synthesize.record_path import record_path
+from atrium.synthesize.sync_record_file import sync_record_file
+from atrium.synthesize.valid_record_json import valid_record_json
 
 # Every later /sync/hosted answer carries the record, and redaction can grow it past the request.
 _MAX_RECORD_BYTES = 1024 * 1024
 
 
-def save_hosted_memory(
+def save_hosted_memory(  # noqa: PLR0913 -- server-scoped quota shared across hosted calls
     data: Path,
     connection: sqlite3.Connection,
     payload: Any,
     project: str,
     key: AccessKey,
+    *,
+    quota: SaveQuota | None = None,
 ) -> dict[str, Any]:
     """Return the receipt; a repeat keeps the first copy and its date.
 
@@ -65,10 +71,15 @@ def save_hosted_memory(
         if reviews.get(record_id) == "withdraw":
             raise HostedRefusalError("the owner withdrew this statement")
         path = record_path(data / "synthesis", record["job_key"])
-        existed = path.exists()
-        mark_pending(data, records=[record["job_key"]])
-        if not existed:
-            publish_bytes_atomically(data, path, content)
+        existed = valid_record_json(path)
+        fields = [output["title"], output["summary"], *output["facts"], *output["open_ends"]]
+        size = sum(len(field.encode()) for field in fields)
+        with quota.reserve(key.key_id, size) if quota and not existed else nullcontext():
+            mark_pending(data, records=[record["job_key"]])
+            if not existed:
+                publish_bytes_atomically(data, path, content)
+            else:
+                sync_record_file(path)
         index_pending(data, connection)
     return {
         "record_id": record_id,

@@ -200,6 +200,8 @@ def test_a_claim_that_says_something_about_a_path_survives(fact: str) -> None:
 @pytest.mark.parametrize(
     ("first", "second"),
     [
+        ("retention limit ≥ 30 days", "retention limit ≤ 30 days"),
+        ("retention limit \u22123 days", "retention limit 3 days"),
         ("retention limit -3 days", "retention limit 3 days"),
         ("the check is x >= 3", "the check is x < 3"),
         ("the check is x != 3", "the check is x = 3"),
@@ -248,3 +250,42 @@ def test_the_second_grading_pass_debris_is_named(fact: str, reason: str) -> None
 def test_a_claim_that_reports_a_change_or_a_count_survives(fact: str) -> None:
     """`file_touched` and `empty_metric` must not eat a change that says what changed."""
     assert runtime_debris(fact) is None
+
+
+def test_unicode_arithmetic_has_the_same_meaning_as_ascii():
+    assert normalized_claim("x ≥ \u22123") == normalized_claim("x >= -3")
+    assert normalized_claim("x ≤ 30") == normalized_claim("x <= 30")
+
+
+def test_screening_excludes_automation_and_forgotten_episodes(tmp_path, monkeypatch):
+    from atrium.forget.append_ledger import append_ledger
+    from atrium.forget.forget_ledger_file import forget_ledger_file
+    from atrium.ingest.record_identity import record_identity
+    from atrium.store.open_store import open_store
+    from atrium.store.revision import Revision
+    from atrium.store.upsert_revision import upsert_revision
+
+    monkeypatch.setenv("ATRIUM_STATE", str(tmp_path))
+    registry = _registry(
+        tmp_path,
+        [
+            _record(job, "2026-09-16", [f"The storage limit for account {job} is three files."])
+            for job in ("a", "b", "c")
+        ],
+    )
+    connection = open_store(tmp_path / "index.sqlite3")
+    with connection:
+        upsert_revision(connection, "c-a", "test", Revision("a" * 64, None, "excluded_automation"))
+    connection.close()
+    append_ledger(
+        forget_ledger_file(),
+        [
+            {
+                "record_id": record_identity("synthesis/c-b", "e-b"),
+                "event": "forget",
+            }
+        ],
+    )
+    report = screen_registry(registry)
+    assert report.records == report.facts == 1
+    assert [c.sources[0]["job_key"] for c in report.candidates] == ["c"]

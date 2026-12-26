@@ -1,13 +1,16 @@
 """Find the synthesis records written about a lone harness echo."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
+from typing import Any
 
 from atrium.ingest.read_archive import read_archive
 from atrium.synthesize.harness_echoes import HARNESS_ECHOES
 
 
-def echo_candidates(archive: Path, episodes: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
+def echo_candidates(
+    archive: Path | Iterable[dict[str, Any]], episodes: Mapping[str, Mapping[str, str]]
+) -> dict[str, str]:
     """Return synthesis record id to the echo its only event carries.
 
     The event text is read from the archive, not the index: the raw ingest
@@ -16,7 +19,8 @@ def echo_candidates(archive: Path, episodes: Mapping[str, Mapping[str, str]]) ->
     live archive of 2026-10-16.
     """
     found: dict[str, str] = {}
-    for conversation in read_archive(archive):
+    conversations = read_archive(archive) if isinstance(archive, Path) else archive
+    for conversation in conversations:
         wanted = episodes.get(conversation["id"])
         if not wanted:
             continue

@@ -47,10 +47,15 @@ uv run --project engines/atrium atrium ingest "$data/conversations/archive.jsonl
 
 The rest of the surface, written as the bare command the MCP server and the
 skill use - `uv run --project engines/atrium` in front of each one, or install
-it on PATH with `uv tool install "git+https://github.com/syntopica/atrium#egg=atrium[mcp]"`:
+it on PATH with `uv tool install "git+https://github.com/syntopica/atrium#egg=atrium[mcp]"`.
+
+[Set the default instance](#where-state-lives) once per machine so shell commands,
+hooks and MCP keep using the same data after a tool upgrade. The
+`SYNTOPICA_DATA` prefix in hook examples then becomes optional for that instance.
 
 ```bash
 atrium ingest ~/path/to/canonical-archive.jsonl   # index an archive
+atrium ingest-pages --list                        # preview configured page groups and removals
 atrium ingest-notes ~/path/to/notes --exclude sources  # index a curated notes tree
 atrium embed                                      # embed the semantic layer (notes, synthesis)
 atrium search "why was WAL reverted"              # adaptive: fuses lanes when both see the query
@@ -64,6 +69,14 @@ atrium remember --project . < statement.json      # keep one statement now; --su
 atrium file-context path/to/file.py               # this project's newest episodes naming one file
 atrium gaps --days 14                             # questions asked and not answered, from the query log
 ```
+
+## Self-hosted memory
+
+[Install and operate the memory server](docs/server.md) to share a reviewed copy of memory with hosted sessions.
+
+- `atrium connect https://memory.example.com` selects the server for this computer.
+- `atrium sync` receives hosted memories and sends approved local inputs.
+- `atrium review` lists hosted statements awaiting a decision on the source computer.
 
 ## Keeping a statement on purpose
 
@@ -328,6 +341,17 @@ It requires project history, a workspace-less access note and its linked runbook
 appear together, preserves provenance, checks the text budget, and rejects unrelated
 history and third-party instructions. It uses synthetic data, never a private wiki.
 
+## Reviewing harness echoes in segment mode
+
+After a successful refresh with no pending deliveries, use Scribe to create a fresh full export in a private temporary directory outside the synced tree. Use the same segment root and state database as the refresh job. Reserve space for the entire archive and remove the temporary export after the review.
+
+```sh
+scribe export-materialized --root "$SEGMENT_ROOT" --state "$SEGMENT_INDEX" --output "$PRIVATE_TMP/full.jsonl"
+atrium forget --echoes --materialized "$PRIVATE_TMP/full.jsonl"
+```
+
+Add `--apply` to the second command only after reviewing the report. Atrium checks that the active generation, refresh inventory, index and export agree, verifies the record count and payload digest, and checks the generation again after scanning. A missing export or failed check stops the pass before any ledger append. Segment mode never falls back to the frozen archive. A generation may acquire new content without changing its ID or record count, so repeat the refresh and export after further captures. The next ingest applies the ledger.
+
 ## Moving the import backup out of a synced tree
 
 Each refresh import copies the whole conversation archive (gigabytes) to
@@ -338,6 +362,12 @@ the environment of `bin/atrium-refresh` (the launchd job `syntopica schedule`
 installs, or your own scheduler). Scribe creates it if missing, writes the
 backup there and prunes older `archive.jsonl.backup-<stamp>` files in that
 directory only. Unset, nothing changes.
+
+## Refresh configured pages
+
+The bundled refresh runs `atrium ingest-pages --pull`. It reads `brain.pages` from the instance configuration, with local arrays replacing tracked arrays. Paths are relative to the instance. Files below `brain.sources` stay outside curated retrieval. Each repository declared in `brain.shared` owns its configured page directories and uses the provider `brain-<directory name>`. Give mounts distinct names. In the index and in sync exports, each note's identifier includes its full path from the instance root. Use the instance root for the corresponding sync page folders.
+
+Use `atrium ingest-pages --list` before migrating. This preview skips pulls and prints the groups, missing directories and paths a sweep would remove. A missing directory preserves its group's current index. A sweep that would remove more than a tenth of a provider's pages requires an explicit `atrium ingest-pages --allow-shrink` after reviewing the preview. The scheduled job never passes that flag. Shared checkouts accept fast-forwards only. When the update cannot run, the refresh warns and reads the available tree.
 
 ## Where state lives
 
@@ -350,7 +380,17 @@ invocation, most explicit source first:
    `atrium/`, resolved against the file that declared it) is the answer.
 3. The data directory enclosing the working directory, found by walking up to
    the nearest `syntopica.config.json` and stopping at any other repository.
-4. `~/.atrium`, for a machine with no data directory at all.
+4. The directory named by `~/.config/atrium/instance`. This file must contain one
+   absolute path (a leading `~` is allowed) to a directory with `syntopica.config.json`.
+5. `~/.atrium` when no instance resolves, including a missing or invalid pointer.
+
+To set the local default, substitute your data directory below. The command replaces
+any previous pointer. Keep it outside synced configuration. Run `atrium doctor` to
+check what a caller in an unrelated repository will find without shell variables.
+
+```bash
+mkdir -p ~/.config/atrium && printf '%s\n' "/path/to/instance" > ~/.config/atrium/instance
+```
 
 The data directory is the point: an instance keeps its derived state beside the
 config that owns it, ignored by the instance's own repository and never synced.

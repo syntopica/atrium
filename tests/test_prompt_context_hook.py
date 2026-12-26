@@ -149,3 +149,28 @@ def test_a_healthy_retrieval_shows_the_person_no_warning(tmp_path: Path) -> None
 def test_a_failure_is_shown_to_the_person_too(tmp_path: Path) -> None:
     out = json.loads(_answering(tmp_path, {"index_status": "unavailable", "evidence": []}))
     assert out["systemMessage"] == "atrium: index not readable (unavailable)"
+
+
+def test_retirement_precedes_the_excerpt_and_marks_old_evidence(tmp_path: Path) -> None:
+    out = _answering(
+        tmp_path,
+        {
+            "index_status": "ready",
+            "retired": [
+                {
+                    "terms": ["OldTool"],
+                    "since": "2026-09-22",
+                    "replaced_by": "NewTool",
+                    "note": "brain/topics/tools.md",
+                    "forgotten": 2,
+                    "restore": "atrium forget restore OldTool",
+                }
+            ],
+            "evidence": [{"trust": "synthesized", "retired": "OldTool", "text": "Used OldTool."}],
+        },
+    )
+    body = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+    assert "RETIRED 2026-09-22: OldTool; use NewTool instead" in body
+    assert "see `brain/topics/tools.md`" in body
+    assert "2 older records about it are forgotten" in body
+    assert body.index("RETIRED") < body.index("[episode] [retired: OldTool]")

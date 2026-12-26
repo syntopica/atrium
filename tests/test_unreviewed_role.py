@@ -5,6 +5,7 @@ import threading
 
 import numpy as np
 import pytest
+from initialize_server_data import initialize_server_data
 from load_test_sql import load_test_sql
 from server_memory import access_key, exported, marks, rows, send
 
@@ -283,6 +284,7 @@ def _server_apply(data, *decisions):
 
 def test_the_server_applies_each_changed_decision_without_a_rebuild(tmp_path):
     data = tmp_path / "data"
+    initialize_server_data(data)
     hosted = _hosted()
     record_id = _id(hosted.record)
     other = exported("trusted")
@@ -361,10 +363,13 @@ def test_the_server_reads_no_record_when_no_decision_changed(tmp_path, monkeypat
     assert (data / "applied-reviews").exists()
 
 
-def test_a_review_line_without_a_record_is_ignored(tmp_path):
+def test_a_review_line_without_a_record_is_refused(tmp_path):
     data = tmp_path / "data"
     hosted = _hosted()
     send(data, [hosted], access_key())
-    assert import_source_file(data, "review", b'{"a": 1}\n')
+    from atrium.server.invalid_request_error import InvalidRequestError
+
+    with pytest.raises(InvalidRequestError):
+        import_source_file(data, "review", b'{"a": 1}\n')
     maintain(data, threading.Lock(), words_only=True)
     assert [row[0] for row in rows(data / "index.sqlite3")] == ["unreviewed"]

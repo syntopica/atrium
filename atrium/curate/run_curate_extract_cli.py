@@ -9,6 +9,7 @@ from atrium.curate.conversation_workspaces import conversation_workspaces
 from atrium.curate.curation_directory import curation_directory
 from atrium.curate.done_claim_ids import done_claim_ids
 from atrium.curate.extracted_claim import extracted_claim
+from atrium.curate.jsonl_rows import jsonl_rows
 from atrium.curate.project_of_workspace import project_of_workspace
 from atrium.curate.sampled_candidates import sampled_candidates
 from atrium.curate.write_ledger import CANDIDATES
@@ -30,12 +31,22 @@ def run_curate_extract_cli(size: int, holdout: int, model: str = LOCAL_DEFAULT_M
     if not ledger.exists():
         print(f"  no candidate ledger at {ledger}; run `atrium curate-screen` first")
         return 1
-    working, held = sampled_candidates(ledger, size, holdout)
-    (directory / HOLDOUT).write_text(
-        "".join(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n" for record in held)
-    )
     claims = claims_ledger_path(directory)
     already = done_claim_ids(claims)
+    reserved = directory / HOLDOUT
+    held = jsonl_rows(reserved)
+    if not held and holdout:
+        _, held = sampled_candidates(ledger, size, holdout, exclude=already)
+        reserved.write_text(
+            "".join(
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n" for record in held
+            )
+        )
+    withheld = {record["candidate_id"] for record in held}
+    if already & withheld:
+        print("  holdout contains extracted claims; review the overlap before sampling")
+        return 1
+    working, _ = sampled_candidates(ledger, size, 0, exclude=withheld)
     pending = [record for record in working if record["candidate_id"] not in already]
     workspaces = conversation_workspaces(
         state_directory() / "index.sqlite3",

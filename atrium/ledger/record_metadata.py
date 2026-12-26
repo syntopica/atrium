@@ -5,6 +5,7 @@ from typing import Any
 from atrium.ledger.record_tokens import record_tokens
 from atrium.session.session_segmentation import SESSION_SEGMENTATION
 from atrium.status.iso_utc import iso_utc
+from atrium.synthesize.output_items import output_items
 
 
 def record_metadata(record: dict[str, Any], written_at: float) -> dict[str, Any]:
@@ -37,6 +38,6 @@ def record_metadata(record: dict[str, Any], written_at: float) -> dict[str, Any]
         "durationMs": duration if isinstance(duration, int) and duration >= 0 else None,
         "mapChunks": record.get("map_chunks"),
         "workerResults": len(record.get("worker_results") or []),
-        "facts": len(output.get("facts") or []),
-        "openEnds": len(output.get("open_ends") or []),
+        "facts": len(output_items(output.get("facts"))),
+        "openEnds": len(output_items(output.get("open_ends"))),
     }

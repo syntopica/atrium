@@ -8,8 +8,8 @@ from atrium.ingest.record_identity import record_identity
 from atrium.ingest.rows_sha256 import rows_sha256
 from atrium.ingest.supersession_rows import supersession_rows
 from atrium.ingest.to_synthesis_records import to_synthesis_records
-from atrium.ledger.read_record_file import read_record_file
 from atrium.server.choose_server_records import choose_server_records
+from atrium.server.read_server_record import read_server_record
 from atrium.server.read_unwanted import read_unwanted
 from atrium.server.write_declarations import write_declarations
 from atrium.sql.load_sql import load_sql
@@ -35,7 +35,14 @@ def index_conversation(
     if conversation_id not in excluded:
         # Filename order, as a local ingest reads them: it settles a tie between recipes.
         for job_key in sorted(job_keys.union(row[0] for row in indexed)):
-            record = read_record_file(record_path(registry, job_key))
+            try:
+                record = read_server_record(record_path(registry, job_key))
+            except OSError:
+                # A rebuild promises every file named in its scan. Removals have
+                # no new keys and must proceed even if an old file cannot be read.
+                if job_key in job_keys:
+                    raise
+                continue
             if record is not None and record.get("conversation_id") == conversation_id:
                 records.append(record)
     chosen = [

@@ -18,7 +18,8 @@ def state_directory(
     1. ``ATRIUM_STATE``: the directory itself, for a second index on purpose.
     2. ``SYNTOPICA_DATA``: an instance; its ``atrium.path`` is the answer.
     3. The instance enclosing the working directory, if any.
-    4. ``~/.atrium``, where the index lived before instances existed.
+    4. The instance named by ``~/.config/atrium/instance``.
+    5. ``~/.atrium``, where the index lived before instances existed.
 
     Instance data belongs in the data directory: a `syntopica.config.json`
     exists so that everything derived from it sits beside it, and an index
@@ -29,7 +30,7 @@ def state_directory(
     explicit = env.get("ATRIUM_STATE")
     if explicit:
         return Path(explicit).expanduser().resolve()
-    data = instance_directory(env, cwd)
+    data = instance_directory(env, cwd, home)
     if data is not None:
         return read_section_path(data, "atrium", "atrium")
     return (Path.home() if home is None else home) / ".atrium"

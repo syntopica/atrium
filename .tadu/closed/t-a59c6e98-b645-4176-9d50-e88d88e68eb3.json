@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-a59c6e98-b645-4176-9d50-e88d88e68eb3",
+  "title": "Write segment-inventory.json atomically in the dotfiles atrium-refresh (temp file plus mv)",
+  "state": "done",
+  "category": "infrastructure",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-08",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-d79203e8-f51b-4a56-9b80-c2f4cf613ce4"
+  ],
+  "notes": [
+    "Observation (2026-12-08, verified twice): ~/p/dotfiles/bin/atrium/atrium-refresh:239-240 writes segment-inventory.json with a plain shell redirect, so a doctor run during a refresh can read a truncated file. Owning repository is dotfiles; recorded here because doctor is the reader. Smallest next step: redirect to a temp file in the same directory and mv. Do not edit the script while a refresh is running (pgrep first)."
+  ],
+  "closed": "2026-12-26",
+  "result": "Write segment-inventory.json atomically in the dotfiles atrium-refresh (temp file plus mv)",
+  "evidence": [
+    "Dotfiles b413475 stages inventory under the same state folder and renames it. Failed inventory publication preserved the previous file in scripts/test-atrium-generation."
+  ]
+}

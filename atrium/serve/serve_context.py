@@ -39,29 +39,36 @@ def serve_context(index: Path, state: Path, interval: float = 60.0) -> int:
         finally:
             probe.close()
     holder = DenseMatrixHolder(index, dense_matrix_file(state))
-    holder.prepare()
+    # Reserve the socket before loading models. Clients can connect and use
+    # their own timeout instead of starting another cold engine in parallel.
     embedder = LazyEmbedder(query_embedder)
-    embedder.embed(["warm-up"])
-    # A reranker that cannot load (no network for the first download) costs
-    # quality, not service: answers keep the fused order.
-    reranker: CrossEncoder | None = None
-    try:
-        loaded = CrossEncoder()
-        loaded.score("warm-up", ["warm-up"], time.monotonic() + 60)
-        reranker = loaded
-    except (OSError, RuntimeError, ValueError) as error:
-        print(f"atrium serve-context: reranker unavailable: {error!r}", file=sys.stderr)
     old_mask = os.umask(0o077)
     try:
-        server = ContextServer(path, index, holder, embedder, reranker)
+        server = ContextServer(path, index, holder, embedder, state=state)
     finally:
         os.umask(old_mask)
-    threading.Thread(
-        target=watch_dense_generation, args=(index, holder, interval), daemon=True
-    ).start()
-    rows = 0 if holder.matrix is None else len(holder.matrix.ids)
-    print(f"atrium serve-context: serving {index} on {path} ({rows} vectors)", flush=True)
     try:
+        holder.prepare()
+        try:
+            embedder.embed(["warm-up"])
+        except (OSError, RuntimeError, ValueError) as error:
+            print(
+                f"atrium serve-context: embedder unavailable: {type(error).__name__}",
+                file=sys.stderr,
+            )
+        # A reranker that cannot load (no network for the first download) costs
+        # quality, not service: answers keep the fused order.
+        try:
+            loaded = CrossEncoder()
+            loaded.score("warm-up", ["warm-up"], time.monotonic() + 60)
+            server.reranker = loaded
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"atrium serve-context: reranker unavailable: {error!r}", file=sys.stderr)
+        threading.Thread(
+            target=watch_dense_generation, args=(index, holder, interval), daemon=True
+        ).start()
+        rows = 0 if holder.matrix is None else len(holder.matrix.ids)
+        print(f"atrium serve-context: serving {index} on {path} ({rows} vectors)", flush=True)
         server.serve_forever()
     finally:
         server.server_close()

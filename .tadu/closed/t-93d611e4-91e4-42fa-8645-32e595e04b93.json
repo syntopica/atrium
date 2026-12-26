@@ -3,7 +3,7 @@
   "id": "t-93d611e4-91e4-42fa-8645-32e595e04b93",
   "title": "The prompt context retrieves over all history when the session directory names no project",
   "state": "done",
-  "category": "hooks",
+  "category": "integrations",
   "type": "feature",
   "priority": "normal",
   "kind": "task",

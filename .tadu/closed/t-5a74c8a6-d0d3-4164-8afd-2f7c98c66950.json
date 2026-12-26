@@ -12,6 +12,6 @@
   "closed": "2026-11-09",
   "result": "dotfiles `78cc5ff` (hardened by `ee434fc`: the refresh lock, a disk guard, temporary cleanup after a Codex review): atrium-synthesis reads $SYNTOPICA_DATA/atrium/synthesis-source.jsonl, a scribe export-materialized rebuilt when older than 6 h (about 6 min, 10 GB, outside the replicated records/ and ignored by git). Measured before switching, with the tick's SYNTOPICA_DATA: v1 archive 65,623 conversations / 16,540 incomplete, export 67,406 / 18,327 incomplete, 1,673 of them updated after the cutover; markers key on id and updatedAt, so re-redaction did not reopen finished conversations.",
   "evidence": [
-    "Tick 2026-11-09 02:05: the pass walked [n/18327] (16540 on every earlier pass) and stopped at the Favish weekly quota wall, so nothing new is synthesized until it resets (2026-11-10 01:00)."
+    "Tick 2026-11-09 02:05: the pass walked [n/18327] (16540 on every earlier pass) and stopped at the work weekly quota wall, so nothing new is synthesized until it resets (2026-11-10 01:00)."
   ]
 }

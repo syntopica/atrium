@@ -9,6 +9,7 @@ from atrium.ledger.record_metadata import record_metadata
 from atrium.ledger.record_written_at import record_written_at
 from atrium.status.iso_utc import iso_utc
 from atrium.status.status_schema_version import STATUS_SCHEMA_VERSION
+from atrium.synthesize.output_items import output_items
 from atrium.synthesize.record_path import record_path
 
 JOB_KEY = re.compile(r"^[0-9a-f]{32}$")
@@ -36,7 +37,7 @@ def synthesis_record_detail(registry: Path, job_key: str, now: float) -> dict[st
         "content": {
             "title": output.get("title") or "",
             "summary": output.get("summary") or "",
-            "facts": list(output.get("facts") or []),
-            "openEnds": list(output.get("open_ends") or []),
+            "facts": output_items(output.get("facts")),
+            "openEnds": output_items(output.get("open_ends")),
         },
     }

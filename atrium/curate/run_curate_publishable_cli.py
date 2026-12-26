@@ -29,10 +29,17 @@ def run_curate_publishable_cli(budget: int, model: str = LOCAL_DEFAULT_MODEL) ->
     claims, dropped = publishable_claims(claims_path)
     print(f"  {len(claims):,} claims, {sum(dropped.values()):,} dropped by pattern", flush=True)
     started = time.monotonic()
+    failed = 0
     rows = []
     counts: dict[str, int] = {}
     for done, claim in enumerate(claims[:budget], start=1):
-        verdict, fields = claim_publishability(claim["text"], model=model)
+        try:
+            verdict, fields = claim_publishability(claim["text"], model=model)
+            asserted = fields["asserted"]
+        except (RuntimeError, ValueError, KeyError) as error:
+            failed += 1
+            print(f"  claim {claim['candidate_id']} failed ({type(error).__name__})")
+            continue
         counts[verdict] = counts.get(verdict, 0) + 1
         rows.append(
             {
@@ -41,7 +48,7 @@ def run_curate_publishable_cli(budget: int, model: str = LOCAL_DEFAULT_MODEL) ->
                 "project": claim["project"],
                 "durability": claim["durability"],
                 "verdict": verdict,
-                "asserted": fields["asserted"],
+                "asserted": asserted,
             }
         )
         if done % 50 == 0 or done == min(len(claims), budget):
@@ -60,4 +67,7 @@ def run_curate_publishable_cli(budget: int, model: str = LOCAL_DEFAULT_MODEL) ->
     )
     print(f"  agrees with stage two's durability on {agreed:,}/{len(rows):,}")
     print(f"  publishability {directory / PUBLISHABILITY}")
+    if failed:
+        print(f"  {failed} failed model calls; partial results saved")
+        return 1
     return 0

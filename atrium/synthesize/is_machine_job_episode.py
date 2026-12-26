@@ -3,6 +3,7 @@
 import re
 from typing import Any
 
+from atrium.ingest.is_mail_classifier_job import is_mail_classifier_job
 from atrium.ingest.machine_job_prefixes import MACHINE_JOB_PREFIXES
 from atrium.ingest.machine_prompt_prefixes import MACHINE_PROMPT_PREFIXES
 from atrium.synthesize.is_environment_context import is_environment_context
@@ -25,6 +26,9 @@ def is_machine_job_episode(event_indexes: list[int], events: list[dict[str, Any]
         if events[i].get("role") == "user"
         and not is_environment_context(text := events[i].get("text") or "")
     ]
-    return any(text.startswith(MACHINE_JOB_PREFIXES) for text in openings) and all(
-        text.startswith(MACHINE_PROMPT_PREFIXES) for text in openings
+    return any(
+        text.startswith(MACHINE_JOB_PREFIXES) or is_mail_classifier_job(text) for text in openings
+    ) and all(
+        text.startswith(MACHINE_PROMPT_PREFIXES) or is_mail_classifier_job(text)
+        for text in openings
     )

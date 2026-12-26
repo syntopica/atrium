@@ -14,6 +14,7 @@ def main() -> None:
     parser.add_argument("--index", required=True, type=Path)
     parser.add_argument("--evaluations", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--fresh-questions", type=Path, help="Unlabeled JSON for blind judging")
     arguments = parser.parse_args()
     os.umask(0o077)
     for name in list(os.environ):
@@ -35,7 +36,9 @@ def main() -> None:
     from benchmarks.memory_compare.execute import execute
 
     print("offline benchmark starting", flush=True)
-    execute(arguments.index, arguments.evaluations, arguments.output)
+    execute(
+        arguments.index, arguments.evaluations, arguments.output, fresh=arguments.fresh_questions
+    )
 
 
 if __name__ == "__main__":

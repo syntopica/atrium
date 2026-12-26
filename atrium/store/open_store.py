@@ -9,6 +9,7 @@ from atrium.store.enable_wal import enable_wal
 from atrium.store.ensure_archive_generation import ensure_archive_generation
 from atrium.store.ensure_conversation_revisions import ensure_conversation_revisions
 from atrium.store.ensure_dense_generation import ensure_dense_generation
+from atrium.store.ensure_note_generation import ensure_note_generation
 from atrium.store.ensure_record_hosts import ensure_record_hosts
 from atrium.store.ensure_record_total import ensure_record_total
 from atrium.store.ensure_supersessions import ensure_supersessions
@@ -56,6 +57,7 @@ def open_store(path: Path, *, read_only: bool = False) -> sqlite3.Connection:
         verify_build_stamp(connection, stamp_if_empty=True)
         ensure_context_indexes(connection)
         ensure_dense_generation(connection)
+        ensure_note_generation(connection)
         ensure_record_total(connection)
         ensure_conversation_revisions(connection)
         ensure_supersessions(connection)

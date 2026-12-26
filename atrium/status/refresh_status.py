@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from atrium.doctor.newest_content_gap import newest_content_gap
+from atrium.doctor.selected_archive import selected_archive
 from atrium.sql.load_sql import load_sql
 from atrium.status.freshness import freshness
 from atrium.status.indexed_synthesis_episodes import indexed_synthesis_episodes
@@ -27,15 +28,16 @@ def refresh_status(
     by_source = dict(connection.execute(load_sql("status/provider_counts_by_name")))
     newest = newest_content_gap(connection, now).detail.get("newest_authored_at")
     authored = datetime.fromisoformat(newest.replace("Z", "+00:00")).timestamp() if newest else None
-    present = archive.exists()
+    selected = selected_archive(archive)
+    stats = selected.stat() if selected is not None else None
     return {
         "schemaVersion": STATUS_SCHEMA_VERSION,
         "writtenAt": iso_utc(now),
         "records": {"total": sum(by_source.values()), "bySource": by_source},
         "archive": {
-            **freshness(archive.stat().st_mtime if present else None, now),
-            "exists": present,
-            "bytes": archive.stat().st_size if present else None,
+            **freshness(stats.st_mtime if stats else None, now),
+            "exists": stats is not None,
+            "bytes": stats.st_size if stats and selected == archive else None,
         },
         "refresh": freshness(refresh_stamp_time(stamp), now),
         "content": freshness(authored, now),

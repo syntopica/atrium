@@ -2,16 +2,9 @@
 
 from pathlib import Path
 
-from atrium.erase.read_erased import read_erased
-from atrium.forget.forget_ledger_file import forget_ledger_file
-from atrium.forget.forgotten_ids import forgotten_ids
-from atrium.review.review_ledger_file import review_ledger_file
-from atrium.review.review_states import review_states
-from atrium.store.read_excluded_conversations import read_excluded_conversations
 from atrium.sync.connection import Connection
 from atrium.sync.hosted_asks import HOSTED_ASKS
-from atrium.sync.keep_hosted_record import keep_hosted_record
-from atrium.sync.open_served_index import open_served_index
+from atrium.sync.receive_hosted_batch import receive_hosted_batch
 from atrium.sync.server_request import server_request
 from atrium.sync.sync_error import SyncError
 from atrium.sync.sync_report import SyncReport
@@ -26,13 +19,6 @@ def receive_hosted(
     The position is saved once its records are written, and asking from it is
     what tells the server they arrived, so the last request is the receipt.
     """
-    store = open_served_index(index)
-    try:
-        excluded = frozenset(read_excluded_conversations(store) | read_erased(state))
-    finally:
-        store.close()
-    forgotten = forgotten_ids(forget_ledger_file())
-    reviews = review_states(review_ledger_file())
     refused = SyncError("the server's answer to the hosted memories is not understood")
     restarted = False
     after = memory.hosted_after
@@ -51,17 +37,8 @@ def receive_hosted(
                 raise refused
             restarted, after = True, 0
             continue
-        for item in items:
-            received = item.get("record") if isinstance(item, dict) else None
-            keep_hosted_record(
-                received,
-                registry=state / "synthesis",
-                index=index,
-                forgotten=forgotten,
-                excluded=excluded,
-                reviews=reviews,
-                report=report,
-            )
+        if items:
+            receive_hosted_batch(items, state, index, report)
         # A position that moved without records is saved only once a later answer is good.
         if items or last == after:
             memory.hosted_after = last

@@ -2,6 +2,7 @@
 
 import json
 import time
+from contextlib import closing
 from typing import Any
 
 from atrium.context.read_retirements import read_retirements
@@ -52,9 +53,10 @@ def run_curate_propose_cli(budget: int, model: str = LOCAL_DEFAULT_MODEL) -> int
         return 1
     # The index lives in the instance's derived state, not beside its pages:
     # `data` is the wiki root the page paths resolve against.
-    index = open_store(state_directory() / "index.sqlite3", read_only=True)
-    retirements = read_retirements(index)
-    library = load_page_library(index, Embedder(), data)
+    with closing(open_store(state_directory() / "index.sqlite3", read_only=True)) as index:
+        retirements = read_retirements(index)
+        library = load_page_library(index, Embedder(), data)
+    failed: list[str] = []
     placed: dict[str, list[dict[str, Any]]] = {}
     refused: list[dict[str, Any]] = []
     started = time.monotonic()
@@ -67,7 +69,12 @@ def run_curate_propose_cli(budget: int, model: str = LOCAL_DEFAULT_MODEL) -> int
             continue
         project = claim.get("project")
         page = f"brain/projects/{str(project).lower()}.md" if project else None
-        chosen, why, shortlist = claim_destination(library, claim["text"], page, model=model)
+        try:
+            chosen, why, shortlist = claim_destination(library, claim["text"], page, model=model)
+        except (RuntimeError, ValueError, KeyError) as error:
+            failed.append(claim["candidate_id"])
+            print(f"  claim {claim['candidate_id']} failed ({type(error).__name__})")
+            continue
         row = {**claim, "why": why, "shortlist": shortlist, "destination": chosen}
         if chosen is None:
             refused.append(row)
@@ -81,14 +88,26 @@ def run_curate_propose_cli(budget: int, model: str = LOCAL_DEFAULT_MODEL) -> int
     run = proposal_directory()
     (run / MANIFEST).write_text(
         json.dumps(
-            {"placed": placed, "refused": refused, "model": model, "pages": len(placed)},
+            {
+                "placed": placed,
+                "refused": refused,
+                "model": model,
+                "pages": len(placed),
+                "failed": failed,
+            },
             ensure_ascii=False,
             indent=1,
             sort_keys=True,
         )
     )
-    (run / REVIEW).write_text(proposal_review(placed, refused))
+    review = proposal_review(placed, refused)
+    if failed:
+        review += f"\n## Incomplete review\n\n{len(failed)} failed placements are listed in the manifest.\n"
+    (run / REVIEW).write_text(review)
     print(f"  {sum(len(rows) for rows in placed.values()):,} claims on {len(placed):,} pages")
     print(f"  {len(refused):,} refused a destination")
     print(f"  review {run / REVIEW}")
+    if failed:
+        print(f"  {len(failed)} failed model calls; partial results saved")
+        return 1
     return 0

@@ -68,7 +68,7 @@ predates the 2026-10-14 admission cut and forget pass.
 
 ### 3. Document prompt
 
-Later: a full re-embed (about 22 h here, or nova's batch slice at night) behind
+Later: a full re-embed (about 22 h here, or the production host's batch slice at night) behind
 a vector recipe stamp the service checks, swapped per generation. Not part of
 this pass.
 
@@ -87,7 +87,7 @@ this pass.
   answers only (acceptance 0.39/0.22 -> 0.40/0.25, held-out 0.50/0.39 ->
   0.52/0.43); curated stays 0.3.
 - Document prompt (step 3): no gain with the reranker on (best 0.39/0.22, equal
-  to production), measured from the 2026-10-14 nova vectors without a re-embed.
+  to production), measured from the production vectors from 2026-10-14 without a re-embed.
   Dropped.
 
 ## Out of scope

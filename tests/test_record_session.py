@@ -172,3 +172,16 @@ def test_an_erased_session_is_never_asked_for_a_record(tmp_path):
     remember_erased(tmp_path / "state", [session_conversation_id("claude-code", "s1")])
     payload = {"session_id": "s1", "transcript_path": str(transcript.path), "cwd": str(cwd)}
     assert session_stop_decision(payload, environ, NOW) is None
+
+
+def test_checkpoint_survives_a_change_to_an_environment_free_caller(tmp_path, isolated_home):
+    _, _, checkpoint, registry = _frozen(tmp_path)
+    (tmp_path / "syntopica.config.json").write_text('{"atrium":{"path":"state"}}')
+    pointer = isolated_home / ".config/atrium/instance"
+    pointer.parent.mkdir(parents=True)
+    pointer.write_text(str(tmp_path))
+    result = record_session(checkpoint, json.dumps(GOOD), registry, {})
+    assert result.status == 0, result.stderr
+    missing = record_session(checkpoint, json.dumps(GOOD), registry, {})
+    assert missing.status == 3
+    assert str(tmp_path / "state") in missing.stderr

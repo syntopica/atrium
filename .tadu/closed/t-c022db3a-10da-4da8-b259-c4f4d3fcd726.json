@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-c022db3a-10da-4da8-b259-c4f4d3fcd726",
+  "title": "Avoid cold duplicate model loads during service warmup",
+  "state": "done",
+  "category": "backend",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-9fa12731-4797-46f9-9d42-bc73ce357e5d"
+  ],
+  "notes": [
+    "The service socket binds after model loading. Reproduce a simultaneous client and ensure it does not start a second cold engine."
+  ],
+  "closed": "2026-12-26",
+  "result": "Avoid cold duplicate model loads during service warmup",
+  "evidence": [
+    "Service binds the socket before loading models. Startup-order regression passed in tests/test_context_work_limits.py."
+  ]
+}

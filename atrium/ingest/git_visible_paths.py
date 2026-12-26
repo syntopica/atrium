@@ -1,6 +1,7 @@
 """The paths a git worktree does not ignore, or None when the root is not one."""
 
 import subprocess
+import unicodedata
 from pathlib import Path
 
 
@@ -46,5 +47,7 @@ def git_visible_paths(root: Path) -> set[str] | None:
     if completed.returncode != 0:
         return None
     return {
-        entry.decode("utf-8", errors="replace") for entry in completed.stdout.split(b"\0") if entry
+        unicodedata.normalize("NFC", entry.decode("utf-8", errors="replace"))
+        for entry in completed.stdout.split(b"\0")
+        if entry
     }

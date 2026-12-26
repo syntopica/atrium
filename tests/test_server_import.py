@@ -5,6 +5,7 @@ import threading
 from dataclasses import replace
 
 import pytest
+from initialize_server_data import initialize_server_data
 from server_memory import PROJECT, access_key, exported, found, marks, rows, send
 
 from atrium.ingest.record_identity import record_identity
@@ -198,6 +199,7 @@ def test_maintenance_of_an_untouched_folder_creates_nothing(data):
 
 
 def test_new_recipes_rebuild_which_record_of_an_episode_is_served(data):
+    initialize_server_data(data)
     first = exported("conv", model="model-a", summary="answer of a")
     second = exported("conv", model="model-b", summary="answer of b")
     import_source_file(data, "recipes", b'{"model_priority": ["model-a"]}')
@@ -273,7 +275,7 @@ def test_a_shorter_ledger_is_refused(data):
 
     assert not _ledger(data, FORGET)
     assert ledger.read_bytes() == before
-    assert import_source_file(data, "review", b'{"a": 1}\n')
+    assert import_source_file(data, "review", b'{"record_id":"a","event":"accept"}\n')
     assert not import_source_file(data, "review", b"")
 
 

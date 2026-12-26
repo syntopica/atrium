@@ -75,10 +75,9 @@ let activity = null
 let pulses = 0
 // The session's retrieval totals, kept here for the same reason as `usage`.
 let stats = EMPTY_STATS
-// The files this session already got earlier work on: once per file, since a
-// session reads and edits the same file many times and the history of a file
-// does not change between those calls. A reload starts it over.
-const filesSeen = new Set()
+// A file result only reaches the agent that requested it. Replacing the set
+// keeps a late result from an earlier conversation out of the next one.
+let filesSeen = new Set()
 
 // The functions below take `$`, so they stay in this file: the engine follows
 // `$` into functions declared in the hooks module itself, never across an import.
@@ -89,6 +88,9 @@ export function register(on) {
     await $.command.register({ name: 'atrium', description: 'Show or hide what atrium retrieved for the last prompt, and how this session used the brain' })
     return next(e)
   })
+
+  on('session.load', resetFiles)
+  on('session.compact', resetFiles)
 
   on('command.run', { command: 'atrium' }, async ($) => {
     const isShown = await toggleDetails($)
@@ -143,7 +145,8 @@ export function register(on) {
 
   on('prompt.submit', async ($, e, next) => {
     turn += 1
-    await recordUse($, turn, () => EMPTY_USAGE)
+    const started = turn
+    await recordUse($, started, () => EMPTY_USAGE)
     // A skipped prompt got no context, so the green line, which says what this
     // prompt was given, goes; a warning stays, since the failure it names is
     // still the state of retrieval. Hiding the line on a short aside
@@ -155,13 +158,12 @@ export function register(on) {
     let answer
     let attempts = 1
     const startedAt = await $.clock.now()
-    const stop = animate($)
+    const progress = animate($)
     const took = async () => (await $.clock.now()) - startedAt
     try {
       answer = await retrieve($, e.text, () => {
         attempts += 1
-        activity.kind = 'retrying'
-        $.state.set(ACTIVITY, { ...activity }).catch(() => {})
+        progress.retrying()
       })
     } catch (error) {
       const reason = error?.message ?? 'failed or timed out'
@@ -169,7 +171,7 @@ export function register(on) {
       await recordRetrieval($, { query: e.text, status: 'failed', reason, attempts, ms: await took(), chars: FAILURE_NOTICE.length, answer: null })
       return next({ ...e, context: [...(e.context ?? []), FAILURE_NOTICE] })
     } finally {
-      await stop()
+      await progress.stop()
     }
     // Refused even without a scope: nothing applies, healthy or not.
     if (answer === null) {
@@ -193,7 +195,7 @@ export function register(on) {
     else {
       await showHealthy($, notice)
       const injected = evidence.filter((item) => item.note_path).length
-      await recordUse($, turn, () => ({ ...EMPTY_USAGE, injected }))
+      await recordUse($, started, () => ({ ...EMPTY_USAGE, injected }))
     }
     return next({ ...e, context: [...(e.context ?? []), block] })
   })
@@ -323,7 +325,7 @@ async function retrieve($, text, onRetry = () => {}, dir = undefined) {
       answer = readAnswer(run)
       break
     } catch (error) {
-      if (attempt >= RETRIEVAL_ATTEMPTS) throw error
+      if (error?.retry === false || attempt >= RETRIEVAL_ATTEMPTS) throw error
       $.ui.log('atrium-context: retrying after ' + (error?.message ?? 'a failure'), { to: 'debug' })
       onRetry()
       await $.clock.sleep(RETRY_DELAY_MS)
@@ -334,16 +336,23 @@ async function retrieve($, text, onRetry = () => {}, dir = undefined) {
   return answer
 }
 
+async function resetFiles($, e, next) {
+  filesSeen = new Set()
+  return next(e)
+}
+
 // The first call that reads or changes a file hands the model what this
 // project concluded about that file before, after the tool's own result:
 // the edit a session is about to make is often the one a past session
 // already made, reverted, or explained. Observe only on failure: a lookup
 // that fails or finds nothing leaves the result exactly as the tool gave it.
 async function fileContext($, e, next) {
+  const seen = filesSeen
   const result = await next(e)
   const path = touchedFile(e)
-  if (!path || filesSeen.has(path) || result.deny || result.isError) return result
-  filesSeen.add(path)
+  const key = JSON.stringify([e.agentId ?? null, path])
+  if (!path || seen.has(key) || result.deny || result.isError) return result
+  seen.add(key)
   try {
     const run = await $.process.run(fileContextArgv(path), { timeoutMs: FILE_CONTEXT_TIMEOUT_MS })
     if (run.exitCode !== 0) return result
@@ -365,21 +374,30 @@ function recordUse($, of, change) {
   return written
 }
 
-// Says `searching` in the footer while a prompt's retrieval runs, its dots
-// moving a frame at a time; the function it returns stops them and takes the
-// line down.
+// Prompts can overlap. Only the most recent one owns the footer, and each
+// prompt always stops its own timer, even if a later one is already running.
 function animate($) {
-  activity = { kind: 'searching', frame: 0 }
-  const draw = () => $.state.set(ACTIVITY, { ...activity }).catch(() => {})
+  const current = { kind: 'searching', frame: 0 }
+  activity = current
+  const draw = () => {
+    if (activity === current) $.state.set(ACTIVITY, { ...current }).catch(() => {})
+  }
   draw()
   const timer = $.clock.every(FRAME_MS, () => {
-    activity.frame += 1
+    current.frame += 1
     draw()
   })
-  return async () => {
-    timer.cancel()
-    activity = null
-    await $.state.set(ACTIVITY, null).catch(() => {})
+  return {
+    retrying: () => {
+      current.kind = 'retrying'
+      draw()
+    },
+    stop: async () => {
+      timer.cancel()
+      if (activity !== current) return
+      activity = null
+      await $.state.set(ACTIVITY, null).catch(() => {})
+    },
   }
 }
 

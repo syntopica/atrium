@@ -31,8 +31,9 @@ class LazyEmbedder:
 
                 self.instance = query_embedder()
         key = tuple(texts)
-        if self.last is not None and self.last[0] == key:
-            return self.last[1]
+        previous = self.last
+        if previous is not None and previous[0] == key:
+            return previous[1]
         vectors = self.instance.embed(texts)
         self.last = (key, vectors)
         return vectors

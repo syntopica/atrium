@@ -42,6 +42,8 @@ class _Embedder:
         ("38 orphans held 7.4 GB", "3 orphans held 7.4 GB"),
         ("the flag is enabled", "the flag is not enabled"),
         ("pnpm 1.2 is pinned", "pnpm 1-2 is pinned"),
+        ("the check is x ≥ 3", "the check is x ≤ 3"),
+        ("offset \u22123", "offset 3"),
         ("the check is x >= 3", "the check is x < 3"),
         ("Node v26.5.1 was used", "Node v26.5.0 was used"),
     ],
@@ -189,3 +191,7 @@ def test_a_conflict_across_disjoint_sightings_is_not_a_contradiction() -> None:
 def test_a_conflict_inside_one_window_survives() -> None:
     assert not time_separated_conflict("2026-06-17", "2026-06-17", "2026-06-17", "2026-06-17")
     assert not time_separated_conflict("2026-06-01", "2026-06-20", "2026-06-15", "2026-06-30")
+
+
+def test_a_bridge_cannot_put_one_claim_in_two_clusters():
+    assert equivalence_clusters([(0, 1), (2, 3), (1, 2), (0, 2)]) == [(0, 1), (2, 3)]

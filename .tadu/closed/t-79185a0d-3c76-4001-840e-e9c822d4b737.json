@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-79185a0d-3c76-4001-840e-e9c822d4b737",
+  "title": "Carry a single client deadline through retrieval",
+  "state": "done",
+  "category": "backend",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-9fa12731-4797-46f9-9d42-bc73ce357e5d"
+  ],
+  "notes": [
+    "Only DeadlineReranker sees the deadline. Test a stalled lexical step and propagate the remaining budget."
+  ],
+  "closed": "2026-12-26",
+  "result": "Carry a single client deadline through retrieval",
+  "evidence": [
+    "A shared deadline skips expired work at stage boundaries. Controlled timeout tests and context work limit regressions passed. An in-flight native operation may finish after the deadline."
+  ]
+}

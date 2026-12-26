@@ -37,8 +37,8 @@ def workspace_aliases(path: Path | None = None) -> dict[str, WorkspaceAlias]:
     if not path.exists():
         return {}
     try:
-        loaded = json.loads(path.read_text())
-    except (json.JSONDecodeError, OSError):
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
         return {}
     if not isinstance(loaded, dict):
         return {}

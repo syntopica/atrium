@@ -3,7 +3,7 @@
 #
 # Nothing else writes the archive, so without this job the index stops at the
 # day of its first export. The chain is export -> import -> ingest ->
-# ingest-synthesis -> ingest-notes -> embed, and every step is idempotent: a
+# ingest-synthesis -> ingest-pages -> embed, and every step is idempotent: a
 # repeated run costs time, never correctness.
 #
 # The export goes to a slice that the import merges into the archive, never
@@ -37,8 +37,8 @@ log() { echo "$(date '+%F %T') $*"; }
 
 if [ "$min_interval" -gt 0 ] && [ -f "$stamp" ]; then
   # Atrium writes the stamp as a float; shell arithmetic is integer-only.
-  last=$(cat "$stamp")
-  age=$(($(date +%s) - ${last%%.*}))
+  last=$(awk '/^[1-9][0-9]*(\.[0-9]+)?$/ && length($0) < 26 {split($0,a,"."); if (length(a[1]) <= 11) t=a[1]} END {print NR==1 && t ? t : 0}' "$stamp" 2>/dev/null || echo 0)
+  age=$(($(date +%s) - last))
   if [ "$age" -lt "$min_interval" ]; then
     log "last refresh was ${age}s ago, under the ${min_interval}s floor; skipping"
     exit 0
@@ -71,13 +71,12 @@ log "stage ingest"
 "$atrium" ingest "$archive"
 log "stage ingest-synthesis"
 "$atrium" ingest-synthesis
-if [ -d "$SYNTOPICA_DATA/pages" ]; then
-  log "stage ingest-notes"
-  "$atrium" ingest-notes "$SYNTOPICA_DATA/pages" --exclude sources
-fi
+log "stage ingest-pages"
+"$atrium" ingest-pages --pull
 log "stage embed"
 nice -n 10 "$atrium" embed
-date +%s >"$stamp"
+date +%s >"$stamp.tmp.$$"
+mv "$stamp.tmp.$$" "$stamp"
 log "refresh done: $("$atrium" status --publish | tr '\n' ' ' | tr -s ' ')"
 # A failing check is the report's content, not a failed refresh.
 "$atrium" doctor --publish >/dev/null || log "doctor published: some check is broken"

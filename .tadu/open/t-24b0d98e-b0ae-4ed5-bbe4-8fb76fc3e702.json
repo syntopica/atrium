@@ -2,11 +2,12 @@
   "tadu": 2,
   "id": "t-24b0d98e-b0ae-4ed5-bbe4-8fb76fc3e702",
   "title": "Scribe: make canonical conversation event IDs carry conversation identity (currently index+text hash), landing with the v2 stage 3 cutover",
-  "state": "pending",
+  "state": "blocked",
   "category": "cross-project",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "blocker": "Scribe still hashes index and text alone. Keep local qualification until Scribe supplies a versioned identity migration.",
   "notes": [
     "    `conversationEventFromRecord.ts:20` derives them from `event_index + text`",
     "    with no conversation identity, and real cross-conversation collisions were",

@@ -3,7 +3,7 @@
   "id": "t-9128bb5e-83f4-4711-89e3-96d4e0cc8f86",
   "title": "Make doctor and recall name a present migration freeze sentinel, with its age, as the cause of a stale refresh",
   "state": "done",
-  "category": "ops",
+  "category": "infrastructure",
   "type": "bug",
   "priority": "high",
   "kind": "task",

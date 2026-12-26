@@ -82,12 +82,11 @@ def codex_lane_call(
             # quota error lets the pass stop at the wall instead of grinding
             # 43,000 conversations into "FAILED" lines, which is what the agy
             # lane did for eighteen hours before it learned the same thing.
-            streams_lower = f"{completed.stderr}\n{completed.stdout}".lower()
+            streams_lower = completed.stderr.lower()
             if "usage limit" in streams_lower or "quota" in streams_lower:
-                raise QuotaExhaustedError((completed.stderr or completed.stdout).strip()[-400:])
+                raise QuotaExhaustedError(completed.stderr.strip()[-400:])
             raise RuntimeError(
-                f"codex exec failed ({completed.returncode}): "
-                f"{(completed.stderr or completed.stdout)[-400:]}"
+                f"codex exec failed ({completed.returncode}): {completed.stderr[-400:]}"
             )
         output = json.loads(output_path.read_text())
         missing = [key for key in tool["input_schema"]["required"] if key not in output]

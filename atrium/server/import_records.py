@@ -26,6 +26,7 @@ def import_records(
     connection: sqlite3.Connection,
     records: list[ExportedRecord],
     key: AccessKey,
+    stored_ids: list[str] | None = None,
 ) -> dict[str, str]:
     """Return one status per job key: stored, held, forgotten, excluded or invalid.
 
@@ -53,17 +54,17 @@ def import_records(
                 continue
             path = record_path(data / "synthesis", name)
             stored = read_record_file(path)
-            if stored is not None:
-                held = ExportedRecord(name, stored, stored.get("workspace"))
-                if record_digest(held) == record_digest(exported):
-                    # The source takes over what no source key, present or revoked, sent.
-                    owner = stored.get("received_from")
-                    if may_replace(stored, key) and owner != key.key_id and owner not in sources:
-                        document = {**stored, "received_from": key.key_id}
-                        content = json.dumps(document, ensure_ascii=False, sort_keys=True).encode()
-                        publish_bytes_atomically(data, path, content)
-                    results[name] = "held"
-                    continue
+            if stored is not None and record_digest(
+                ExportedRecord(name, stored, stored.get("workspace"))
+            ) == record_digest(exported):
+                # The source takes over what no source key, present or revoked, sent.
+                owner = stored.get("received_from")
+                if may_replace(stored, key) and owner != key.key_id and owner not in sources:
+                    document = {**stored, "received_from": key.key_id}
+                    content = json.dumps(document, ensure_ascii=False, sort_keys=True).encode()
+                    publish_bytes_atomically(data, path, content)
+                results[name] = "held"
+                continue
             # A server set up again gets hosted memories back from the source alone.
             if "writer" in record and not key.source:
                 results.setdefault(name, "invalid")
@@ -83,5 +84,7 @@ def import_records(
             content = json.dumps(document, ensure_ascii=False, sort_keys=True).encode()
             publish_bytes_atomically(data, path, content)
             results[name] = "stored"
+            if stored_ids is not None:
+                stored_ids.append(record_identity(f"synthesis/{identity[0]}", identity[1]))
         index_pending(data, connection)
     return results

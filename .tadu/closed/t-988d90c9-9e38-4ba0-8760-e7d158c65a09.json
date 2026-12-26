@@ -8,12 +8,11 @@
   "priority": "untriaged",
   "notes": [
     "`~/p/dotfiles/secrets` got",
-    "",
-    "the local identity `info@busirocket.com` (owner approved). Backups and the",
+    "the local identity `info@private account.com` (owner approved). Backups and the",
     "`config.d_check` probe were ignored and unstaged first, since `snapshot_repo` runs",
     "`git add -A`; the four new keypairs, `ssh/config` and the retired",
-    "`busirocket-clientes` pair (`ssh/retired/` already held two) went to the private",
-    "BusiRocket/secrets in 4d086af. The next `sync-all-safe` run is not yet observed."
+    "`private account-clientes` pair (`ssh/retired/` already held two) went to the private",
+    "private account/secrets in 4d086af. The next `sync-all-safe` run is not yet observed."
   ],
   "closed": "2026-10-10",
   "result": "The secrets repository commits again",

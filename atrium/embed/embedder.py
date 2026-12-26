@@ -7,6 +7,7 @@ import numpy as np
 
 from atrium.embed.document_prefix import DOCUMENT_PREFIX
 from atrium.embed.model_repo import MODEL_REPO
+from atrium.embed.onnx_errors import onnx_errors
 
 if TYPE_CHECKING:
     import onnxruntime  # type: ignore[import-untyped]
@@ -53,12 +54,13 @@ class Embedder:
         """
         if not texts:
             return np.zeros((0, _DIM), dtype=np.float32)
-        self._lazy_load()
-        rows = [
-            row
-            for start in range(0, len(texts), _BATCH_SIZE)
-            for row in self._forward(texts[start : start + _BATCH_SIZE])
-        ]
+        with onnx_errors():
+            self._lazy_load()
+            rows = [
+                row
+                for start in range(0, len(texts), _BATCH_SIZE)
+                for row in self._forward(texts[start : start + _BATCH_SIZE])
+            ]
         matrix = np.asarray(rows, dtype=np.float32)
         norms = np.linalg.norm(matrix, axis=1)
         if not np.all(np.isfinite(matrix)) or not np.all(norms > 0.0):

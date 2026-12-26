@@ -69,7 +69,9 @@ def _build(state, tmp_path, records, conversations=()):
     index = state / "index.sqlite3"
     if conversations:
         archive = tmp_path / "archive.jsonl"
-        lines = [json.dumps({"kind": "rocket-agents-conversation-export", "records": 0})]
+        lines = [
+            json.dumps({"kind": "rocket-agents-conversation-export", "records": len(conversations)})
+        ]
         lines += [json.dumps(c) for c in conversations]
         archive.write_text("\n".join(lines) + "\n", encoding="utf-8")
         run_ingest(index, archive)

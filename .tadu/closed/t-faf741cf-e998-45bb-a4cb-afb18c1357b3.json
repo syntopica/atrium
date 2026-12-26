@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-faf741cf-e998-45bb-a4cb-afb18c1357b3",
+  "title": "Embed the curation ledger again when a run was cut short or the ledger grew",
+  "state": "done",
+  "category": "promotion-pipeline",
+  "type": "bug",
+  "priority": "normal",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/curate/embedded_ledger.py:32-45 decides how much is done from the matrix file size, but np.memmap creates the file at its full size before the first chunk, and new claims are not appended: candidates are sorted by content hash, so they land between old rows. The docstring's 'an interrupted run leaves a shorter matrix' does not hold.",
+    "Reproduced with a fake embedder on temporary data. (1) Run stopped after the first 2,000 of 5,000 rows: the next run made 0 embed calls and returned 3,000 all-zero rows as finished. (2) Ledger grown from 2,500 to 5,001 claims: 2,500 rows hold another claim's vector. Either way curate-neighbours writes wrong pairs and reports success.",
+    "Live state: candidates.f32 and candidates.jsonl agree today (288,844 rows, no zero row, both from 2026-09-17), but the synthesis registry has grown from about 45,900 to 154,427 records since, so the next curate-screen followed by curate-neighbours reaches case 2.",
+    "Smallest next step: write the ids file only for rows already flushed, and embed from the first position where the stored ids differ from the ledger. tests/test_curate_clustering.py test_embedding_resumes_from_a_partial_matrix never interrupts a run."
+  ],
+  "done_when": [
+    "One test interrupts the embedder after its first chunk and one inserts a claim between two old ones; both end with every row equal to a fresh embedding."
+  ],
+  "closed": "2026-12-26",
+  "result": "Embed the curation ledger again when a run was cut short or the ledger grew",
+  "evidence": [
+    "Interrupted embedding and inserted rows match a clean embedding in test_embedded_ledger_resume."
+  ]
+}

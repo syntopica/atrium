@@ -1,7 +1,7 @@
 {
   "tadu": 2,
   "id": "t-6c90a911-2921-45a4-ae9a-857c589019d4",
-  "title": "Bulk jobs on nova capped in memory and CPU",
+  "title": "Bulk jobs on production-host capped in memory and CPU",
   "state": "done",
   "category": "cross-project",
   "type": "untriaged",

@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-899e7a9c-79d0-4968-8210-422d207dbf21",
+  "title": "Avoid repeated retirement scans when notes have not changed",
+  "state": "done",
+  "category": "backend",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-9fa12731-4797-46f9-9d42-bc73ce357e5d"
+  ],
+  "notes": [
+    "read_retirements repeats LIKE over all notes. Add a reliable note generation before reusing results."
+  ],
+  "closed": "2026-12-26",
+  "result": "Avoid repeated retirement scans when notes have not changed",
+  "evidence": [
+    "Retirement scans reuse a generation-keyed result and invalidate after note changes or index replacement. Verified tests/test_context_retirement_cache.py."
+  ]
+}

@@ -24,6 +24,8 @@ from benchmarks.memory_compare.verify_snapshot import verify_snapshot
 def quality_pass(directory):
     """Use the frozen inputs and a disclosed 120-second experimental budget."""
     manifest = json.loads((directory / "manifest.json").read_text())
+    if manifest["protocol"].get("judging") == "blind":
+        raise ValueError("use benchmarks.memory_compare.blind for an independent round")
     documents = verify_snapshot(directory, manifest)
     available = {source_identity(value) for value in documents.values()}
     questions = json.loads((directory / "questions.json").read_text())

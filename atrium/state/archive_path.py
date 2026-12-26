@@ -24,7 +24,7 @@ def archive_path(
     instance reading the path the export used before 2026-09-16.
     """
     env = os.environ if environ is None else environ
-    data = instance_directory(env, cwd)
+    data = instance_directory(env, cwd, home)
     if data is not None:
         return read_section_path(data, "conversations", "conversations") / ARCHIVE_NAME
     base = Path.home() if home is None else home

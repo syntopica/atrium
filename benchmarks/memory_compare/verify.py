@@ -14,6 +14,8 @@ def main() -> None:
     """Fail closed on modified inputs, missing results or inconsistent scores."""
     directory = Path(sys.argv[1])
     manifest = json.loads((directory / "manifest.json").read_text())
+    if manifest["protocol"].get("judging") == "blind":
+        raise ValueError("use benchmarks.memory_compare.blind for an independent round")
     documents = verify_snapshot(directory, manifest)
     questions, calls = verify_results(directory, documents)
     if (directory / "quality_results.jsonl").exists():

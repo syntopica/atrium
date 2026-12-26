@@ -2,8 +2,8 @@
 
 Status: proposed 2026-10-14. Owner direction, same day: "if this is a memory
 and a brain I do not want to keep junk for years"; keep what is worth keeping,
-and remove what is retired, superseded or no longer relevant - "as if we had
-never used MemPalace and only had Atrium". The image the owner gave: a storage
+and remove what is retired, superseded or no longer relevant, as if Atrium
+had always been the only memory system. The owner pictured a storage
 room of clean shelves holding what matters, with the rubbish out, instead of
 one full of dirty, unsorted boxes.
 
@@ -17,9 +17,9 @@ just lower down, and nothing ever leaves:
 - 412,475 user/assistant records over 30,158 conversations, plus 65,236
   synthesis records. Every conversation stays raw, in full, for good.
 - Retired subjects stay in history. Records naming each term before its
-  retirement date, as of 2026-10-14: MemPalace 5,764 (spread over 4,270
+  retirement date, as of 2026-10-14 (names anonymized): previous memory system 5,764 (spread over 4,270
   conversations, because its hooks injected text into nearly every session),
-  Holded 7,230, cPanel/WHM 4,451, `~/p/vault` 514, Gemini CLI 64.
+  OldLedger 7,230, cPanel/WHM 4,451, `~/p/vault` 514, Gemini CLI 64.
 - Projects the owner no longer works on compete with live ones in every search.
 - When a decision changes partway through a project (one library swapped for
   another), both versions are served side by side, and nothing marks the older
@@ -73,7 +73,7 @@ things. It holds identifiers, never text. One line per event:
 
 ```json
 {"event": "forget", "record_id": "...", "rule": "retired", "rule_version": 1,
- "detail": "Holded", "at": "2026-10-14"}
+ "detail": "OldLedger", "at": "2026-10-14"}
 {"event": "restore", "record_id": "...", "at": "2026-10-20"}
 ```
 
@@ -89,6 +89,10 @@ hash of the conversation changes, and the supported rewrite path replaces its
 rows; the context service rebuilds its dense matrix from the new index
 generation. Until the next refresh the rows are still served, which
 `atrium forget --apply` states.
+
+`curate-screen` checks the same episode IDs before collecting facts. It follows
+the active recipe and excludes automation, forgotten episodes and memories the
+owner has not accepted. Rebuild the candidate ledger after changing those decisions.
 
 A forget reason is always one of a closed set, so a later audit can count by
 rule. Every rule writes a report first and applies only with `--apply`.

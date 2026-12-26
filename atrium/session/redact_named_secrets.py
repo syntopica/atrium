@@ -32,7 +32,7 @@ def redact_named_secrets(text: str) -> str:
         r"(?:\*\*|\\*[\"'`])?[ \t]*(?P<separator>:=|=>|==|=|:(?!:))(?:\*\*)?[ \t]*"
         r"(?P<quote>\\*[\"'`])?"
     )
-    unquoted = re.compile(r"(?:[^\s\"'`,}\\]|\\(?![nrt\"'\\]))*")
+    unquoted = re.compile(r"(?:[^\s\"'`,}\\]|(?<=\\)[ \t]|\\(?![nrt\"'\\]))*")
     variable = re.compile(f"{UNQUOTED_VALUE_CHARACTER}*")
     line_end = re.compile(r"[ \t]*(?:\r?\Z|\\[rn])")
 

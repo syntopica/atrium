@@ -28,7 +28,12 @@ def send_records(
 
     for batch in batch_items(pending, too_large):
         body = b'{"records":[' + b",".join(encoded for _, encoded in batch) + b"]}"
-        answer = server_request(connection, "POST", "/sync/records", body)
+        try:
+            answer = server_request(connection, "POST", "/sync/records", body)
+        except SyncError as error:
+            if error.status != 409:  # noqa: PLR2004 -- missing source policy
+                raise
+            raise SyncError("the source computer must sync first", error.status) from None
         results = answer.get("results") if isinstance(answer, dict) else None
         if not isinstance(results, dict):
             raise SyncError("the server's answer to the records is not understood")

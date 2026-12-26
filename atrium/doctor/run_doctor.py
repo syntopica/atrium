@@ -10,6 +10,7 @@ from atrium.doctor.entry_point_health import entry_point_health
 from atrium.doctor.finding import Finding
 from atrium.doctor.fts_consistency import fts_consistency
 from atrium.doctor.index_coverage import index_coverage
+from atrium.doctor.instance_resolution import instance_resolution
 from atrium.doctor.prompt_retrieval_health import prompt_retrieval_health
 from atrium.doctor.read_archive_admissions import read_archive_admissions
 from atrium.doctor.record_total_coherence import record_total_coherence
@@ -26,7 +27,7 @@ def run_doctor(
     archive: Path,
     stamp: Path,
     registry: Path,
-    inventory: dict[str, Any] | None = None,
+    inventory: dict[str, Any] | Finding | None = None,
 ) -> list[Finding]:
     """Check the whole chain, cheapest first.
 
@@ -34,13 +35,14 @@ def run_doctor(
     downstream number, so those are answered before anything reads four
     gigabytes to compare identifier sets. The entry points come first of all:
     an index nobody can reach makes every number under it academic.
-    ``inventory`` (`scribe segments-inventory` output) means segment mode: the
+    ``inventory`` (scribe output or a warning) means segment mode: the
     generation check replaces the checks that read the frozen v1 file.
     """
     findings = [
         entry_point_health(),
+        instance_resolution(),
         prompt_retrieval_health(),
-        archive_freshness(archive),
+        archive_freshness(archive, selected_only=inventory is not None),
         refresh_health(stamp),
         # Right after the refresh: a freeze is the usual reason it stopped.
         writer_freeze(freeze_sentinel_path()),
@@ -56,7 +58,11 @@ def run_doctor(
         try:
             findings.append(record_total_coherence(connection))
             findings.append(fts_consistency(connection))
-            findings.append(archive_generation_freshness(connection, inventory))
+            findings.append(
+                inventory
+                if isinstance(inventory, Finding)
+                else archive_generation_freshness(connection, inventory)
+            )
         finally:
             connection.close()
         return findings

@@ -3,6 +3,7 @@
 import hashlib
 
 import pytest
+from initialize_server_data import initialize_server_data
 from server_memory import found, rows
 
 from atrium.server.import_pages import import_pages
@@ -25,7 +26,7 @@ def _page(path, text="The kettle is blue.", provider="brain", role="note"):
 
 
 def _digest(text="The kettle is blue."):
-    return hashlib.sha256(text.encode()).hexdigest()
+    return hashlib.sha256(b"note\0" + text.encode()).hexdigest()
 
 
 def _call(data, function, *args):
@@ -98,6 +99,7 @@ def test_a_symlinked_provider_folder_leads_no_write_outside(data, tmp_path):
 
 
 def test_the_role_of_a_page_survives_a_rebuild_and_follows_a_change(data):
+    initialize_server_data(data)
     _call(data, import_pages, [_page("web.md", role="source")])
     (data / "index.sqlite3").unlink()
     rebuild_index(data)

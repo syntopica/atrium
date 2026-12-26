@@ -12,10 +12,12 @@ def writes_instance(args: Namespace) -> bool:
     """
     if args.command not in WRITER_COMMANDS:
         return False
+    if args.command == "ingest-pages":
+        return not args.list
     if args.command == "synthesize":
         return not args.dry_run
     if args.command == "repair-index":
         return bool(args.apply)
-    if args.command == "rekey-synthesis":
+    if args.command in ("rekey-synthesis", "curate-reproject"):
         return bool(args.apply)
     return True

@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-d79203e8-f51b-4a56-9b80-c2f4cf613ce4",
+  "title": "Make a plain atrium doctor detect segment mode instead of checking the frozen v1 archive",
+  "state": "done",
+  "category": "infrastructure",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-11-27",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Observed 2026-11-27 14:29: plain `atrium doctor` ran the v1 checks (archive-schema, index-coverage, synthesis, synthesis-events) and FAILed synthesis-events with '3 conversations absent', while the refresh's own `doctor --publish --segment-inventory` at 14:26:57 reported all 8 checks ok (status/doctor.json).",
+    "Cause: run_doctor switches to segment mode only when the caller passes --segment-inventory; atrium-refresh decides that with dotfiles/bin/conversation-segment-mode and $STATE/segment-inventory.json. A person running doctor by hand gets the frozen-world comparison run_doctor's own docstring calls false drift, and the sampled FAIL comes and goes between runs (0 absent earlier the same day).",
+    "2026-12-08 design: docs/designs/doctor-segment-mode.md (verified pass included). Confirmed: plain doctor has inventory=None (atrium/commands/run_doctor.py:34) and runs 11 checks against v1 (atrium/doctor/run_doctor.py:63-76); with --segment-inventory it runs 8 (:55-62) and skips synthesis and synthesis-events. No Python detector exists; the only one is dotfiles bin/conversation-segment-mode:20-30. Gotcha for the new detector: a relative ROCKET_AGENTS_CONVERSATION_STATE makes the shell exit 2 (read as v1 by atrium-refresh:62) while atrium/state/freeze_sentinel_path.py:20-23 falls back to the default directory; segment_mode_path must return None for a relative override. Owner decision inside the doc: whether segment mode should keep any synthesis registry check."
+  ],
+  "done_when": [
+    "atrium doctor with no flags uses the segment inventory when segment mode is on, with a test, and prints the same checks as status/doctor.json"
+  ],
+  "closed": "2026-12-26",
+  "result": "Make a plain atrium doctor detect segment mode instead of checking the frozen v1 archive",
+  "evidence": [
+    "Automatic generation detection selects segment inventory without consulting a frozen archive. Missing or invalid inventory warns. Segment and doctor checks passed in the 83-test rerun."
+  ]
+}

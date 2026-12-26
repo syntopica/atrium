@@ -58,6 +58,14 @@ Build an explicit deep mode, never part of the hook:
 4. Agents call it when `atrium_context` comes back weak or for questions phrased without the note's vocabulary.
 5. Gate before any default use: rerun on the full 85 + 88 sets and on a fresh, blinded question set; record latency p50/p95 and failure rate.
 
-Open questions: whether conversations (not only notes) need a tree of their own; whether a two-level `brain/index.md` with an H2 map per page gives part of the gain for free (the index-first-try pilot missed the Redis question only because the answer sat under an H2 of `projects/nubenode-ops.md`).
+Open questions: whether conversations (not only notes) need a tree of their own; whether a two-level `brain/index.md` with an H2 map per page gives part of the gain for free (the index-first-try pilot missed the Redis question only because the answer sat under an H2 of `projects/sample-ops.md`).
 
 The experiment scripts (`export.py`, `variants.py`, `embed.py`, `evaluate.py`, `nav.py`, `nav2.py`) and per-question outputs are in `~/p/wiki/atrium/evaluations/pageindex-2026-11-12/`, which is local only (ignored by the wiki repository).
+
+## Opt-in navigation
+
+Run `atrium navigate "How does the cache expire?" --provider agy --json` to route one question. The command sends the redacted question and a catalogue of curated page paths, titles and summaries to the configured agy CLI. A second request sends the outlines of up to six shortlisted pages. Both requests consume provider quota. The CLI uses the repository's current agy model. To choose another available model for `--thorough`, set `ATRIUM_NAVIGATE_THOROUGH_MODEL`. The Flash model in the historical comparison is no longer the default.
+
+The local MCP server exposes `atrium_navigate` with `query`, `provider`, optional `project` and optional `thorough`. The operator must set `ATRIUM_NAVIGATE_PROVIDER=agy` in the server environment and the caller must explicitly select `provider="agy"`. Neither the prompt hook nor ordinary retrieval invokes this tool. The project name provides a ranking hint across shared curated pages.
+
+Only indexed notes enter the tree. The process caches it until the SQLite database or its write-ahead log changes. Selections must refer to listed pages and their numbered sections. Excerpts come from the index. An empty second ranking retains the first ranking. The full 85- and 88-question sets and a fresh blinded set remain required before considering any automatic use.

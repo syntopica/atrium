@@ -2,6 +2,7 @@
 
 import dataclasses
 import sqlite3
+import time
 
 from atrium.context.context_scope import context_scope
 from atrium.retrieve.conjunctive_expression import conjunctive_expression
@@ -31,6 +32,7 @@ def lexical_hits(  # noqa: PLR0913 -- shared scope and lane contract
     curated: bool,
     workspace: str | None = None,
     exhausted: set[str] | None = None,
+    deadline: float | None = None,
 ) -> list[Hit]:
     """Use existing lexical token rules with a role filter inside the query."""
     table = "substrings" if lane == "substring" else "words"
@@ -65,6 +67,8 @@ def lexical_hits(  # noqa: PLR0913 -- shared scope and lane contract
     conjunction = "" if lane == "substring" else conjunctive_expression(query)
     passes = ((conjunction, _NARROW_BUDGET, False), (match, _BROAD_BUDGET, True))
     for candidate, milliseconds, broad in passes:
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         if not candidate or len(found) >= limit:
             continue
         expression = candidate
@@ -84,5 +88,6 @@ def lexical_hits(  # noqa: PLR0913 -- shared scope and lane contract
             milliseconds,
             accept,
             exhausted,
+            deadline=deadline,
         )
     return [dataclasses.replace(hit, lane=table) for hit in found]

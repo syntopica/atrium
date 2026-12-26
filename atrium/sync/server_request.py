@@ -10,6 +10,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 from atrium.sync.connection import Connection
 from atrium.sync.refuse_redirect import RefuseRedirect
+from atrium.sync.request_limit_mib import request_limit_mib
 from atrium.sync.sync_error import SyncError
 
 
@@ -26,8 +27,9 @@ def server_request(connection: Connection, method: str, path: str, body: Any = N
     if not re.fullmatch(r"[A-Za-z0-9._~+/=-]{1,512}", connection.key):
         raise SyncError("the key has characters or a length no key has")
     data = body if isinstance(body, bytes | None) else json.dumps(body).encode()
-    if data is not None and len(data) > 4 * 1024 * 1024:
-        raise SyncError(f"the request for {path} is over the server's 4 MiB limit")
+    limit = request_limit_mib(method, path)
+    if data is not None and len(data) > limit * 1024 * 1024:
+        raise SyncError(f"the request for {path} is over the server's {limit} MiB limit")
     handlers: list[Any] = [RefuseRedirect()]
     if urlsplit(connection.url).scheme == "http":
         handlers.append(ProxyHandler({}))  # plain HTTP is for this machine, never for a proxy

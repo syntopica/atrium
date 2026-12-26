@@ -1,6 +1,5 @@
 """Compare the source's full list of pages with the ones the server holds."""
 
-import hashlib
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -12,6 +11,7 @@ from atrium.server.mark_pending import mark_pending
 from atrium.server.page_files import page_files
 from atrium.server.valid_page_path import valid_page_path
 from atrium.server.valid_provider_name import valid_provider_name
+from atrium.sync.page_digest import page_digest
 
 
 def list_pages(
@@ -37,7 +37,13 @@ def list_pages(
             for name, digest in listed.items()
             if valid_provider_name(name.partition("/")[0])
             and valid_page_path(name.partition("/")[2])
-            and digest
-            not in {hashlib.sha256(f.read_bytes()).hexdigest() for f in held.get(name, [])}
+            and (
+                len(held.get(name, [])) != 1
+                or digest
+                != page_digest(
+                    held[name][0].relative_to(data / "pages").parts[1],
+                    held[name][0].read_bytes(),
+                )
+            )
         ]
     return {"wanted": wanted, "removed": removed}

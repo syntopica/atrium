@@ -8,7 +8,7 @@ from atrium.server.publish_bytes_atomically import publish_bytes_atomically
 
 
 def apply_when_changed(
-    data: Path, name: str, files: list[Path], work: Callable[[Path], None]
+    data: Path, name: str, files: list[Path], work: Callable[[Path], int | None]
 ) -> None:
     """Call ``work(data)`` and record what it applied in ``applied-<name>``.
 
@@ -23,5 +23,7 @@ def apply_when_changed(
     applied = data / f"applied-{name}"
     if applied.exists() and applied.read_bytes() == digest:
         return
-    work(data)
+    if work(data):
+        # A rebuild can publish the readable records while reporting damaged files.
+        raise OSError("the pass set damaged records aside")
     publish_bytes_atomically(data, applied, digest)

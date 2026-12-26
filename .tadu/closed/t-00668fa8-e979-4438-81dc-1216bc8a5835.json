@@ -1,0 +1,32 @@
+{
+  "tadu": 2,
+  "id": "t-00668fa8-e979-4438-81dc-1216bc8a5835",
+  "title": "Refuse ingest --partial when the slice generationId differs from the index archive_generation, and let atrium-refresh fall back to a full ingest",
+  "state": "done",
+  "category": "ingest-store",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-14d56d99-44e1-4e2d-ba8f-b5c491d363b6"
+  ],
+  "notes": [
+    "Observation (2026-12-08, read-only review, verified twice): atrium/commands/run_ingest.py:100-108 never compares the pending slice's generationId with the stored archive_generation before writing; tests/test_scribe_segment_contract.py:92-96 pins a one-conversation index as the result of a partial into an empty index. The dotfiles atrium-refresh (lines 216-221) picks partial vs full from the shell file segment-generation, not from the index.",
+    "Failure path (inferred, not run): index rebuilt empty while the shell file survives -> next refresh runs a partial -> ack-pending clears scribe's pending set -> index stays a subset with no error.",
+    "Constraint: any nonzero ingest exit fails the whole refresh (atrium-refresh set -eu line 21, fail trap 140-150), and exit codes 1-4 are taken (3 erase gate atrium/cli.py:29; 4 WAL incomplete run_compact.py:54, run_erase.py:119). Use a new code (5) and land the dotfiles fallback with or before the guard.",
+    "Design: docs/designs/archive-v2-writer-cursor.md. Smallest next step: add the guard in run_ingest inside the existing transaction, plus one test for mismatch and one for match."
+  ],
+  "done_when": [
+    "A partial slice with a foreign generationId exits with the new code and writes nothing; atrium-refresh then runs a full ingest; contract test updated."
+  ],
+  "closed": "2026-12-26",
+  "result": "Refuse ingest --partial when the slice generationId differs from the index archive_generation, and let atrium-refresh fall back to a full ingest",
+  "evidence": [
+    "Foreign and missing generation probes exit 5 without changes. Dotfiles b413475 exercises fallback, failure and acknowledgment order in six synthetic scenarios."
+  ]
+}

@@ -17,6 +17,8 @@ def add_server_parser(subcommands: SubParsers) -> None:
     init.add_argument("--socket", help="Listen on this Unix socket")
     init.add_argument("--threads", type=int, default=4)
     init.add_argument("--words-only", action="store_true", help="Load no models")
+    check = actions.add_parser("check", help="Report host capacity and sync receipts")
+    check.add_argument("--json", action="store_true")
     start = actions.add_parser("start", help="Serve the folder until stopped")
     rebuild = actions.add_parser(
         "rebuild", help="Build the index again from the folder; a running server keeps answering"
@@ -32,5 +34,5 @@ def add_server_parser(subcommands: SubParsers) -> None:
     listing = key_actions.add_parser("list", help="Active keys and their last use")
     revoke = key_actions.add_parser("revoke", help="Withdraw a key")
     revoke.add_argument("name")
-    for leaf in (init, start, rebuild, add, listing, revoke):
+    for leaf in (init, check, start, rebuild, add, listing, revoke):
         leaf.add_argument("--data", type=Path, default=Path.home() / ".atrium-server")

@@ -1,6 +1,6 @@
 # Context serving under load: why answers degrade
 
-Date: 2026-12-08. Read-only review of the `atrium context` serving path. Revised by an adversarial verification pass that was cut off by an account usage limit before it finished (see section 9): section 3, sections 2.1-2.8 where marked, and H1-H3 carry its verdicts; H4-H8 and sections 5-7 are first-pass text only. Where a verified passage and an unverified one disagree, the verified one wins. Every rate below carries its n; a rate on n under 30 is weak evidence.
+Date: 2026-12-08. Sections 1–9 preserve the original read-only review and its partial verification. Section 10 completes the code review on 2026-12-26 and supersedes earlier conclusions where they differ. Every rate below carries its n. A rate on n under 30 is weak evidence.
 
 ## 1. Scope and method
 
@@ -10,7 +10,7 @@ Method. Read-only. I read source with line numbers, the three backlog items name
 
 Convention. `docs/` has `designs`, `evaluations`, `plans`, `studies` and `superpowers`, and no reviews or audits folder. `docs/reviews/` is new, as requested.
 
-How to read claims. "The code does X" is something I read at the cited line. "I infer X" is reasoning that a measurement should confirm. Every `path:line` below was read in this session. Paths are relative to `/Users/cristiandeluxe/p/atrium` unless they start with `~`.
+How to read claims. "The code does X" is something I read at the cited line. "I infer X" is reasoning that a measurement should confirm. Every `path:line` below was read in this session. Paths are relative to `~/p/atrium` unless they start with `~`.
 
 Machine state when I looked (21:42 local, read-only `uptime`, `ps`, `sysctl`):
 
@@ -319,3 +319,18 @@ A second, adversarial pass re-derived the log statistics independently and attac
 
 Not re-verified (first-pass text, treat as unconfirmed): H4-H8, section 5 (ruled out), section 6, and the citations and next steps in section 7 except where annotated. Finding 3 (stop the plugin retry on `context_service_timeout`) was independently confirmed by the verification of the design document `docs/designs/context-timeout-step-capture.md` and is in the backlog; finding 1 is the open step of the timeout-capture backlog item. The remaining findings wait on a completed pass, recorded as one backlog item.
 
+## 10. Verification completed on 2026-12-26
+
+This pass checked the mechanisms and the proposed changes against the working tree. It used synthetic requests and did not repeat the live load or log study. The historical rates in section 3 remain observations from that window.
+
+| Hypothesis | Finding and evidence |
+| --- | --- |
+| H4 | Repeated work confirmed. The embedder takes the question with a 2,048-token ceiling. Scoring one pair at a time used to repeat the query cap for every pair. `CrossEncoder.score` now reuses the capped query within a thread for the same query and deadline. This leaves both token limits and scoring order unchanged. The effect of query length on live timeouts is still unknown. |
+| H5 | Missing events cannot establish how many processes were killed. `run_context_cli` starts its clock after imports, and invalid projects can exit before a query event. The service now records start and end under the same request ID, including broken pipes. A process killed before contacting the service remains outside that measurement. |
+| H6 | The repeated scan was real. `retirement_chunks.sql` tests note text, and `linked_hits` still follows bounded targets. `RetirementCache.read` reuses a snapshot only while the note generation matches. Legacy stores bypass caching. Deadlines now carry through retrieval, including progress checks in `ranked_hits`. A blocking native call can still overrun. |
+| H7 | The two read-only opens in `live_dense_generation` and `context_from_index` are real. WAL permits concurrent readers but cannot rule out every lock wait, page fault or disk stall. No paging evidence was collected. `context_hits` now requests the candidate limit for dense-only retrieval and retains fusion depth for hybrid retrieval. |
+| H8 | A missing service or explicit error can still cause a cold scan. A timeout does not retry in-process. `serve_context` now binds before matrix and model preparation, so clients can wait within their existing budget while the service starts. A queued request carries its original deadline. |
+
+Section 5 overstates several exclusions. Models and the matrix are resident on the normal service path. Dense-only retrieval avoids lexical work while vectors are present and the model works. Missing vectors and model failures can route to words. A stale matrix can serve during a rebuild. A partial rerank preserves a scored prefix, which alone cannot establish answer quality. Completed answers cannot exclude failed requests, and validation of vectors cannot rule out model-loader errors. The evidence still gives no reason to change fusion weights or runtime thread settings.
+
+Findings 1 and 2 share the timeout capture work. Findings 5 and 7–10 were recorded separately and covered by `tests/test_context_work_limits.py`, `tests/test_context_timeout_trace.py` and `tests/test_context_retirement_cache.py`. The timing test delays a single curated pass beyond the client wait and checks that the journal retains the pass, reports a dropped reply and skips history. It proves attribution under a controlled delay. It does not identify the cause of the historical incident.

@@ -49,7 +49,7 @@ def run_status(  # noqa: PLR0913 -- the CLI surface: each argument is one flag
     providers = connection.execute(load_sql("status/provider_counts_by_size")).fetchall()
     build = dict(connection.execute(load_sql("store/read_build_metadata")))
     freshness = [
-        archive_freshness(archive),
+        archive_freshness(archive, selected_only=True),
         refresh_health(stamp),
         writer_freeze(freeze_sentinel_path()),
         newest_content_gap(connection),
@@ -69,6 +69,10 @@ def run_status(  # noqa: PLR0913 -- the CLI surface: each argument is one flag
             registry if registry is not None else default_registry(),
             time.time(),
         )
+    if document is not None and project_memory is not None:
+        document["coverage"] = {
+            key: project_memory[key] for key in ("floor", "projects", "covered")
+        }
     if publish is not None and document is not None:
         publish_json_atomically(status_file(publish, "refresh"), document)
     connection.close()

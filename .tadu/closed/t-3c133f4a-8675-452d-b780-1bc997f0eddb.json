@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-3c133f4a-8675-452d-b780-1bc997f0eddb",
+  "title": "Tokenize the query once per reranking pass",
+  "state": "done",
+  "category": "backend",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-9fa12731-4797-46f9-9d42-bc73ce357e5d"
+  ],
+  "notes": [
+    "score_until_deadline calls CrossEncoder.score for each hit and cap_query_tokens runs each time. Reuse prepared queries with a regression test."
+  ],
+  "closed": "2026-12-26",
+  "result": "Tokenize the query once per reranking pass",
+  "evidence": [
+    "The prepared query is reused during a ranking pass. Context work-limit and partial rerank tests passed."
+  ]
+}

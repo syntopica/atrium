@@ -156,3 +156,41 @@ def test_a_rare_stratum_is_split_like_every_other(tmp_path: Path) -> None:
     working, holdout = sampled_candidates(ledger, 500, 100)
     assert sum(1 for record in working if record["episodes"] > 1) >= 6
     assert sum(1 for record in holdout if record["episodes"] > 1) <= 4
+
+
+@pytest.mark.parametrize(
+    "workspace",
+    [
+        "[HOME]/p/demo/.claude/worktrees/branch/src",
+        "[HOME]/p/demo.worktrees/branch",
+        "[HOME]/orca/workspaces/demo/branch",
+        "[HOME]/.codex/worktrees/1234/demo",
+    ],
+)
+def test_a_worktree_claim_names_the_project_not_the_branch(workspace):
+    assert project_of_workspace(workspace) == "demo"
+
+
+def test_repeated_extraction_keeps_the_same_holdout_out_of_claims(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from atrium.curate import run_curate_extract_cli as extract
+
+    monkeypatch.setenv("ATRIUM_STATE", str(tmp_path))
+    directory = tmp_path / "curation"
+    directory.mkdir()
+    ledger = directory / "candidates.jsonl"
+    candidates = [_candidate(i) for i in range(250)]
+    _ledger(ledger, candidates)
+    monkeypatch.setattr(
+        extract, "extracted_claim", lambda record, **kwargs: SimpleNamespace(as_json=lambda: record)
+    )
+    assert extract.run_curate_extract_cli(20, 0) == 0
+    assert extract.run_curate_extract_cli(40, 10) == 0
+    holdout = directory / "holdout.jsonl"
+    held = holdout.read_bytes()
+    assert len(held.splitlines()) == 10
+    _ledger(ledger, candidates + [_candidate(i, "2026-10") for i in range(250, 500)])
+    assert extract.run_curate_extract_cli(150, 10) == 0
+    assert holdout.read_bytes() == held
+    assert not done_claim_ids(directory / "claims.jsonl") & done_claim_ids(holdout)

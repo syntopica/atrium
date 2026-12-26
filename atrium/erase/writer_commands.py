@@ -6,6 +6,7 @@
 WRITER_COMMANDS = (
     "ingest",
     "ingest-notes",
+    "ingest-pages",
     "embed",
     "prepare-context",
     "synthesize",
@@ -15,6 +16,7 @@ WRITER_COMMANDS = (
     "rekey-synthesis",
     "curate-screen",
     "curate-extract",
+    "curate-reproject",
     "curate-cluster",
     "curate-neighbours",
     "curate-publishable",

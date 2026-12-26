@@ -1,8 +1,8 @@
 # Default instance: an installed atrium finds its instance without help from the caller
 
-Status: proposal, 2026-12-08. Nothing here is implemented and no check has been
-run; the machine was CPU-saturated, so every claim comes from reading code and
-files, and every acceptance check is marked "not run".
+Status: implemented locally and tested with synthetic instances, 2026-12-26.
+The original diagnosis and design below describe the pre-change baseline.
+See the implementation outline for the delivered behavior and checks.
 
 Backlog item: "Give an installed atrium a default instance that does not depend
 on the caller environment" (`t-f3025c76-8970-4976-9b42-9cf4da49eb37`, type bug,
@@ -115,7 +115,7 @@ instance but have their own, different, fallbacks:
   and sets nothing (`bin/atrium:5-6`).
 - The `syntopica schedule` LaunchAgents set `SYNTOPICA_DATA` explicitly for the
   refresh and the context service
-  (`/Users/cristiandeluxe/p/syntopica/syntopica/launch_agents.py:23,33`).
+  (`~/p/syntopica/syntopica/launch_agents.py:23,33`).
 - The Stop hook finds `atrium` on PATH and runs `atrium session-stop` with the
   inherited environment (`hooks/claude-code/stop-record-episode.sh:9-14`); the
   README registers it with an inline `SYNTOPICA_DATA=/path/to/instance` prefix
@@ -155,7 +155,7 @@ instance but have their own, different, fallbacks:
 ### What I observed on the hub Mac today (2026-12-08)
 
 - `~/.local/bin/atrium` is a symlink to
-  `/Users/cristiandeluxe/p/dotfiles/bin/atrium/atrium` (readlink), a script whose
+  `~/p/dotfiles/bin/atrium/atrium` (readlink), a script whose
   header says "The instance is pinned here so a call from any directory serves
   the wiki's state; the engine would otherwise fall back to ~/.atrium outside an
   instance" and which defaults `SYNTOPICA_DATA` to `$HOME/p/wiki` (line 11).
@@ -170,7 +170,7 @@ instance but have their own, different, fallbacks:
   `com.cristian.atrium-context.plist`). A search of those two and the synthesis plist for `SYNTOPICA` found no
   match, and the context one runs `exec $HOME/.local/bin/atrium serve-context`
   (line 11). They depend on that wrapper (or on the dotfiles script's own default
-  at `/Users/cristiandeluxe/p/dotfiles/bin/atrium/atrium-refresh:34`), not on the
+  at `~/p/dotfiles/bin/atrium/atrium-refresh:34`), not on the
   plist environment, which is what the backlog says the office Mac had
   ("LaunchAgents already carried the variable"). This Mac would break the same
   way the office Mac did if the wrapper were replaced.
@@ -188,7 +188,7 @@ instance but have their own, different, fallbacks:
   eight minutes (12:09:09 to 12:17:09 UTC): `mcp.context` 30, `cli.recall` 20,
   `cli.search` 10, and `last-refresh` was written 0.05 s after the last one. The
   round counts, the bursts on two days and the repository's last commit at
-  13:15:53 today all point at the test suite run from `/Users/cristiandeluxe/p/atrium`:
+  13:15:53 today all point at the test suite run from `~/p/atrium`:
   `tests/conftest.py` isolates only `ROCKET_AGENTS_CONVERSATION_STATE`, many
   tests call `main(...)` without setting `ATRIUM_STATE` or `SYNTOPICA_DATA` (for
   example `test_noop_refresh.py`, `test_note_ingest.py`, `test_embed_progress.py`
@@ -197,7 +197,7 @@ instance but have their own, different, fallbacks:
   `~/.atrium`. `run_command.py:49-59` stamps `last-refresh` after every
   `ingest-notes`. Real entry points were checked by reading and look ruled out:
   the Claude Code MCP registrations in `~/.claude.json` and
-  `~/.claude-favish/.claude.json` and the Codex one in `~/.codex/config.toml`
+  `~/.claude-<profile>/.claude.json` and the Codex one in `~/.codex/config.toml`
   carry `SYNTOPICA_DATA`; the SessionStart recall hook, the prompt hook and the
   plugin call `atrium` on PATH, which is the pinning wrapper here; the Stop hook is
   registered with an inline `SYNTOPICA_DATA` (`~/.claude/settings.json:218`);
@@ -405,7 +405,7 @@ the file reader.
 
 ## Acceptance checks
 
-All "not run".
+Original checklist from 2026-12-08. See the current results below.
 
 1. Unit, precedence (`tests/test_default_instance.py`): with a temp home holding
    the file naming a temp instance, `state_directory({}, cwd=<non-instance git
@@ -486,4 +486,14 @@ hooks' environment; whether the Claude Code mod passes its full environment to
 `$.process.run`; `~/.claude/hooks/atrium-refresh-on-session-end.sh`; whether
 `uv tool upgrade` would overwrite a symlinked `~/.local/bin/atrium`.
 
-Incomplete: the "Implementation outline and tests affected" section (existing tests that pin current behaviour, new tests, ordered file-by-file changes, callers) was not written; the pass that would have added it stopped on an account usage limit before editing this file. Write it before implementation starts.
+## Implementation outline and tests affected
+
+1. Set a temporary home before test collection in `tests/conftest.py`. The MCP adapter chooses its index at import. Clear inherited state, instance and index overrides. Use a fresh home per test so a default file never leaks to the next test. Preserve the existing writer isolation and server fixture.
+2. Keep the existing precedence tests in `test_state_directory.py`, `test_archive_path.py` and the forget ledger tests. Add a validated file reader and a single resolver returning the instance with its origin. Pass the optional home through all three callers and use the same resolver for context metadata.
+3. Exercise an ordinary Git checkout, conflicting overrides, malformed files, local config overrides, the legacy fallback and a synthetic pending checkpoint. Run the existing record-session and context tests. Document the install command and check the environment-free default in doctor. Doctor's existing severities are ok, warn and broken, so intentional differences use ok with code `instance_differs`.
+4. The following test modules call `main()` without either state variable in the module source. Include all nine in isolation checks: `test_index_consistency`, `test_third_party_origin`, `test_note_ingest`, `test_noop_refresh`, `test_admission_breakdown`, `test_embed_progress`, `test_context_indexes`, `test_status_staleness` and `test_reconciliation_sweep`. Keep the old machine's index untouched. An isolated reproduction establishes the write path, not who wrote the original files.
+
+
+## Local validation, 2026-12-26
+
+`pytest -q tests/test_{default_instance,instance_resolution,instance_precedence,invalid_instance_pointer,state_isolation,state_directory,archive_path,record_session}.py` covers the default file, precedence, archive, forget ledger, diagnostic findings, a synthetic checkpoint and CLI context in another repository. The source of a valid pointer appears as `via: default_file`, preserving the existing configuration status. The doctor warns on a legacy-only machine and reports a broken default when an instance was selected but an unrelated caller would miss it. Real installations and live data were left alone. No wrapper removal, tool upgrade or cross-machine test was performed.

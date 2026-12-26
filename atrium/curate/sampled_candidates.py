@@ -11,7 +11,7 @@ from atrium.curate.stratum_quotas import stratum_quotas
 
 
 def sampled_candidates(
-    path: Path, size: int, holdout: int
+    path: Path, size: int, holdout: int, *, exclude: set[str] | None = None
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return ``(working, holdout)`` samples, disjoint and deterministic.
 
@@ -26,6 +26,9 @@ def sampled_candidates(
         offset = 0
         for line in handle:
             record = json.loads(line)
+            if exclude and record["candidate_id"] in exclude:
+                offset += len(line)
+                continue
             index.setdefault(candidate_stratum(record), []).append(
                 (sample_rank(record["candidate_id"]), offset)
             )

@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-378e3d4d-3f41-4e59-a9fe-8c48debe3dc2",
+  "title": "Rebuild the dense matrix when its saved file is cut short, instead of failing to start",
+  "state": "done",
+  "category": "durability",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/context/load_dense_matrix.py:26 promises None for an unreadable file but catches only OSError, ValueError and KeyError. numpy raises zipfile.BadZipFile for a truncated `.npz` and EOFError for an empty one; neither is a subclass of those.",
+    "Reproduced with save_dense_matrix output cut in half (BadZipFile) and emptied (EOFError); a file of unrelated bytes does return None. DenseMatrixHolder.prepare (atrium/serve/dense_matrix_holder.py:35) does not catch it either, so `atrium serve-context` ends before it can rebuild the file, and every restart ends the same way until someone deletes `dense-matrix.npz`.",
+    "The save is atomic and synced, so this needs disk damage or an outside truncation; the file has not been seen damaged.",
+    "Smallest next step: add zipfile.BadZipFile and EOFError to the except clause."
+  ],
+  "done_when": [
+    "A test loads a truncated and an empty file and gets None."
+  ],
+  "closed": "2026-12-26",
+  "result": "Rebuild the dense matrix when its saved file is cut short, instead of failing to start",
+  "evidence": [
+    "Both truncated and empty matrices return None for rebuild. Reproduced before fixes and verified in 43 passing dense_matrix, scribe_segment_contract, erasure_tail and workspace_aliases tests."
+  ]
+}

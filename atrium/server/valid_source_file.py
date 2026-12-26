@@ -17,8 +17,11 @@ def valid_source_file(name: str, content: bytes) -> bool:
         events = [json.loads(line) for line in text.split("\n") if line]
         if not all(isinstance(event, dict) for event in events):
             return False
-        return name == "review" or all(
-            isinstance(event.get("record_id"), str) and isinstance(event.get("event"), str)
+        allowed = ("accept", "withdraw") if name == "review" else ("forget", "restore")
+        return all(
+            isinstance(event.get("record_id"), str)
+            and event.get("event") in allowed
+            and bool(event["record_id"])
             for event in events
         )
     except (ValueError, KeyError, TypeError, RecursionError):

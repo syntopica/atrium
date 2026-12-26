@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from atrium.synthesize.output_items import output_items
+
 
 def record_facts(record: dict[str, Any]) -> list[str]:
     """Return the record's facts as a list of strings.
@@ -12,8 +14,4 @@ def record_facts(record: dict[str, Any]) -> list[str]:
     ``too_short``, nearly all single letters, which is what exposed it.
     """
     facts = (record.get("output") or {}).get("facts")
-    if isinstance(facts, str):
-        return [facts]
-    if not isinstance(facts, list):
-        return []
-    return [fact for fact in facts if isinstance(fact, str)]
+    return output_items(facts)

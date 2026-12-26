@@ -77,6 +77,12 @@ def test_records_are_asked_for_sent_and_found(call, data):
     digests = {"digests": {record.job_key: record_digest(record)}}
     assert call("POST", "/sync/have", "other", json=digests).json() == {"wanted": [record.job_key]}
 
+    for name in ("forget", "excluded"):
+        assert (
+            call("POST", "/sync/records", "other", json={"records": [asdict(record)]}).status_code
+            == 409
+        )
+        assert call("PUT", f"/sync/files/{name}", content=b"").status_code == 204
     sent = call("POST", "/sync/records", "other", json={"records": [asdict(record), 5]})
 
     assert sent.json() == {"results": {record.job_key: "stored", "": "invalid"}}

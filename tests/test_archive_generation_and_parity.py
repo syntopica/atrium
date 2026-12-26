@@ -44,7 +44,7 @@ def test_a_full_ingest_records_its_generation_and_a_slice_does_not(state):
     main(["--index", str(index), "ingest", str(MATERIALIZED)])
     current = {"generationId": TARGET, "pendingDeliveries": 0}
     assert _generation_check(index, current).code == "archive_generation_current"
-    main(["--index", str(index), "ingest", "--partial", str(SLICE)])
+    assert main(["--index", str(index), "ingest", "--partial", str(SLICE)]) == 5
     assert _generation_check(index, current).code == "archive_generation_current"
     pending = {"generationId": TARGET, "pendingDeliveries": 2}
     assert _generation_check(index, pending).code == "archive_deliveries_pending"

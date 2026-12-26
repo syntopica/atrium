@@ -16,16 +16,16 @@ from atrium.commands.run_parity import run_parity
 from atrium.commands.run_recall import run_recall
 from atrium.commands.run_rekey_synthesis import run_rekey_synthesis
 from atrium.commands.run_repair_index import run_repair_index
-from atrium.commands.run_search import run_search
+from atrium.commands.run_retrieval_command import run_retrieval_command
 from atrium.commands.run_status_command import run_status_command
 from atrium.commands.run_synthesize import run_synthesize
-from atrium.commands.search_lane import search_lane
+from atrium.forget.forget_selection import ForgetSelection
 from atrium.state.record_refresh import record_refresh
 from atrium.synthesize.default_registry import default_registry
 from atrium.telemetry.append_lane_event import append_lane_event
 
 
-def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand; a dispatch table would hide the arg wiring this makes greppable, and the parser it dispatches on stays flat in cli_parser/build_parser.py
+def run_command(  # noqa: PLR0911, PLR0912 -- one return per subcommand; a dispatch table would hide the arg wiring this makes greppable, and the parser it dispatches on stays flat in cli_parser/build_parser.py
     args: Namespace, parser: ArgumentParser, state: Path, refresh_stamp: Path, archive: Path
 ) -> int:
     """Run the subcommand ``args`` names; the adapters wrap this, never each other."""
@@ -44,6 +44,10 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
         if ingested == 0:
             record_refresh(refresh_stamp)
         return ingested
+    if args.command == "ingest-pages":
+        from atrium.commands.run_ingest_pages import run_ingest_pages
+
+        return run_ingest_pages(args, refresh_stamp)
     if args.command == "ingest-notes":
         ingested = run_ingest_notes(
             args.index,
@@ -73,6 +77,10 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
         )
     if args.command == "ingest-synthesis":
         return run_ingest_synthesis(args.index)
+    if args.command == "curate-reproject":
+        from atrium.curate.run_curate_reproject_cli import run_curate_reproject_cli
+
+        return run_curate_reproject_cli(args.index, apply=args.apply)
     if args.command.startswith("curate-"):
         return run_curate_command(args)
     if args.command == "session-stop":
@@ -98,7 +106,10 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
         return run_repair_index(args.index, state, apply=args.apply)
     if args.command == "forget":
         return run_forget(
-            args.index, state, restore=args.restore, apply=args.apply, echoes=args.echoes
+            args.index,
+            state,
+            ForgetSelection(args.restore, args.echoes, args.materialized),
+            apply=args.apply,
         )
     if args.command == "rekey-synthesis":
         return run_rekey_synthesis(apply=args.apply, repair=args.repair, archive=args.archive)
@@ -113,28 +124,8 @@ def run_command(  # noqa: PLR0911, PLR0912, PLR0915 -- one return per subcommand
             publish=args.publish,
             inventory=args.segment_inventory,
         )
-    if args.command == "search":
-        lane = search_lane(args)
-        append_lane_event(state, "cli.search", lane)
-        return run_search(args.index, args.query, args.limit, lane, args.project)
-    if args.command == "prepare-context":
-        from atrium.context.prepare_context_cli import prepare_context_cli
-
-        return prepare_context_cli(args.index)
-    if args.command == "context":
-        from atrium.context.run_context_cli import run_context_cli
-
-        try:
-            append_lane_event(state, "cli.context", args.lane)
-            return run_context_cli(
-                args.index, args.query, args.project, args.limit, args.max_chars, args.lane, state
-            )
-        except ValueError as error:
-            parser.error(str(error))
-    if args.command == "serve-context":
-        from atrium.serve.serve_context import serve_context
-
-        return serve_context(args.index, state, args.interval)
+    if args.command in {"search", "navigate", "prepare-context", "context", "serve-context"}:
+        return run_retrieval_command(args, parser, state)
     if args.command == "server":
         from atrium.commands.run_server import run_server
 

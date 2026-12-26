@@ -18,4 +18,4 @@ def revoke_key(data: Path, name: str) -> None:
         if all(k.name != name for k in read_keys(data).values()):
             raise ValueError(f"no active key is named {name!r}")
         event = {"event": "revoke", "name": name, "at": datetime.now(UTC).isoformat()}
-        append_ledger(data / "keys.jsonl", [event])
+        append_ledger(data / "keys.jsonl", [event], validated_tail=True)

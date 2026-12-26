@@ -9,6 +9,8 @@ from atrium.session.find_pending_checkpoint import find_pending_checkpoint
 from atrium.session.is_scratch_path import is_scratch_path
 from atrium.session.record_outcome import RecordOutcome
 from atrium.session.write_session_state import write_session_state
+from atrium.state.instance_directory import instance_directory
+from atrium.state.state_directory import state_directory
 
 
 def resolve_pending_checkpoint(
@@ -24,7 +26,12 @@ def resolve_pending_checkpoint(
         return RecordOutcome(3, stderr="session recording is disabled in this environment")
     found = find_pending_checkpoint(checkpoint_id, environ)
     if found is None:
-        return RecordOutcome(3, stderr=f"no pending checkpoint {checkpoint_id!r}")
+        state_root = state_directory(environ)
+        source = "explicit state" if environ.get("ATRIUM_STATE") else instance_directory(environ)
+        return RecordOutcome(
+            3,
+            stderr=f"no pending checkpoint {checkpoint_id!r} under {state_root} (instance: {source or 'none'})",
+        )
     state_path, state = found
     pending = state["pending"]
     transcript = Path(str(state.get("transcript_path") or ""))

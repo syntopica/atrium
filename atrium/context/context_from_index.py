@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from atrium.context.context_embedder import ContextEmbedder
     from atrium.context.context_reranker import ContextReranker
     from atrium.context.dense_matrix import DenseMatrix
+    from atrium.context.retirement_cache import RetirementCache
 
 
 def context_from_index(  # noqa: PLR0913 -- shared adapter contract
@@ -29,6 +30,8 @@ def context_from_index(  # noqa: PLR0913 -- shared adapter contract
     dense_matrix: "DenseMatrix | None" = None,
     reranker: "ContextReranker | None" = None,
     workspace: str | None = None,
+    deadline: float | None = None,
+    retirement_cache: "RetirementCache | None" = None,
 ) -> dict[str, Any]:
     """Turn an unavailable store into explicit structured degradation."""
     validate_request(query, limit, max_chars, lane)
@@ -54,6 +57,8 @@ def context_from_index(  # noqa: PLR0913 -- shared adapter contract
             dense_matrix=dense_matrix,
             reranker=reranker,
             workspace=workspace,
+            deadline=deadline,
+            retirement_cache=retirement_cache,
         )
         # The directory holding the path, not the file's target: the index may be
         # a link from the state directory to a cache volume.

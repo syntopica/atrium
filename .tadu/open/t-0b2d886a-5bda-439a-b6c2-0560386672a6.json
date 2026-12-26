@@ -3,7 +3,7 @@
   "id": "t-0b2d886a-5bda-439a-b6c2-0560386672a6",
   "title": "Owner drops the Backblaze exclusion rule for the archive backup (backup now leaves the synced tree); Mac mini dotfiles pull pending",
   "state": "pending",
-  "category": "general",
+  "category": "infrastructure",
   "type": "feature",
   "priority": "normal",
   "kind": "waiting",

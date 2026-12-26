@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-fadced7a-7217-4619-8465-85db2f6441e6",
+  "title": "Put each claim in one equivalence cluster only",
+  "state": "done",
+  "category": "promotion-pipeline",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/curate/equivalence_clusters.py:18-27 adds a claim to the first cluster it fits without checking whether it already belongs to another.",
+    "Reproduced: equivalence_clusters([(0, 1), (2, 3), (1, 2), (0, 2)]) returns [(0, 1, 2), (2, 3)]. Claim 2 is listed in two rows of clusters.jsonl and run_curate_cluster_cli.py:101 counts it twice in the merged total, the number that decides whether a full pass is worth running.",
+    "Smallest next step: skip a joining claim that some cluster already holds."
+  ],
+  "done_when": [
+    "A test with those four edges finds every claim in at most one cluster."
+  ],
+  "closed": "2026-12-26",
+  "result": "Put each claim in one equivalence cluster only",
+  "evidence": [
+    "The four-edge clustering regression proves disjoint memberships including numeric vetoes."
+  ]
+}

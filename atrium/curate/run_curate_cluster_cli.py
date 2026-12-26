@@ -38,10 +38,18 @@ def run_curate_cluster_cli(
     print(f"  {len(claims):,} claims, {sum(dropped.values()):,} dropped as debris {dropped}")
     print(f"  {len(pairs):,} pairs above {threshold} (budget {budget})", flush=True)
     started = time.monotonic()
+    failed = 0
     relations: list[dict[str, object]] = []
     equivalent: list[tuple[int, int]] = []
     for done, (left, right, score) in enumerate(pairs[:budget], start=1):
-        relation, fields = pair_relation(claims[left]["text"], claims[right]["text"], model=model)
+        try:
+            relation, fields = pair_relation(
+                claims[left]["text"], claims[right]["text"], model=model
+            )
+        except (RuntimeError, ValueError, KeyError) as error:
+            failed += 1
+            print(f"  pair {left}, {right} failed ({type(error).__name__})")
+            continue
         if relation == "conflicting" and time_separated_conflict(
             str(claims[left]["first_seen"]),
             str(claims[left]["last_seen"]),
@@ -103,4 +111,7 @@ def run_curate_cluster_cli(
     print(f"  relations {directory / RELATIONS}")
     print(f"  clusters {directory / CLUSTERS}")
     print(f"  contradictions {directory / CONTRADICTIONS}")
+    if failed:
+        print(f"  {failed} failed model calls; partial results saved")
+        return 1
     return 0

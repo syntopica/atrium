@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-3346a858-2d5f-47b6-a374-6140e7e85421",
+  "title": "Screen only the registry records the index admits into the curate ledger",
+  "state": "done",
+  "category": "promotion-pipeline",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/curate/screen_registry.py:27 reads every file in the synthesis registry. atrium/commands/run_ingest_synthesis.py:62-93 leaves out conversations marked excluded_automation and episodes in the forget ledger; the curation pass applies neither.",
+    "Counted on the live registry on 2026-12-24 (counts only): of 1,162,564 facts, 131,976 come from 19,606 records of excluded automation, 543 from episodes forgotten as harness echoes and 21,002 from episodes forgotten as retired. curate-propose refuses a retired claim only when its text names the retired term. The rest can use up model calls and reach the review sheet.",
+    "Smallest next step: pass the excluded conversation ids and forgotten_ids() to screen_registry, matching on record_identity('synthesis/<conversation>', episode) as the ingest does. docs/designs/memory-lifecycle.md names only the two ingests as admission points; add this one."
+  ],
+  "done_when": [
+    "A test screens a registry with one excluded conversation and one forgotten episode and finds neither among the candidates."
+  ],
+  "closed": "2026-12-26",
+  "result": "Screen only the registry records the index admits into the curate ledger",
+  "evidence": [
+    "Screening excludes forgotten, automation and unaccepted records under the active recipe. Synthetic screening tests passed."
+  ]
+}

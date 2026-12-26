@@ -27,22 +27,22 @@ type: business
 
 # Retired tools
 
-## Holded
+## OldLedger
 
 ```yaml
 retired:
   since: 2026-09-22
-  replaced_by: InteliFactu
-  terms: [Holded]
+  replaced_by: NewLedger
+  terms: [OldLedger]
 ```
 
-## MemPalace
+## PriorArchive
 
 ```yaml
 retired:
   since: 2026-08-30
   replaced_by: Atrium
-  terms: [MemPalace]
+  terms: [PriorArchive]
 ```
 """
 
@@ -93,14 +93,14 @@ def instance(tmp_path, monkeypatch):
         archive,
         [
             _conversation(
-                "old", "Facturas emitidas en Holded para Vibra Lab", "2026-09-10T10:00:00Z"
+                "old", "Facturas emitidas en OldLedger para Example Studio", "2026-09-10T10:00:00Z"
             ),
             _conversation(
-                "new", "Holded ya no se usa, todo en InteliFactu", "2026-10-01T10:00:00Z"
+                "new", "OldLedger ya no se usa, todo en NewLedger", "2026-10-01T10:00:00Z"
             ),
             _conversation("other", "Remesa SEPA enviada al banco", "2026-09-01T10:00:00Z"),
-            _conversation("palace", "mempalace_search devolvio vacio", "2026-08-01T10:00:00Z"),
-            _conversation("word", "Unholded stock count", "2026-09-01T10:00:00Z"),
+            _conversation("palace", "priorarchive_search devolvio vacio", "2026-08-01T10:00:00Z"),
+            _conversation("word", "Unoldledger stock count", "2026-09-01T10:00:00Z"),
         ],
     )
     index = state / "index.sqlite3"
@@ -119,8 +119,8 @@ def test_one_note_declares_several_retirements(instance):
     found = read_retirements(connection)
     connection.close()
     assert sorted((one.terms, one.since) for one in found) == [
-        (("Holded",), "2026-09-22"),
-        (("MemPalace",), "2026-08-30"),
+        (("OldLedger",), "2026-09-22"),
+        (("PriorArchive",), "2026-08-30"),
     ]
 
 
@@ -129,8 +129,8 @@ def test_only_history_from_before_the_date_naming_a_term_is_a_candidate(instance
     connection = open_store(index, read_only=True)
     found = retired_candidates(connection, read_retirements(connection))
     connection.close()
-    # "palace" names mempalace_search: `_` is a word character, so not a whole-word
-    # mention of MemPalace; "new" postdates the retirement; notes never qualify.
+    # "palace" names priorarchive_search: `_` is a word character, so not a whole-word
+    # mention of PriorArchive; "new" postdates the retirement; notes never qualify.
     assert set(found) == _ids("old")
 
 
@@ -160,7 +160,7 @@ def test_a_restore_brings_the_record_back_and_survives_the_next_pass(instance, c
     _, index, archive = instance
     main(["--index", str(index), "forget", "--apply"])
     main(["--index", str(index), "ingest", str(archive)])
-    main(["--index", str(index), "forget", "--restore", "retired:Holded", "--apply"])
+    main(["--index", str(index), "forget", "--restore", "retired:OldLedger", "--apply"])
     main(["--index", str(index), "forget", "--apply"])
     capsys.readouterr()
     main(["--index", str(index), "ingest", str(archive)])
@@ -194,11 +194,11 @@ def test_a_cut_final_line_is_skipped_dropped_by_the_next_append_and_a_damaged_on
 
 def test_restore_selects_by_id_rule_or_detail():
     latest = {
-        "a": {"event": "forget", "rule": "retired", "detail": "Holded"},
-        "b": {"event": "forget", "rule": "retired", "detail": "MemPalace"},
+        "a": {"event": "forget", "rule": "retired", "detail": "OldLedger"},
+        "b": {"event": "forget", "rule": "retired", "detail": "PriorArchive"},
         "c": {"event": "restore"},
     }
-    assert [e["record_id"] for e in restore_events("retired:Holded", latest, "d")] == ["a"]
+    assert [e["record_id"] for e in restore_events("retired:OldLedger", latest, "d")] == ["a"]
     assert [e["record_id"] for e in restore_events("retired", latest, "d")] == ["a", "b"]
     assert [e["record_id"] for e in restore_events("b", latest, "d")] == ["b"]
 
@@ -212,15 +212,15 @@ def test_a_question_naming_the_term_learns_what_was_forgotten(instance):
     (project / ".git").mkdir(parents=True)
     connection = open_store(index)
     asked = retrieve_context(
-        connection, "facturas holded vibra lab", project=None, lane="words", state=state
+        connection, "facturas oldledger example studio", project=None, lane="words", state=state
     )
     plain = retrieve_context(
         connection, "remesa sepa banco", project=None, lane="words", state=state
     )
     connection.close()
-    (holded,) = [one for one in asked["retired"] if one["terms"] == ["Holded"]]
-    assert holded["forgotten"] == 1
-    assert holded["restore"] == "atrium forget --restore retired:Holded --apply"
+    (oldledger,) = [one for one in asked["retired"] if one["terms"] == ["OldLedger"]]
+    assert oldledger["forgotten"] == 1
+    assert oldledger["restore"] == "atrium forget --restore retired:OldLedger --apply"
     assert all("forgotten" not in one for one in plain["retired"])
 
 

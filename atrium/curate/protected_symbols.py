@@ -8,15 +8,15 @@ import re
 # punctuation away is right for markup and wrong for arithmetic, so the symbols
 # that carry meaning become words before the folding runs.
 _SUBSTITUTIONS = (
-    (re.compile(r">="), " gte "),
-    (re.compile(r"<="), " lte "),
+    (re.compile(r">=|≥"), " gte "),
+    (re.compile(r"<=|≤"), " lte "),
     (re.compile(r"!=|≠"), " ne "),
     (re.compile(r">"), " gt "),
     (re.compile(r"<"), " lt "),
     (re.compile(r"="), " eq "),
     (re.compile(r"%"), " pct "),
     # A minus is a sign when it opens a number and a separator between two.
-    (re.compile(r"(?<![\w.])-(?=\d)"), " neg "),
+    (re.compile(r"(?<![\w.])[-\u2212](?=\d)"), " neg "),
     (re.compile(r"(?<=\d)\.(?=\d)"), "dot"),
     (re.compile(r"(?<=\d)-(?=\d)"), "dash"),
     (re.compile(r"(?<=\d)/(?=\d)"), "slash"),

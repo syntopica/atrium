@@ -13,6 +13,7 @@ from atrium.context.load_dense_matrix import load_dense_matrix
 from atrium.rerank.cross_encoder import CrossEncoder
 from atrium.store.open_store import open_store
 from benchmarks.memory_compare.cached_embedder import CachedEmbedder
+from benchmarks.memory_compare.freeze_independent import freeze_independent
 from benchmarks.memory_compare.freeze_queries import freeze_queries
 from benchmarks.memory_compare.ingest_backends import ingest_backends
 from benchmarks.memory_compare.load_questions import load_questions
@@ -23,7 +24,7 @@ from benchmarks.memory_compare.single_thread_session import single_thread_sessio
 from benchmarks.memory_compare.summarize import summarize
 
 
-def execute(index: Path, evaluations: Path, directory: Path) -> None:
+def execute(index: Path, evaluations: Path, directory: Path, *, fresh: Path | None = None) -> None:
     """Freeze corpus before reading labels, then build and score all backends."""
     if (directory / "results.jsonl").exists():
         raise FileExistsError("preserve completed or partial results; use a new output directory")
@@ -33,7 +34,10 @@ def execute(index: Path, evaluations: Path, directory: Path) -> None:
     else:
         manifest = prepare_snapshot(index, directory)
         snapshot_manifest.write_text(json.dumps(manifest, indent=2))
-    questions = load_questions(evaluations, directory)
+    if fresh is None:
+        questions = load_questions(evaluations, directory)
+    else:
+        questions = freeze_independent(fresh, evaluations, directory)
     manifest.update(freeze_queries(questions, directory))
     matrix = load_dense_matrix(directory / "matrix.npz")
     if matrix is None:
@@ -76,10 +80,17 @@ def execute(index: Path, evaluations: Path, directory: Path) -> None:
         name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
         for name in ("questions.json", "queries.npy")
     }
+    backends["connection"].close()
+    if fresh is not None:
+        manifest["protocol"]["judging"] = "blind"
+        for name in ("results.jsonl", "question_hashes.json"):
+            manifest["hashes"][name] = hashlib.sha256((directory / name).read_bytes()).hexdigest()
+        (directory / "manifest.json").write_text(json.dumps(manifest, indent=2))
+        print("retrieval complete; pool passages before independent judgment", flush=True)
+        return
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2))
     (directory / "summary.json").write_text(
         json.dumps({name: summarize(rows) for name, rows in results.items()}, indent=2)
     )
     (directory / "paired.json").write_text(json.dumps(paired_differences(results), indent=2))
-    backends["connection"].close()
     print("experiment complete", flush=True)

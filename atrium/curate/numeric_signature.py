@@ -23,7 +23,8 @@ def numeric_signature(text: str) -> tuple[str, ...]:
     enabled" contradict. The signature is deliberately coarse -- an unordered
     multiset -- because it is a veto, not a matcher.
     """
-    lowered = text.lower()
+    signs: dict[str, str | int | None] = {"≥": ">=", "≤": "<=", "\u2212": "-", "≠": "!="}
+    lowered = text.lower().translate(str.maketrans(signs))
     found = [
         "".join(
             (

@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 from atrium.doctor.finding import Finding
+from atrium.status.refresh_stamp_time import refresh_stamp_time
 
 # The LaunchAgent starts a refresh every hour and the stamp is written when it
 # finishes, 15-25 minutes later, so between two healthy runs the stamp already
@@ -29,7 +30,16 @@ def refresh_health(stamp: Path, now: float | None = None) -> Finding:
             summary="no refresh has ever recorded a completion",
             detail={"stamp": str(stamp)},
         )
-    age = moment - float(stamp.read_text().strip())
+    recorded = refresh_stamp_time(stamp)
+    if recorded is None:
+        return Finding(
+            "refresh",
+            "broken",
+            "unreadable refresh stamp",
+            {"stamp": str(stamp)},
+            "refresh_invalid",
+        )
+    age = moment - recorded
     severity = (
         "broken" if age > BROKEN_AFTER_SECONDS else "warn" if age > STALE_AFTER_SECONDS else "ok"
     )

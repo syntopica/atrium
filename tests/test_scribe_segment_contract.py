@@ -74,14 +74,18 @@ def state(tmp_path, monkeypatch):
     return state
 
 
-def test_a_partial_slice_writes_its_conversation_and_touches_nothing_else(state):
+def test_a_partial_slice_writes_its_conversation_and_touches_nothing_else(state, tmp_path):
     index = state / "index.sqlite3"
-    main(["--index", str(index), "ingest", str(EXPORT)])
+    full = tmp_path / "full.jsonl"
+    header, body = EXPORT.read_text().split("\n", 1)
+    generation = json.loads(SLICE.read_text().splitlines()[0])["generationId"]
+    full.write_text(json.dumps({**json.loads(header), "generationId": generation}) + "\n" + body)
+    assert main(["--index", str(index), "ingest", str(full)]) == 0
     codex = _codex_id()
     _embed(index, codex)
     before = _query(index, "select_all_records")
     vectors = _query(index, "count_vectors")
-    main(["--index", str(index), "ingest", "--partial", str(SLICE)])
+    assert main(["--index", str(index), "ingest", "--partial", str(SLICE)]) == 0
     assert _count(index, CLAUDE) == 3
     assert [row for row in _query(index, "select_all_records") if CLAUDE not in row] == [
         row for row in before if CLAUDE not in row
@@ -89,11 +93,10 @@ def test_a_partial_slice_writes_its_conversation_and_touches_nothing_else(state)
     assert _query(index, "count_vectors") == vectors
 
 
-def test_a_partial_slice_into_an_empty_index_holds_only_its_conversation(state):
+def test_a_partial_slice_cannot_seed_an_empty_index(state):
     index = state / "index.sqlite3"
-    main(["--index", str(index), "ingest", "--partial", str(SLICE)])
-    assert _count(index, CLAUDE) == 3
-    assert _count(index, _codex_id()) == 0
+    assert main(["--index", str(index), "ingest", "--partial", str(SLICE)]) == 5
+    assert not index.exists()
 
 
 TARGET = json.loads(PLAN.read_text(encoding="utf-8"))["toGenerationId"]
@@ -129,6 +132,7 @@ def _erasable(state):
     (registry / "partials").mkdir()
     (registry / "partials" / "cached.json").write_text("{}", encoding="utf-8")
     (state / "dense-matrix.npz").write_bytes(b"stale")
+    (state / "dense-matrix.npz.partial").write_bytes(b"partial")
     curation = state / "curation"
     curation.mkdir()
     rows = [
@@ -194,6 +198,7 @@ def test_erase_removes_every_derived_trace_and_keeps_the_rest(state, capsys, mon
     ]
     assert remaining == [codex]
     assert not (state / "dense-matrix.npz").exists()
+    assert not (state / "dense-matrix.npz.partial").exists()
     assert report["curation"] == {
         "files": 0,
         "lines": 3,

@@ -5,23 +5,24 @@ import os
 from pathlib import Path
 from typing import Any
 
-from atrium.state.find_data_directory import find_data_directory
+from atrium.state.resolve_instance import resolve_instance
 from atrium.state.state_directory import state_directory
 
 
 def context_configuration(state: Path | None) -> dict[str, Any]:
     """Validate only configuration that participates in the selected instance."""
     selected = state_directory() if state is None else state
-    result: dict[str, Any] = {"status": "explicit_state", "state": str(selected), "source": None}
+    result: dict[str, Any] = {
+        "status": "explicit_state",
+        "state": str(selected),
+        "source": None,
+        "via": "explicit_state",
+    }
     if os.environ.get("ATRIUM_STATE") or (
         state is not None and state.resolve() != state_directory().resolve()
     ):
         return result
-    data = (
-        Path(os.environ["SYNTOPICA_DATA"]).expanduser()
-        if os.environ.get("SYNTOPICA_DATA")
-        else find_data_directory(Path.cwd())
-    )
+    data, result["via"] = resolve_instance()
     if data is None:
         result["status"] = "legacy_default"
         return result

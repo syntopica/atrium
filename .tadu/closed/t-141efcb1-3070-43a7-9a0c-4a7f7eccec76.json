@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-141efcb1-3070-43a7-9a0c-4a7f7eccec76",
+  "title": "Stop the atrium-context plugin from retrying a context call that answered service_timeout",
+  "state": "done",
+  "category": "integrations",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-08",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-dfcba206-7cdb-4d0b-a31b-e0ae721f0992"
+  ],
+  "notes": [
+    "Observation (2026-12-08, read-only, verified twice): the CLI exits 1 when the service times out (atrium/context/run_context_cli.py:74); plugins/atrium-context/hooks/read-answer.js:11,13 throws on any non-zero exit and on any status other than ready or empty; plugins/atrium-context/hooks/register.js:311-325 retries after 1.5 s (retrieval-attempts.js:5). The service keeps working on the first request (atrium/serve/context_request_handler.py:29-34 only drops the reply), so under load a slow prompt runs the retrieval twice concurrently.",
+    "Smallest next step: treat a service_timeout answer as final in read-answer.js or register.js; keep the retry for spawn failures. Plugin test for both cases. Review: docs/reviews/2026-12-08-context-serving-under-load.md."
+  ],
+  "closed": "2026-12-26",
+  "result": "Stop the atrium-context plugin from retrying a context call that answered service_timeout",
+  "evidence": [
+    "The plugin timeout regression observes no retry after a service_timeout reply. All 51 plugin tests passed."
+  ]
+}

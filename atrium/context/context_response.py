@@ -23,6 +23,11 @@ def context_response(  # noqa: PLR0913, PLR0917 -- mirrors the public request en
     warnings = [] if freshness["status"] == "fresh" else [f"refresh_{freshness['status']}"]
     if configuration["status"] in ("invalid", "missing"):
         warnings.append(f"configuration_{configuration['status']}")
+    if (
+        configuration["status"] == "legacy_default"
+        and not (Path(configuration["state"]) / "index.sqlite3").is_file()
+    ):
+        warnings.append("configuration_legacy_default")
     return {
         "schemaVersion": CONTEXT_SCHEMA_VERSION,
         "query": query,

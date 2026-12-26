@@ -38,7 +38,9 @@ def _conversation(conversation_id, text=LONG, source="pi", workspace="/Users/u/p
 
 
 def _write_archive(path, conversations):
-    lines = [json.dumps({"kind": "rocket-agents-conversation-export", "records": 0})]
+    lines = [
+        json.dumps({"kind": "rocket-agents-conversation-export", "records": len(conversations)})
+    ]
     lines += [json.dumps(c) for c in conversations]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

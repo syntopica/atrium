@@ -14,6 +14,10 @@ by the record_id that `atrium context` or `atrium search` printed for it. The
 old episode stays searchable as history, ranked after current evidence and
 marked with what replaced it.
 
-Prints a JSON receipt. `searchable_now` is false when a refresh held the index;
+Select an instance or set ATRIUM_STATE explicitly for standalone use. An
+implicit fallback to ~/.atrium is refused before saving the statement.
+
+The JSON receipt names the local registry in `registry`.
+`searchable_now` is false when a refresh held the index;
 the statement is already kept and is indexed by the next refresh.
 """

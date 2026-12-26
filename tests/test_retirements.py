@@ -15,22 +15,22 @@ from atrium.store.open_store import open_store
 from atrium.store.write_conversation import write_conversation
 
 _NOTE = """---
-title: Holded
+title: OldLedger
 type: business
 retired:
   since: 2026-09-22
-  replaced_by: InteliFactu
-  terms: [Holded, 'Holded API']
+  replaced_by: NewLedger
+  terms: [OldLedger, 'OldLedger API']
 sources:
   - somewhere
 ---
 
-# Holded
+# OldLedger
 
-Holded is retired; invoicing moved to InteliFactu.
+OldLedger is retired; invoicing moved to NewLedger.
 """
 
-_HOLDED = Retirement(("Holded",), "2026-09-22", "InteliFactu", "brain/business/holded.md")
+_OLDLEDGER = Retirement(("OldLedger",), "2026-09-22", "NewLedger", "brain/business/oldledger.md")
 
 
 def _hit(record_id, text, authored_at, role="assistant", conversation_id="c"):
@@ -38,8 +38,8 @@ def _hit(record_id, text, authored_at, role="assistant", conversation_id="c"):
 
 
 def test_the_block_is_read_from_frontmatter():
-    assert parse_retirement(_NOTE, "brain/business/holded.md") == Retirement(
-        ("Holded", "Holded API"), "2026-09-22", "InteliFactu", "brain/business/holded.md"
+    assert parse_retirement(_NOTE, "brain/business/oldledger.md") == Retirement(
+        ("OldLedger", "OldLedger API"), "2026-09-22", "NewLedger", "brain/business/oldledger.md"
     )
 
 
@@ -51,39 +51,41 @@ def test_an_incomplete_block_declares_nothing():
 
 def test_history_before_the_date_sinks_and_later_history_stays():
     candidates = [
-        (_hit("old", "Facturas emitidas en Holded", "2026-09-10T10:00:00Z"), "history", None),
-        (_hit("new", "Holded ya no se usa, todo en InteliFactu", "2026-10-01"), "history", None),
+        (_hit("old", "Facturas emitidas en OldLedger", "2026-09-10T10:00:00Z"), "history", None),
+        (_hit("new", "OldLedger ya no se usa, todo en NewLedger", "2026-10-01"), "history", None),
         (_hit("other", "Remesa SEPA enviada", "2026-09-01"), "history", None),
     ]
-    mentions = retired_mentions(candidates, [_HOLDED])
+    mentions = retired_mentions(candidates, [_OLDLEDGER])
     order = [hit.record_id for hit, _, _ in demote_retired(candidates, mentions, "facturas")]
     assert order == ["new", "other", "old"]
 
 
 def test_a_question_naming_the_retired_thing_keeps_its_history_in_place():
     candidates = [
-        (_hit("old", "Facturas emitidas en Holded", "2026-09-10"), "history", None),
+        (_hit("old", "Facturas emitidas en OldLedger", "2026-09-10"), "history", None),
         (_hit("other", "Remesa SEPA enviada", "2026-09-01"), "history", None),
     ]
-    mentions = retired_mentions(candidates, [_HOLDED])
-    order = [hit.record_id for hit, _, _ in demote_retired(candidates, mentions, "holded archive")]
+    mentions = retired_mentions(candidates, [_OLDLEDGER])
+    order = [
+        hit.record_id for hit, _, _ in demote_retired(candidates, mentions, "oldledger archive")
+    ]
     assert order == ["old", "other"]
 
 
 def test_only_the_declaring_note_sinks_among_curated_notes():
     candidates = [
-        (_hit("own", "Holded templates", None, "note", _HOLDED.note), "curated", None),
-        (_hit("else", "Holded was retired", None, "note", "brain/x.md"), "curated", None),
+        (_hit("own", "OldLedger templates", None, "note", _OLDLEDGER.note), "curated", None),
+        (_hit("else", "OldLedger was retired", None, "note", "brain/x.md"), "curated", None),
         (_hit("plain", "Quarter close", None, "note", "brain/y.md"), "curated", None),
     ]
-    mentions = retired_mentions(candidates, [_HOLDED])
+    mentions = retired_mentions(candidates, [_OLDLEDGER])
     order = [hit.record_id for hit, _, _ in demote_retired(candidates, mentions, "invoices")]
     assert order == ["else", "plain", "own"]
 
 
 def test_a_word_inside_another_word_is_not_a_mention():
-    candidates = [(_hit("x", "Unholded stock", "2026-01-01"), "history", None)]
-    assert retired_mentions(candidates, [_HOLDED]) == {}
+    candidates = [(_hit("x", "Unoldledger stock", "2026-01-01"), "history", None)]
+    assert retired_mentions(candidates, [_OLDLEDGER]) == {}
 
 
 def test_context_names_the_retirement_and_marks_its_evidence(tmp_path):
@@ -97,17 +99,17 @@ def test_context_names_the_retirement_and_marks_its_evidence(tmp_path):
         for name, text, when in [
             (
                 "old",
-                "Monthly invoices for hosting: monthly hosting invoices in Holded",
+                "Monthly invoices for hosting: monthly hosting invoices in OldLedger",
                 "2026-09-10T00:00:00Z",
             ),
-            ("new", "Monthly invoices issued in InteliFactu for hosting", "2026-10-10T00:00:00Z"),
+            ("new", "Monthly invoices issued in NewLedger for hosting", "2026-10-10T00:00:00Z"),
         ]:
             record = Record(
                 name, name, name, "a" * 64, "fixture", "assistant", text, when,
                 str(project), None, 0,
             )  # fmt: skip
             write_conversation(connection, name, [record])
-        path = "brain/business/holded.md"
+        path = "brain/business/oldledger.md"
         write_conversation(
             connection,
             path,
@@ -121,10 +123,10 @@ def test_context_names_the_retirement_and_marks_its_evidence(tmp_path):
     history = [item["record_id"] for item in result["evidence"] if item["role"] == "assistant"]
     assert history == ["new", "old"]
     assert [item.get("retired") for item in result["evidence"] if item["record_id"] == "old"] == [
-        "Holded"
+        "OldLedger"
     ]
     asked = retrieve_context(
-        connection, "monthly invoices hosting holded", project=project, lane="words", state=state
+        connection, "monthly invoices hosting oldledger", project=project, lane="words", state=state
     )
     assert [item["record_id"] for item in asked["evidence"] if item["role"] == "assistant"] == [
         "old",
@@ -132,9 +134,9 @@ def test_context_names_the_retirement_and_marks_its_evidence(tmp_path):
     ]
     assert result["retired"] == [
         {
-            "terms": ["Holded", "Holded API"],
+            "terms": ["OldLedger", "OldLedger API"],
             "since": "2026-09-22",
-            "replaced_by": "InteliFactu",
+            "replaced_by": "NewLedger",
             "note": path,
         }
     ]

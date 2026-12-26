@@ -20,7 +20,7 @@ def add_doctor_parser(subcommands: SubParsers, archive: Path) -> None:
         "--segment-inventory",
         type=Path,
         metavar="FILE",
-        help="`scribe segments-inventory` JSON; adds the archive-generation check",
+        help="`scribe segments-inventory` JSON overriding automatic segment detection",
     )
     doctor.add_argument(
         "--publish",

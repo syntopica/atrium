@@ -1,15 +1,16 @@
 {
   "tadu": 2,
   "id": "t-ff94d0ed-b105-4a81-a699-4d47cabc5d7e",
-  "title": "Purge the Favish MongoDB Atlas credentials (zh-talk-prod, zh-talk-dev, talkprod) from the conversation archive, segments, index and source transcripts on this Mac",
-  "state": "pending",
+  "title": "Remove archived client database credentials from the affected computer",
+  "state": "blocked",
   "category": "security",
   "type": "security",
   "priority": "high",
   "kind": "task",
   "created": "2026-11-24",
+  "blocker": "Scribe must verify a scoped erasure plan and recovery before removing historical copies. Reindexing alone cannot remove source copies.",
   "notes": [
-    "2026-11-24 owner decision: these clusters belong to Favish; nothing at Favish may be touched or rotated, only remove the credentials from this computer. Inventory with passwords masked: 50 lines in conversations/archive.jsonl and 73 segment files across two generations, three user/host pairs. Use the supported scribe erase or rewrite --redact path and atrium erase, never a direct edit; scribe secret redaction must first learn non-HTTP URL passwords. Also pending: the Mac mini copy, the import backups under ~/.cache/atrium/archive-backups, provider transcripts that would be re-imported.",
-    "2026-11-24: owner asked to keep the credentials in the Favish 1Password vault before purging. Verified by hash that every password the archive holds for the three hosts is a field of op://Favish/ZeroHedge Atlas talk; the item and brain/business/misc-credentials.md now carry a keep-never-use rule. The purge can proceed without losing them."
+    "Metadata-only verification previously confirmed the affected credentials were already stored in the owning vault. Do not use or rotate client credentials.",
+    "Removal from canonical material requires the archive owner and the approved erasure workflow. Keep source locations in private incident records."
   ]
 }

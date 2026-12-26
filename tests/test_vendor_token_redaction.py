@@ -282,7 +282,7 @@ def test_a_placeholder_begin_marker_takes_no_prose_up_to_a_later_end_marker() ->
     text = "\n".join(
         [
             '"keys": "-----BEGIN OPENSSH ' + "PRIVATE KEY----- ... comment 'deploy'\",",
-            '  "note": "nova is the ProxyJump bastion for db-123456, see below",',
+            '  "note": "gateway is the ProxyJump bastion for db-123456, see below",',
             '  "tail": "-----END OPENSSH PRIVATE KEY----- (end)"',
         ]
     )

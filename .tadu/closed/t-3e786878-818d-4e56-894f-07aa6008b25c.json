@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-3e786878-818d-4e56-894f-07aa6008b25c",
+  "title": "Centre the context excerpt on a distinctive question word",
+  "state": "done",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "normal",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/context/matched_excerpt.py:14-19 takes the first word of the question that occurs anywhere in the text, as a substring and in question order. For a natural question that word is `how`, `is` or `que`, which nearly always matches near the start, so an answer longer than its share (2,000 characters at the default 8 items and 16,000 characters) is cut to its head.",
+    "Reproduced: with a 6,900-character text that names a server only once, at offset 5,543, the question \"how is the <name> server deployed\" returns characters 0 to 2,000, without that name.",
+    "Measured on 250 questions logged from 2026-12-20 on (2,000 delivered items, no text printed): 576 items were cut, 494 of them to the head of the text, and in 80 the rarest question word present in the record was outside the delivered window. The agent sees a passage without the reason it was retrieved.",
+    "Smallest next step: choose the window around the rarest matching word (term_frequency already gives the count), or the window with the most distinct question words, and match whole words.",
+    "The prompt hooks cut the delivered passage again, to its first 220 characters (plugins/atrium-context/hooks/excerpt.js:4, plugins/atrium-codex/hooks/user_prompt_context.py:62). The server centres the match in its share, so with a share above about 440 characters the match falls outside. Over 1,500 logged hook questions from December 2026 the word the server centred on was cut in 154 of 2,646 centred items. Cut around the same word when fixing this."
+  ],
+  "done_when": [
+    "A test with a natural-language question returns the window that holds its distinctive word."
+  ],
+  "closed": "2026-12-26",
+  "result": "Centre the context excerpt on a distinctive question word",
+  "evidence": [
+    "Distinctive terms stay centered after two excerpt cuts, including accents. Verified tests/test_context_excerpt_focus.py and prompt hook coverage."
+  ]
+}

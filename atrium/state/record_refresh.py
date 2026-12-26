@@ -2,6 +2,7 @@
 
 import time
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 
 def record_refresh(stamp: Path, now: float | None = None) -> None:
@@ -13,4 +14,11 @@ def record_refresh(stamp: Path, now: float | None = None) -> None:
     An ingest that finished is exactly the event the checks ask about.
     """
     stamp.parent.mkdir(parents=True, exist_ok=True)
-    stamp.write_text(f"{time.time() if now is None else now}\n", encoding="utf-8")
+    with NamedTemporaryFile(dir=stamp.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(f"{time.time() if now is None else now}\n".encode())
+            handle.close()
+            temporary.replace(stamp)
+        finally:
+            temporary.unlink(missing_ok=True)

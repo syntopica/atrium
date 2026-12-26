@@ -1,5 +1,6 @@
 """The `server` handler of the atrium CLI."""
 
+import json
 import secrets
 import sqlite3
 import sys
@@ -17,6 +18,16 @@ from atrium.server.server_settings import ServerSettings
 def run_server(args: Namespace) -> int:
     """Set the server folder up, serve it, rebuild its index or manage its keys."""
     try:
+        if args.action == "check":
+            from atrium.server.check_host import check_host
+
+            report = check_host(args.data)
+            print(
+                json.dumps(report)
+                if args.json
+                else "\n".join(f"{key}: {value}" for key, value in report.items())
+            )
+            return 0
         if args.action == "init":
             settings = ServerSettings(
                 server_id=secrets.token_hex(16),
@@ -38,9 +49,11 @@ def run_server(args: Namespace) -> int:
         if args.action == "rebuild":
             from atrium.server.rebuild_index import rebuild_index
 
-            rebuild_index(args.data)
-            return 0
-        if args.key_action == "add":
+            damaged = rebuild_index(args.data)
+            if damaged:
+                print(f"rebuilt with {damaged} damaged record files set aside", file=sys.stderr)
+                return 1
+        elif args.key_action == "add":
             print(add_key(args.data, args.name, frozenset(args.allow), source=args.source))
         elif args.key_action == "revoke":
             revoke_key(args.data, args.name)

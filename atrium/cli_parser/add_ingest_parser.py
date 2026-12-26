@@ -13,5 +13,5 @@ def add_ingest_parser(subcommands: SubParsers) -> None:
         "--partial",
         action="store_true",
         help="The archive is a slice, not a source's full export: skip the sweep "
-        "that removes conversations absent from it",
+        "that removes conversations absent from it. Exit 5 means the slice needs a full ingest first",
     )

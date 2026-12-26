@@ -20,6 +20,8 @@ def main() -> None:
         row = json.loads(line)
         results[row["backend"]].append(row)
     manifest = json.loads((directory / "manifest.json").read_text())
+    if manifest["protocol"].get("judging") == "blind":
+        raise ValueError("use benchmarks.memory_compare.blind for an independent round")
     manifest["hashes"] = {
         name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
         for name in ("questions.json", "queries.npy")

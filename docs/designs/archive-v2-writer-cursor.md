@@ -69,10 +69,10 @@ The row is written inside the existing `with connection` block (`atrium/commands
 
 Scribe still picks it (`export-pending`), by its own pending set. Atrium adds only a precondition on `--partial`:
 
-1. Read the slice manifest first (new unit `read_archive_manifest`, first line only).
+1. Read the slice manifest from the same open stream as the conversation rows.
 2. If the manifest carries `generationId` (a v2 export) and the stored generation is absent or different, refuse before writing anything and exit with a dedicated code (not 4: codes 1-4 are all taken - 3 is the erase-gate refusal at `atrium/cli.py:29` and `run_erase.py:114`, 4 means "WAL incomplete, run again" at `run_compact.py:54` and `run_erase.py:119`, 2 and 1 appear in `run_erase.py:49,67`; 5 is unused in `atrium/commands/` and `cli.py`, so propose 5). If the manifest carries no `generationId` (v1 slice), keep today's behaviour.
-3. Otherwise ingest as today and write the `archive_delivery` row (`kind='partial'`, same `generation_id`).
-4. A full ingest writes `archive_generation` as today (`run_ingest.py:108`) and the delivery row with `kind='full'`.
+3. Otherwise ingest the rows and preserve the stored generation.
+4. A full ingest writes `archive_generation` as today (`run_ingest.py:108`).
 
 The refresh then does not need `segment-generation`: it tries the partial ingest, and on the refusal exit code falls through to `export-materialized` plus a full ingest, or asks Atrium for the stored generation. The shell file becomes redundant and can be deleted in a later dotfiles change.
 
@@ -183,7 +183,7 @@ Two parts of the design above are awkward against the real code. Say so plainly,
 
 | Test (file:line) | Asserts today | Effect of the guard |
 | --- | --- | --- |
-| `tests/test_scribe_segment_contract.py:77-89` `test_a_partial_slice_writes_its_conversation_and_touches_nothing_else` | Full ingest of `EXPORT`, then `--partial` of `SLICE`; claude conversation has 3 records, other rows and vectors unchanged. `EXPORT`'s manifest has no `generationId` (fixture line 1), `SLICE`'s carries `12427b86...`. | Fails: stored generation is absent, the slice names one, so ingest exits 5 and `_count(index, CLAUDE) == 3` (`:85`) is false. Update: first full-ingest a copy of `EXPORT` whose manifest line gets `generationId` `12427b86...` (written into `tmp_path` by the test; fixtures are "replace, never edit", `:6-8`). |
+| `tests/test_scribe_segment_contract.py:77-89` `test_a_partial_slice_writes_its_conversation_and_touches_nothing_else` | Full ingest of `EXPORT`, then `--partial` of `SLICE`; claude conversation has 3 records, other rows and vectors unchanged. `EXPORT`'s manifest has no `generationId` (fixture line 1), `SLICE`'s carries `12427b86...`. | Passes vacuously on refusal. The full export already populated three matching rows and the test never checks the return code. Update: first full-ingest a copy of `EXPORT` whose manifest line gets `generationId` `12427b86...` (written into `tmp_path` by the test; fixtures are "replace, never edit", `:6-8`). |
 | `tests/test_scribe_segment_contract.py:92-96` `test_a_partial_slice_into_an_empty_index_holds_only_its_conversation` | Partial of `SLICE` into an empty index writes 3 records for claude and 0 for codex. This is the behaviour the design removes. | Fails. Rewrite as the refusal test (exit 5, no rows); keep an equivalent for a slice without `generationId`. |
 | `tests/test_archive_generation_and_parity.py:42-57` `test_a_full_ingest_records_its_generation_and_a_slice_does_not` | Full ingest of `MATERIALIZED` (generation `58bbd8ca...`), then `--partial` of `SLICE` (generation `12427b86...`, line 47), and the recorded generation stays `TARGET`. | Does not fail but becomes vacuous: the slice is refused, so "a slice does not record" is no longer exercised. Fix by ingesting a slice whose manifest generation equals `TARGET` (build it in `tmp_path` from `SLICE`) or by asserting the refusal explicitly. |
 | `tests/test_reconciliation_sweep.py:49-56` `test_partial_opts_out_of_the_sweep` | `--partial` of a manifest-less archive keeps unseen conversations. | Unchanged and valuable: pins the v1 path (no `generationId` means no guard). |
@@ -232,10 +232,10 @@ No signature changes: `run_ingest(index, archive, *, sweep=True) -> int` keeps i
 
 - Guard lands without the refresh change: the next refresh whose index lacks a matching stored generation runs a refused partial, exits 5, and `set -eu` plus the trap logs "refresh FAILED" every hour while the index stops advancing (and `ack-pending` is not reached, so nothing is lost, only stale).
 - Refresh change lands without the guard: harmless; exit 5 never occurs.
-- Tests not updated: `test_scribe_segment_contract.py:77` and `:92` fail.
+- Tests left unchanged would fail at line 92 and miss a refusal at line 77.
 - Existing live index: the stored generation is present (`ab112c43...`), so the first guarded run is accepted when scribe's slice carries that generation.
 
-Correction notes: (a) the design's `read_archive_manifest` second-open contradicts `archive_conversations.py:14-17`; (b) the three-tests count implied in "Acceptance checks" 2 is two failing plus one vacuous (`test_archive_generation_and_parity.py:42-57`), not only the one pinned at `test_scribe_segment_contract.py:92-96`.
+Correction notes: (a) the design's `read_archive_manifest` second-open contradicts `archive_conversations.py:14-17`; (b) the three-tests count implied in "Acceptance checks" 2 is one failing plus two vacuous (`test_archive_generation_and_parity.py:42-57`), not only the one pinned at `test_scribe_segment_contract.py:92-96`.
 
 ## Verification pass (2026-12-08)
 
@@ -258,4 +258,8 @@ Verified as workable: the delivery or generation write can share the ingest tran
 
 Remains unverified: whether scribe task `t-298e8055` is closed (the file was only located, not read); behaviour of any second Mac; whether other sync paths carry `$SYNTOPICA_DATA/atrium`; all acceptance checks (not run by order); whether `pending_deliveries` replay after a lost scribe state re-marks every conversation (scribe plan `:259-260` says so; code not read).
 
-Incomplete: the "Implementation outline and tests affected" section was added after this verification pass and has not been re-verified; a second pass over its citations, test verdicts and caller lists stopped on an account usage limit before editing this file. Its correction bullets may still disagree with the earlier Design text; where they do, the outline is the later reading but is unverified.
+## Recheck of the outline, 2026-12-26
+
+This is the implementation decision for the earlier alternatives. Searching `atrium/` found no existing literal return, exit or SystemExit with code 5. Use the existing generation table alone. Read from one open archive stream, advancing the iterator to its first conversation or exhaustion before checking the captured manifest. Check even a manifest-only slice so a refusal cannot stamp freshness. In `run_ingest`, the current first-conversation guard would precede row and revision writes but follow `open_store(index)`, which can create the schema. To guarantee zero file writes for a missing index, reject a generation-bearing slice with no index before opening a writer. Read the stored generation again inside the writer transaction before changing any rows. No second archive open is needed.
+
+An isolated run of the existing tests with `main` returning 5 instead of applying partial slices left the test at line 77 passing and the test at line 92 raising FileNotFoundError when it queried the absent index. The test at line 77 must assert success explicitly. The generation parity test at line 42 likewise ignores the partial return code. Use a matching generation for successful slices and check refusal separately. The unmodified segment, parity and service tests passed together, 32 tests. No scheduler or archive was changed by this check.

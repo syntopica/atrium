@@ -2,11 +2,15 @@
   "tadu": 2,
   "id": "t-6a0ca470-7d30-49ab-9caf-1c3f5aaab15a",
   "title": "Run the private-name check before every push, backlog pushes included",
-  "state": "pending",
+  "state": "in_progress",
   "category": "security",
   "type": "bug",
   "priority": "high",
   "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "tests/test_no_private_name_in_repo.py:38-40 skips when SYNTOPICA_PERSONAL_DATA_PATTERNS is unset, and nothing sets it: not lefthook.yml, not the workflows. A push that touches only todo/*.json skips the gate altogether (lefthook.yml, 3-gate), and gitleaks does not look for names. The repository is public.",
     "Run on 2026-12-24 with the private instance's list: 44 tracked files match (atrium/, docs/, tests/, AGENTS.md, .gitignore and 18 backlog files among them), and so do 15 commit messages by the test's own comparison. A review session of that day pushed a backlog task naming a client project, a name the repository did not hold before (commit 35ce029, text corrected in 923282d); no check spoke.",

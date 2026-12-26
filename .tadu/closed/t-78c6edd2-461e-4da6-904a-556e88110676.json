@@ -7,7 +7,7 @@
   "type": "untriaged",
   "priority": "untriaged",
   "closed": "2026-10-17",
-  "result": "Codex (`codex exec -s read-only`, 5 batches) and Claude reviewed all 93 independently against the pages and live repos: Codex accepted 23, Claude 11, both 6; of 22 split verdicts 4 were accepted after checking code, the bot PM spec and Supabase's backup docs. Ten claims applied, the three Vertica ones to `projects/vertica.md` rather than the near-empty `verticagtm.md`; most rejections were already on a page or stale. The review also corrected Contratica's stack (Drizzle since `024ef31f`) and Supabase PITR (a paid add-on, not part of Pro).",
+  "result": "Codex (`codex exec -s read-only`, 5 batches) and Claude reviewed all 93 independently against the pages and live repos: Codex accepted 23, Claude 11, both 6; of 22 split verdicts 4 were accepted after checking code, the bot PM spec and Supabase's backup docs. Ten claims applied, the three Vertica ones to `projects/vertica.md` rather than the near-empty `example-project.md`; most rejections were already on a page or stale. The review also corrected Contratica's stack (Drizzle since `024ef31f`) and Supabase PITR (a paid add-on, not part of Pro).",
   "evidence": [
     "wiki `c350091d0`; `~/p/wiki/atrium/evaluations/review-2026-10-17/decisions.json`; every line of `review-judged.md` marked `[x]` or `[-]`."
   ]

@@ -19,7 +19,8 @@ def redact_curl_user_passwords(text: str) -> str:
     )
     user = re.compile(
         r"(?<![\w-])(?:-[A-Za-tv-z]*[uU][ \t]*|--(?:proxy-)?user(?:[ \t]+|=))=?"
-        r"(?P<quote>\\*[\"'])?[^\s:\"'\\]{1,256}(?P<close>\\*[\"'])?:(?P<own>\\*[\"'])?"
+        r"(?P<quote>\\*[\"'])?(?(quote)[^\r\n:\"'\\]{1,256}|[^\s:\"'\\]{1,256})"
+        r"(?P<close>\\*[\"'])?:(?P<own>\\*[\"'])?"
     )
     password = re.compile(f"(?:{UNQUOTED_VALUE_CHARACTER}|`)*")
 

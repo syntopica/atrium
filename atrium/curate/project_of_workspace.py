@@ -2,7 +2,8 @@
 
 from pathlib import PurePosixPath
 
-WORKTREES = ".worktrees"
+from atrium.recall.worktree_project import worktree_project
+
 # A project needs a root and a name: "/atrium" alone is a path, not a project.
 _SHORTEST_PROJECT_PATH = 2
 # Where work happens that belongs to no project: the home directory itself, and
@@ -28,10 +29,8 @@ def project_of_workspace(workspace: str | None) -> str | None:
         return None
     if workspace.startswith(TEMPORARY_ROOTS):
         return None
-    parts = PurePosixPath(workspace).parts
-    if WORKTREES in parts:
-        index = parts.index(WORKTREES)
-        return parts[index - 1] if index >= _SHORTEST_PROJECT_PATH - 1 else None
+    path = worktree_project(workspace).split("/.claude/worktrees/")[0].split("/.worktrees/")[0]
+    parts = PurePosixPath(path).parts
     if len(parts) < _SHORTEST_PROJECT_PATH:
         return None
     name = parts[-1]

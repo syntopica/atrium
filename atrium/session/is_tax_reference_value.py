@@ -1,4 +1,4 @@
-"""Tell an AEAT liquidation or debt key from a credential."""
+"""Tell a tax liquidation or debt key from a credential."""
 
 import re
 

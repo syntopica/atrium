@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-581ff884-af9f-4cf0-b708-e30abd94a950",
+  "title": "Give ≥, ≤ and the Unicode minus their meaning in the claim identity",
+  "state": "done",
+  "category": "promotion-pipeline",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/curate/protected_symbols.py:10-25 spells out >=, <=, ≠ and an ASCII minus, but not ≥ (U+2265), ≤ (U+2264) or − (U+2212); normalized_claim then folds them to a space.",
+    "Reproduced: a sentence that keeps a retention window ≥ 30 days and the same sentence with ≤ share one identity, and so do 'offset −3 ...' and 'offset 3 ...'. screen_registry keeps one text and merges the sources, so opposite claims become one. 466 of the 288,844 live candidates contain one of these characters; no wrong merge was confirmed among them.",
+    "Smallest next step: add the three characters to the existing patterns and to the collision cases in tests/test_curate_screening.py. Identities of affected claims change, so do it before the next curate-screen."
+  ],
+  "done_when": [
+    "The collision test covers the three characters."
+  ],
+  "closed": "2026-12-26",
+  "result": "Give ≥, ≤ and the Unicode minus their meaning in the claim identity",
+  "evidence": [
+    "The curate screening suite covers all three Unicode comparison and minus symbols without merging conflicting claims."
+  ]
+}

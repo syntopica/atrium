@@ -24,6 +24,7 @@ def run_doctor(  # noqa: PLR0913 -- the CLI's flags, each a real caller need
     """
     import json
 
+    from atrium.doctor.resolve_segment_inventory import resolve_segment_inventory
     from atrium.doctor.run_doctor import run_doctor
 
     findings = run_doctor(
@@ -31,7 +32,7 @@ def run_doctor(  # noqa: PLR0913 -- the CLI's flags, each a real caller need
         archive,
         stamp,
         default_registry(),
-        json.loads(inventory.read_text()) if inventory is not None else None,
+        resolve_segment_inventory(archive, state_directory(), inventory),
     )
     if publish:
         import time

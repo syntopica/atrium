@@ -8,7 +8,9 @@ from atrium.state.instance_directory import instance_directory
 from atrium.state.read_section_path import read_section_path
 
 
-def forget_ledger_file(environ: Mapping[str, str] | None = None, cwd: Path | None = None) -> Path:
+def forget_ledger_file(
+    environ: Mapping[str, str] | None = None, cwd: Path | None = None, home: Path | None = None
+) -> Path:
     """Resolve the ledger file, most explicit source first.
 
     The ledger is policy, not derived state: it is tracked in the instance
@@ -21,7 +23,7 @@ def forget_ledger_file(environ: Mapping[str, str] | None = None, cwd: Path | Non
     explicit = env.get("ATRIUM_STATE")
     if explicit:
         return Path(explicit).expanduser().resolve() / "forget" / "ledger.jsonl"
-    data = instance_directory(env, cwd)
+    data = instance_directory(env, cwd, home)
     if data is not None:
         return read_section_path(data, "forget", "forget") / "ledger.jsonl"
-    return Path.home() / ".atrium" / "forget" / "ledger.jsonl"
+    return (Path.home() if home is None else home) / ".atrium" / "forget" / "ledger.jsonl"

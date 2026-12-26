@@ -34,5 +34,5 @@ def run_remember_cli(index: Path, registry: Path, project: str, supersedes: list
     except (InvalidSynthesisError, ValueError) as error:
         print(f"atrium remember: {error}", file=sys.stderr)
         return 2
-    print(json.dumps(receipt, ensure_ascii=False))
+    print(json.dumps({**receipt, "registry": str(registry)}, ensure_ascii=False))
     return 0

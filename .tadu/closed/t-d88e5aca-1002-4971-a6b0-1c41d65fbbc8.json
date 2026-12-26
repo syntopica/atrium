@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-d88e5aca-1002-4971-a6b0-1c41d65fbbc8",
+  "title": "Give the main session a file's earlier work even when a subagent read the file first",
+  "state": "done",
+  "category": "integrations",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "plugins/atrium-context/hooks/register.js:81 keeps one `filesSeen` set for the whole session, and `fileContext` (:342-347) checks only the path. The hook also runs for the calls of subagents, whose context the main loop never sees; `tool.call` carries `agentId` for those.",
+    "Reproduced by calling the registered hooks with a mock engine: a Read of /r/cache.py with `agentId: agent-1` got the history block, and the main loop's later Edit of the same file got none. So after an Explore agent has read the code, the session that edits it is not told that a past session reverted the same change. Agents that run in parallel take it from each other the same way.",
+    "Smallest next step: key the set by `agentId` and path.",
+    "The same set outlives the conversation. The mod hooks neither `session.load` nor `session.compact`, and the engine documents that `session.start` never fires for `/clear` and that only a fresh load restarts module variables. So after `/clear`, `/resume` or a compaction the model no longer holds the block, and the next read or edit of that file adds nothing. Clear the set on both events in the same change."
+  ],
+  "done_when": [
+    "A mod test reads a file as a subagent, then edits it in the main loop, and both results carry the history."
+  ],
+  "closed": "2026-12-26",
+  "result": "Give the main session a file's earlier work even when a subagent read the file first",
+  "evidence": [
+    "The 51-test plugin suite verifies separate history for two subagents and the main session, with session reset coverage."
+  ]
+}

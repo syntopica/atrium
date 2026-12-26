@@ -1,5 +1,6 @@
 """Plan one harness-echo forget pass: the events to append and the report."""
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,7 @@ from atrium.synthesize.read_records import read_records
 
 
 def echo_forget_plan(
-    registry: Path, archive: Path, ledger: Path, today: str
+    registry: Path, archive: Path | Iterable[dict[str, Any]], ledger: Path, today: str
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Read the registry, the archive and the ledger; write nothing."""
     latest = latest_events(ledger)

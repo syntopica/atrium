@@ -1,6 +1,7 @@
 """Read a saved dense matrix, refusing anything malformed."""
 
 from pathlib import Path
+from zipfile import BadZipFile
 
 import numpy as np
 
@@ -23,7 +24,7 @@ def load_dense_matrix(path: Path) -> DenseMatrix | None:
                 saved["workspaces"],
                 saved["vectors"].astype(np.float32, copy=False),
             )
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, BadZipFile, EOFError):
         return None
     rows = len(matrix.ids)
     if not (len(matrix.roles) == len(matrix.workspaces) == len(matrix.vectors) == rows):

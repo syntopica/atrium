@@ -10,6 +10,8 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
+from atrium.erase.erased_conversations_file import erased_conversations_file
+from atrium.forget.forget_ledger_file import forget_ledger_file
 from atrium.server.access_key import AccessKey
 from atrium.server.answer_hosted import answer_hosted
 from atrium.server.import_pages import import_pages
@@ -36,7 +38,7 @@ def sync_routes(
     def route(
         path: str,
         method: str,
-        work: Callable[[AccessKey, bytes, dict[str, str]], Response],
+        work: Callable[[AccessKey, bytes, dict[str, str], list[str]], Response],
         *,
         source: bool = False,
     ) -> Route:
@@ -47,7 +49,11 @@ def sync_routes(
             body = await request.body()
             try:
                 return await run_in_threadpool(
-                    work, key, body, {**request.query_params, **request.path_params}
+                    work,
+                    key,
+                    body,
+                    {**request.query_params, **request.path_params},
+                    request.scope["atrium.access"].setdefault("records", []),
                 )
             except InvalidRequestError:
                 return JSONResponse({"error": "invalid request"}, 400)
@@ -65,17 +71,22 @@ def sync_routes(
         finally:
             connection.close()
 
-    def state(key: AccessKey, _body: bytes, _params: dict[str, str]) -> Response:
+    def state(key: AccessKey, _body: bytes, _params: dict[str, str], _ids: list[str]) -> Response:
         return JSONResponse({"server_id": settings.server_id, "source": key.source})
 
-    def have(key: AccessKey, body: bytes, _params: dict[str, str]) -> Response:
+    def have(key: AccessKey, body: bytes, _params: dict[str, str], _ids: list[str]) -> Response:
         digests = read_field(body, "digests", dict, 5000)
         return JSONResponse({"wanted": wanted_records(data, digests, key)})
 
-    def hosted(key: AccessKey, _body: bytes, params: dict[str, str]) -> Response:
-        return JSONResponse(answer_hosted(data, receipts, key.key_id, params.get("after", "")))
+    def hosted(key: AccessKey, _body: bytes, params: dict[str, str], ids: list[str]) -> Response:
+        return JSONResponse(answer_hosted(data, receipts, key.key_id, params.get("after", ""), ids))
 
-    def records(key: AccessKey, body: bytes, _params: dict[str, str]) -> Response:
+    def records(key: AccessKey, body: bytes, _params: dict[str, str], ids: list[str]) -> Response:
+        if not key.source and not (
+            forget_ledger_file({"ATRIUM_STATE": str(data)}).is_file()
+            and erased_conversations_file(data).is_file()
+        ):
+            return JSONResponse({"error": "the source computer must sync first"}, 409)
         sent = []
         for item in read_field(body, "records", list, 200):
             # Unchecked values: import_records answers `invalid` for a wrong one.
@@ -85,11 +96,13 @@ def sync_routes(
                 else {"job_key": "", "record": {}, "project": None}
             )
             sent.append(ExportedRecord(**given))
-        results = indexed(import_records, sent, key)
+        results = indexed(import_records, sent, key, ids)
         kick()
         return JSONResponse({"results": results})
 
-    def page_list(_key: AccessKey, body: bytes, _params: dict[str, str]) -> Response:
+    def page_list(
+        _key: AccessKey, body: bytes, _params: dict[str, str], _ids: list[str]
+    ) -> Response:
         listed = read_field(body, "pages", dict)
         confirm = read_field(body, "confirm_removal", bool)
         if not all(isinstance(digest, str) for digest in listed.values()):
@@ -97,7 +110,7 @@ def sync_routes(
         result = indexed(list_pages, listed, confirm)
         return JSONResponse(result, 409 if "would_remove" in result else 200)
 
-    def pages(_key: AccessKey, body: bytes, _params: dict[str, str]) -> Response:
+    def pages(_key: AccessKey, body: bytes, _params: dict[str, str], _ids: list[str]) -> Response:
         sent = []
         for item in read_field(body, "pages", list):
             if isinstance(item, dict):
@@ -109,11 +122,11 @@ def sync_routes(
         kick()
         return JSONResponse({"stored": [f"{page.provider}/{page.path}" for page in good]})
 
-    def files(_key: AccessKey, body: bytes, params: dict[str, str]) -> Response:
+    def files(_key: AccessKey, body: bytes, params: dict[str, str], _ids: list[str]) -> Response:
         if params["name"] not in ("forget", "review", "excluded", "recipes"):
             return Response(status_code=404)
         if not import_source_file(data, params["name"], body):
-            return JSONResponse({"error": "the server has more events"}, 409)
+            return JSONResponse({"error": "the ledger histories differ"}, 409)
         kick()
         return Response(status_code=204)
 

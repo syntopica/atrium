@@ -15,7 +15,7 @@ from atrium.erase.journaled_identifiers import journaled_identifiers
 from atrium.erase.read_erasure_plan import read_erasure_plan
 from atrium.erase.remember_erased import remember_erased
 from atrium.erase.scrub_curation import scrub_curation
-from atrium.serve.dense_matrix_file import dense_matrix_file
+from atrium.server.drop_dense_matrix import drop_dense_matrix
 from atrium.sql.load_sql import load_sql
 from atrium.state.state_directory import state_directory
 from atrium.store.open_store import open_store
@@ -105,7 +105,7 @@ def run_erase(index: Path, plan_path: Path, archive: Path, *, apply: bool) -> in
             report["curation"] = scrub_curation(curation, needles)
             # The saved matrix still holds the erased vectors on disk; the service
             # rebuilds from the index, whose generation the deletes just moved.
-            dense_matrix_file(instance).unlink(missing_ok=True)
+            drop_dense_matrix(instance)
             journal.unlink()
     except BlockingIOError:
         print(

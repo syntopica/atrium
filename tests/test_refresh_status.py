@@ -164,3 +164,12 @@ def test_status_json_prints_the_redacted_document_and_writes_nothing(tmp_path, m
     assert document["schemaVersion"] == 1
     assert document["records"]["total"] == 3
     assert not (state / "status").exists()
+
+
+def test_json_coverage_omits_uncovered_paths(tmp_path, monkeypatch, capsys):
+    coverage = {"floor": 5, "projects": 9, "covered": 8, "uncovered": [(SENTINEL, 7)]}
+    monkeypatch.setattr("atrium.recall.project_coverage.project_coverage", lambda _: coverage)
+    assert _status(tmp_path, "--coverage", "--json") == 0
+    text = capsys.readouterr().out
+    assert SENTINEL not in text
+    assert json.loads(text)["coverage"] == {"floor": 5, "projects": 9, "covered": 8}

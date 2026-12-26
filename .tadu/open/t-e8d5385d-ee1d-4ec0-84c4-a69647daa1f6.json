@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-e8d5385d-ee1d-4ec0-84c4-a69647daa1f6",
+  "title": "Stop the prompt context hook from making auto mode refuse Agent subagent calls",
+  "state": "blocked",
+  "category": "integrations",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-18",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "blocker": "52 plugin tests pass including unchanged Agent input. Verify the separate spawn event in a real interactive auto-mode session before attributing any remaining denial to this hook.",
+  "notes": [
+    "2026-12-18: two workers saw repeated auto-mode refusals after context injection changed delegated prompts, including duplicated injected text on retry. Reproduce with a short Agent prompt and compare the received input. Restrict injection to top-level prompts."
+  ],
+  "done_when": [
+    "An Agent call from a hooked session carries its prompt unchanged and is not refused for a hook-changed input"
+  ]
+}

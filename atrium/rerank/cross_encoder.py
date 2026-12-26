@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from atrium.embed.onnx_errors import onnx_errors
 from atrium.rerank.cap_query_tokens import cap_query_tokens
 from atrium.rerank.reranker_repo import RERANKER_REPO
 
@@ -54,6 +55,7 @@ class CrossEncoder:
         self._tokenizer: "Tokenizer | None" = None  # noqa: UP037 -- TYPE_CHECKING-only import
         self._query_tokenizer: "Tokenizer | None" = None  # noqa: UP037 -- TYPE_CHECKING-only import
         self._load_lock = threading.Lock()
+        self._prepared = threading.local()
 
     def score(self, query: str, texts: list[str], deadline: float) -> list[float]:
         """Return one relevance logit per text, in input order.
@@ -61,12 +63,18 @@ class CrossEncoder:
         Checks ``deadline`` before each batch, so a slow machine costs at most
         one batch past it before the caller falls back to the fused order.
         """
-        self._lazy_load()
-        scores: list[float] = []
-        for start in range(0, len(texts), _BATCH_SIZE):
-            if time.monotonic() > deadline:
-                raise TimeoutError("rerank deadline passed")
-            scores.extend(self._forward(query, texts[start : start + _BATCH_SIZE]))
+        with onnx_errors():
+            self._lazy_load()
+            scores: list[float] = []
+            for start in range(0, len(texts), _BATCH_SIZE):
+                if time.monotonic() > deadline:
+                    raise TimeoutError("rerank deadline passed")
+                prepared = getattr(self._prepared, "last", None)
+                if prepared is None or prepared[:2] != (deadline, query):
+                    assert self._query_tokenizer is not None
+                    capped = cap_query_tokens(self._query_tokenizer, query, self._max_len // 2)
+                    prepared = self._prepared.last = (deadline, query, capped)
+                scores.extend(self._forward(prepared[2], texts[start : start + _BATCH_SIZE]))
         if not all(np.isfinite(scores)):
             raise RuntimeError("reranker produced a non-finite score")
         return scores
@@ -75,7 +83,6 @@ class CrossEncoder:
         assert self._tokenizer is not None
         assert self._query_tokenizer is not None
         assert self._session is not None
-        query = cap_query_tokens(self._query_tokenizer, query, self._max_len // 2)
         encodings = self._tokenizer.encode_batch([(query, text) for text in texts])
         input_ids = np.asarray([e.ids for e in encodings], dtype=np.int64)
         attention_mask = np.asarray([e.attention_mask for e in encodings], dtype=np.int64)

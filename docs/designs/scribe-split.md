@@ -21,13 +21,13 @@ Done:
 - The peer has a scribe checkout with the same 107 tests passing.
 - Phase 5: dotfiles `e729406` runs refresh, both sync halves and peer detection from
   `~/p/scribe` (agents as fallback); the 05:32 refresh log shows `capture checkout
-  /Users/cristiandeluxe/p/scribe`; macmini runs the same dotfiles, scribe and agents
+  ~/p/scribe`; the peer runs the same dotfiles, scribe and agents
   commits. syntopica `34fb202` installs scribe instead of agents for `atrium`, on the
   schema's new `scribe` engine (brain `e5d1062`, mirrored in clips `b3c1c2d`; `agents`
   stays accepted for existing instances). syntopica CI, whose onboarding job clones
   scribe, exports and ingests, is green.
-- `sync-conversations macmini dry`, scribe on both ends, exit 0: the local export
-  (45,324 records) adds 2 to the archive with 45,318 duplicates; the macmini export
+- `sync-conversations <peer> dry`, scribe on both ends, exit 0: the local export
+  (45,324 records) adds 2 to the archive with 45,318 duplicates; the peer export
   (34,540) and its whole archive (54,028) add 0, no errors.
 - Phase 6: agents `64f33efa` removes the moved code; `pnpm run check:all` exits 0
   with a clean tree afterwards.

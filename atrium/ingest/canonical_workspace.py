@@ -8,6 +8,7 @@ from atrium.ingest.apply_workspace_aliases import apply_workspace_aliases
 from atrium.ingest.decode_workspace_segment import decode_workspace_segment
 from atrium.ingest.session_scratchpad_segment import session_scratchpad_segment
 from atrium.ingest.workspace_alias import WorkspaceAlias
+from atrium.recall.worktree_project import worktree_project
 
 # The exporter redacts the user's home directory to this before archiving, and
 # `project_workspace` resolves a live cwd to the same form. Anything still
@@ -48,8 +49,8 @@ def canonical_workspace(
     from it. It removes a leak too -- the real username had no business being
     stored in a field the redaction was meant to clear.
 
-    The scratchpad decode is the one part of this that reads the live
-    filesystem, so ingest is no longer a pure function of the archive: the same
+    Scratchpad decoding and external worktree lookup read the live filesystem,
+    so ingest is no longer a pure function of the archive: the same
     archive yields different workspaces on a machine where a project directory
     is absent, and a project deleted tomorrow loses its scratchpad history on
     the next refresh rather than keeping the workspace it had. That is the
@@ -73,4 +74,13 @@ def canonical_workspace(
     prefix = root.rstrip("/") + "/"
     if workspace.startswith(prefix):
         workspace = _HOME + "/" + workspace[len(prefix) :]
-    return apply_workspace_aliases(workspace, aliases or {}, started_at)
+    # An explicit mapping for a branch takes precedence over its layout.
+    aliased = apply_workspace_aliases(workspace, aliases or {}, started_at)
+    if aliased != workspace:
+        return aliased
+    project = worktree_project(workspace, Path(root))
+    return (
+        apply_workspace_aliases(project, aliases or {}, started_at)
+        if project != workspace
+        else project
+    )

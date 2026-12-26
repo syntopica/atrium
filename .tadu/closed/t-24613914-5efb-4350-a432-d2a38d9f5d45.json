@@ -20,6 +20,6 @@
   "closed": "2026-11-09",
   "result": "Redaction now runs at note and synthesis indexing (8470981, 4c79229, 9b6e30c); the derived records were re-indexed under it. Canonical notes and archive keep their text by design; the archive's own re-redaction is the separate scribe erasure track.",
   "evidence": [
-    "2026-11-09 read-only count over the live index: redact_sensitive_text changes 0 of 76,763 synthesis records and 1 of 6,820 note records (brain/business/debt-position.md, AEAT debt reference numbers, not credentials); values never printed."
+    "2026-11-09 read-only count over the live index: redact_sensitive_text changes 0 of 76,763 synthesis records and 1 of 6,820 note records (brain/business/debt-position.md, tax agency debt reference numbers, not credentials); values never printed."
   ]
 }

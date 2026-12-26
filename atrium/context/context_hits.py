@@ -1,6 +1,7 @@
 """Apply existing adaptive fusion separately to each context population."""
 
 import sqlite3
+import time
 from typing import TYPE_CHECKING
 
 from atrium.context.curated_lexical_weight import CURATED_LEXICAL_WEIGHT
@@ -29,6 +30,7 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
     curated: bool,
     workspace: str | None = None,
     exhausted: set[str] | None = None,
+    deadline: float | None = None,
     dense_matrix: "DenseMatrix | None" = None,
 ) -> list[Hit]:
     """Fuse 50/50 for history and 30/70 for notes, at 60-candidate depth per population.
@@ -45,8 +47,9 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
             curated=curated,
             workspace=workspace,
             exhausted=exhausted,
+            deadline=deadline,
         )
-    depth = max(_FUSION_DEPTH, limit)
+    depth = limit if lane == "dense" else max(_FUSION_DEPTH, limit)
     lexical = (
         lexical_hits(
             connection,
@@ -56,6 +59,7 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
             curated=curated,
             workspace=workspace,
             exhausted=exhausted,
+            deadline=deadline,
         )
         if lane == "auto"
         else []
@@ -65,11 +69,13 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
         if dense_matrix is not None
         else vector_presence(connection, curated=curated, workspace=workspace)
     )
-    if not present:
+    if not present or (deadline is not None and time.monotonic() >= deadline):
         return lexical[:limit]
     if embedder is None:
         raise RuntimeError("semantic retrieval requires an embedder")
     vector = embedder.embed([query])[0]
+    if deadline is not None and time.monotonic() >= deadline:
+        return []
     dense = (
         dense_matrix_hits(
             connection, dense_matrix, vector, depth, curated=curated, workspace=workspace
@@ -81,6 +87,5 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
         return lexical[:limit]
     if not lexical:
         return dense[:limit]
-    if curated:
-        return fuse_ranked(lexical, dense, limit, CURATED_LEXICAL_WEIGHT)
-    return fuse_ranked(lexical, dense, limit, HISTORY_LEXICAL_WEIGHT)
+    weight = CURATED_LEXICAL_WEIGHT if curated else HISTORY_LEXICAL_WEIGHT
+    return fuse_ranked(lexical, dense, limit, weight)

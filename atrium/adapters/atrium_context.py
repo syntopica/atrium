@@ -1,5 +1,6 @@
 """The `atrium_context` MCP tool."""
 
+import secrets
 import time
 from pathlib import Path
 from typing import Any
@@ -63,7 +64,9 @@ def atrium_context(
     # the dense pass scans the index, which took 115 s unscoped before 75ac8da.
     # A relative project resolves here, never in the service's directory.
     project_path = Path(project).expanduser().resolve() if project is not None else None
+    request_id = secrets.token_hex(16)
     request = {
+        "request_id": request_id,
         "index": str(INDEX),
         "query": query,
         "project": str(project_path) if project_path is not None else None,
@@ -77,13 +80,13 @@ def atrium_context(
         served = request_context_service(context_socket_path(state), request, _SERVICE_TIMEOUT_S)
     except TimeoutError:
         timed_out = service_timeout_response(query, project_path, limit, max_chars, lane, state)
-        answered = stamp_serving(timed_out, "service_timeout", started)
+        answered = stamp_serving(timed_out, "service_timeout", started, request_id)
         append_query_event(state, answered, "mcp.context")
         return sanitize_context_response(answered)
     except (OSError, ValueError):
         served = None
     if served is not None and "error" not in served:
-        answered = stamp_serving(served, "service", started)
+        answered = stamp_serving(served, "service", started, request_id)
         append_query_event(state, answered, "mcp.context")
         return sanitize_context_response(answered)
     try:
@@ -100,6 +103,6 @@ def atrium_context(
         )
     except ValueError as error:
         raise ToolError(str(error)) from error
-    answered = stamp_serving(local, "in_process", started)
+    answered = stamp_serving(local, "in_process", started, request_id)
     append_query_event(state, answered, "mcp.context")
     return sanitize_context_response(answered)

@@ -3,17 +3,16 @@
 import re
 from pathlib import Path
 
+from atrium.recall.linked_checkout import linked_checkout
 from atrium.recall.repository_root import repository_root
+from atrium.recall.worktree_project import worktree_project
 
 # The exporter redacts the user's home directory before anything is indexed, so
 # a live cwd has to be written the same way before it can match a stored path.
 _HOME = "[HOME]"
 
-# Two worktree layouts appear in this corpus: `<project>/.claude/worktrees/<x>`
-# and a sibling `<project>.worktrees/<x>`. A session in either belongs to the
-# project, not to a project of its own -- splitting them would give a branch its
-# own memory and hide the trunk's from it.
-_WORKTREE = re.compile(r"(?:/\.claude/worktrees/[^/]+|\.worktrees/[^/]+)(?:/.*)?$")
+# Layout fallback for nested branches whose Git metadata disappeared.
+_WORKTREE = re.compile(r"/(?:\.claude/worktrees|\.worktrees)/[^/]+(?:/.*)?$")
 
 
 def project_workspace(cwd: str | Path, home: str | Path | None = None) -> str | None:
@@ -42,6 +41,7 @@ def project_workspace(cwd: str | Path, home: str | Path | None = None) -> str | 
     root = repository_root(path)
     if root is None:
         return None
+    root = linked_checkout(root) or root
     if root == home:
         # The home directory itself is not a project. Answering `[HOME]` would
         # make its prefix match every path the exporter ever redacted.
@@ -50,5 +50,5 @@ def project_workspace(cwd: str | Path, home: str | Path | None = None) -> str | 
         text = f"{_HOME}/{root.relative_to(home)}"
     except ValueError:
         text = str(root)
-    text = _WORKTREE.sub("", text).rstrip("/")
-    return text or None
+    text = _WORKTREE.sub("", worktree_project(text)).rstrip("/")
+    return text if text and text != _HOME else None

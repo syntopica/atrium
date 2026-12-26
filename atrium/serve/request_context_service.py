@@ -26,7 +26,9 @@ def request_context_service(
             client.connect(str(socket_path))
         except (ConnectionRefusedError, FileNotFoundError):
             return None
-        client.sendall(json.dumps(request, ensure_ascii=False).encode() + b"\n")
+        # A local socket shares the monotonic clock. Include time queued during warm-up.
+        payload = {**request, "deadline": deadline} if "timeout_s" in request else request
+        client.sendall(json.dumps(payload, ensure_ascii=False).encode() + b"\n")
         received = bytearray()
         while not received.endswith(b"\n"):
             remaining = deadline - time.monotonic()

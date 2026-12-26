@@ -10,6 +10,7 @@ from mcp.types import ToolAnnotations
 
 from atrium.server.hosted_refusal_error import HostedRefusalError
 from atrium.server.save_hosted_memory import save_hosted_memory
+from atrium.server.save_quota import SaveQuota
 from atrium.server.tools.access_note import access_note
 from atrium.server.tools.calling_key import calling_key
 from atrium.server.tools.refuse_unknown_arguments import refuse_unknown_arguments
@@ -20,6 +21,7 @@ from atrium.store.open_store import open_store
 
 def hosted_remember(app: MCPServer, data: Path) -> None:
     """Register `remember` over the server folder ``data`` on ``app``."""
+    quota = SaveQuota()
 
     @app.tool(
         name="remember",
@@ -49,7 +51,7 @@ def hosted_remember(app: MCPServer, data: Path) -> None:
         try:
             connection = open_store(data / "index.sqlite3")
             try:
-                receipt = save_hosted_memory(data, connection, payload, project, key)
+                receipt = save_hosted_memory(data, connection, payload, project, key, quota=quota)
             finally:
                 connection.close()
         except (HostedRefusalError, InvalidSynthesisError) as error:

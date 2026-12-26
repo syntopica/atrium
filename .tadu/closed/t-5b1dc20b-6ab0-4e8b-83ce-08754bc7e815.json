@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-5b1dc20b-6ab0-4e8b-83ce-08754bc7e815",
+  "title": "Keep curate verdicts and placements already obtained when one model call fails",
+  "state": "done",
+  "category": "promotion-pipeline",
+  "type": "bug",
+  "priority": "normal",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "atrium/curate/run_curate_publishable_cli.py:34-54, run_curate_cluster_cli.py:43-96 and run_curate_propose_cli.py:61-90 collect every answer in memory and write after the loop. A lane call raises RuntimeError when its attempts run out (atrium/synthesize/local_lane_call.py, last line) and none of the three catches it; run_curate_extract_cli.py:50-56 does, and appends as it goes.",
+    "Reproduced on curate-publishable with a fake lane that fails on call 251 of 300: the command ends with the RuntimeError, the 250 verdicts are lost and publishability.jsonl still holds the previous run. The other two were read, not run. A restart repeats every call, on the local model or on the Codex quota.",
+    "Smallest next step: catch the same three errors as curate-extract, count the failure, and write what was obtained. Appending per answer would also survive a kill."
+  ],
+  "done_when": [
+    "A test makes one call fail in each of the three commands and finds the other answers in the output file."
+  ],
+  "closed": "2026-12-26",
+  "result": "Keep curate verdicts and placements already obtained when one model call fails",
+  "evidence": [
+    "Partial failures in clustering, placement and publishability preserve successful calls on both sides. Verified in tests/test_curate_partial_results.py."
+  ]
+}

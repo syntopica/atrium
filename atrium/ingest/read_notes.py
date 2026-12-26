@@ -1,6 +1,7 @@
 """Stream curated markdown notes out of a directory tree."""
 
 import hashlib
+import unicodedata
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -9,7 +10,11 @@ from atrium.ingest.git_visible_paths import git_visible_paths
 
 
 def read_notes(
-    root: Path, exclude: tuple[str, ...] = (), tally: AdmissionTally | None = None
+    root: Path,
+    exclude: tuple[str, ...] = (),
+    tally: AdmissionTally | None = None,
+    *,
+    excluded_roots: tuple[Path, ...] = (),
 ) -> Iterator[dict[str, str]]:
     """Yield one dict per markdown file under ``root``, in a deterministic order.
 
@@ -29,8 +34,20 @@ def read_notes(
     """
     skipped = {"node_modules", *exclude}
     visible = git_visible_paths(root)
+    if (
+        visible is None
+        and excluded_roots
+        and any((folder / ".git").exists() for folder in (root, *root.parents))
+    ):
+        raise ValueError(f"Git visibility unavailable for {root}")
+    seen: set[str] = set()
     for path in sorted(root.rglob("*.md")):
-        relative = path.relative_to(root).as_posix()
+        if path.is_symlink() or any(path.is_relative_to(parent) for parent in excluded_roots):
+            continue
+        relative = unicodedata.normalize("NFC", path.relative_to(root).as_posix())
+        if relative in seen:
+            raise ValueError("two markdown files have the same normalized name")
+        seen.add(relative)
         parts = path.relative_to(root).parts
         offender = next((part for part in parts if part.startswith(".") or part in skipped), None)
         if offender is not None:

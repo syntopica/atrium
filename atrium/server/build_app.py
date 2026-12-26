@@ -5,8 +5,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from mcp.server.transport_security import (
-    DEFAULT_MAX_REQUEST_BODY_SIZE,
-    RequestBodyLimitMiddleware,
     TransportSecuritySettings,
 )
 from starlette.applications import Starlette
@@ -20,6 +18,7 @@ from atrium.server.host_guard import HostGuard
 from atrium.server.key_gate import KeyGate
 from atrium.server.maintain import maintain
 from atrium.server.receipts import Receipts
+from atrium.server.request_body_limit import RequestBodyLimit
 from atrium.server.request_limit import RequestLimit
 from atrium.server.server_settings import ServerSettings
 from atrium.server.sync_routes import sync_routes
@@ -61,7 +60,7 @@ def build_app(data: Path, settings: ServerSettings, body_seconds: float = 60.0) 
         if isinstance(route, Route) and route.path == "/mcp":
             route.methods = {"POST"}
     # Each one added wraps the ones before it: the key check ends up outermost.
-    app.add_middleware(RequestBodyLimitMiddleware, max_body_size=DEFAULT_MAX_REQUEST_BODY_SIZE)
+    app.add_middleware(RequestBodyLimit)
     app.add_middleware(HostGuard, security=security)
     app.add_middleware(BodyDeadline, seconds=body_seconds)
     app.add_middleware(RequestLimit, maximum=settings.max_requests)

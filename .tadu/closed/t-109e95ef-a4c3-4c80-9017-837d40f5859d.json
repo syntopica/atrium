@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-109e95ef-a4c3-4c80-9017-837d40f5859d",
+  "title": "Keep the statement when atrium remember finds the index locked",
+  "state": "done",
+  "category": "durability",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "2026-12-24 review. `atrium/remember/remember.py:39` opens the index writable (`open_store`, which runs the schema script under a 30 s busy timeout) before the registry write at line 49. While an ingest holds its single transaction (`atrium/commands/run_ingest.py:63`, minutes long), the open raises `sqlite3.OperationalError: database is locked`; the `except` at line 54 covers only the later index write.",
+    "Result: nothing reaches the registry and the caller gets a bare error. `atrium/adapters/atrium_remember.py:51` and `atrium/remember/run_remember_cli.py:34` catch only ValueError. The docstring says the registry write happens first, and `atrium/remember/remember_contract.py:17` promises `searchable_now` false with the statement already kept when a refresh holds the index.",
+    "Proof: a script held BEGIN IMMEDIATE on a synthetic index with the timeout cut to 1 s and called remember(): OperationalError after 1.1 s, zero files in the registry. No test in `tests/test_remember.py` holds the write lock.",
+    "Smallest next step: write the registry record before the writable open (check supersede targets through a read-only connection), treat a locked open like a locked write and return `searchable_now: false`; add a test with a held write lock."
+  ],
+  "closed": "2026-12-26",
+  "result": "Keep the statement when atrium remember finds the index locked",
+  "evidence": [
+    "Regression tests for both locked writer paths and missing index passed in a 156-test combined run. The durable registry survives and the receipt reports deferred indexing."
+  ]
+}

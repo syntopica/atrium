@@ -51,3 +51,20 @@ Target: 60+ questions. `candidates.jsonl` holds unlabeled drafts to react to
 -- rewrite them in your own words rather than accepting them as-is, because
 questions phrased by the same model that wrote the corpus summaries
 overestimate retrieval.
+
+## Compare a hosted server with local retrieval
+
+Run from the repository root with the Atrium dependencies installed. Use a private JSONL file with the fields above. Include other equally valid source ids in `also_answers`. Matches listed only under `partial` receive no credit. The program sends the question text to the selected server, so first check the destination and permission to use the question set there.
+
+```sh
+python benchmarks/acceptance/compare_server.py LABELED.jsonl https://memory.example.com
+python benchmarks/acceptance/compare_server.py LABELED.jsonl https://memory.example.com --parallel 2
+```
+
+Omit the address to use the URL from the current instance's `connect.json`. Provide a key with `read` through the hidden prompt, standard input or `ATRIUM_SERVER_KEY`. The program ignores any stored sync key. It sends a stateless MCP request with both JSON and event-stream accept types. The sync client only requests JSON and uses a different response format.
+
+Each side gets eight evidence slots, 16,000 characters and no project restriction. The comparison uses the same source identity and eight-result rule as `memory_compare/score_query.py`. It strips a leading `synthesis/` from a returned conversation id and accepts exact note paths. It counts local answers from the resident service and from the in-process index separately, bypassing the normal local query logger. The server still records access metadata.
+
+`lost` counts questions answered locally that missed on the server. `gained` counts the reverse. Check held-back records, forgotten corrections, unreviewed memories, model availability and different processor speeds before interpreting a gap. Server errors count as misses. Degraded and truncated replies are scored with their returned evidence and counted separately.
+
+After one unmeasured server request, client timings include connection setup. The median and 95th percentile use nearest rank. Exit 1 means more than two losses, a 95th percentile above five seconds (eight with two workers), or every server request failed. Exit 2 means invalid input, connection settings or a local reference that lacks vectors, a complete rerank or a healthy response. Only aggregate counts and timings are printed.

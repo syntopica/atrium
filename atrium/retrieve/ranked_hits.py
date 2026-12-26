@@ -25,6 +25,7 @@ def ranked_hits(  # noqa: PLR0913, PLR0917 -- one streaming read, fully paramete
     milliseconds: int,
     accept: Callable[[Hit], bool],
     exhausted: set[str] | None = None,
+    deadline: float | None = None,
 ) -> list[Hit]:
     """Return the best ``limit`` hits ``accept`` keeps, in score then id order.
 
@@ -52,6 +53,8 @@ def ranked_hits(  # noqa: PLR0913, PLR0917 -- one streaming read, fully paramete
     budget = milliseconds / 1000
     cpu_deadline = time.thread_time() + budget
     wall_deadline = time.monotonic() + budget * _WALL_BUDGETS
+    if deadline is not None:
+        wall_deadline = min(deadline, wall_deadline)
     interrupted = False
 
     def spent() -> bool:

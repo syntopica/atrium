@@ -7,14 +7,14 @@ pre-commit:
       run: gitleaks git --pre-commit --staged --no-banner --redact
     2-format:
       glob: "*.py"
-      run: uv run ruff format --check {staged_files}
+      run: uv run --extra server ruff format --check {staged_files}
     3-lint:
       glob: "*.py"
-      run: uv run ruff check {staged_files}
+      run: uv run --extra server ruff check {staged_files}
     4-affected:
       glob: "*.{py,toml,lock,cfg,ini,json,yml,yaml,sql}"
       exclude: "{docs/**,.tadu/**}"
-      run: uv run codeality-py affected
+      run: uv run --extra server codeality-py affected
 
 # lefthook lists only pushed files that still exist and skips a command when that
 # list is empty, so a push that deletes code ran nothing. `files` with `{files}`
@@ -27,12 +27,16 @@ pre-push:
       run: |
         : {files}
         gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
+    2-private-names:
+      files: echo lefthook.yml
+      use_stdin: true
+      run: ": {files} && python3 -m hooks.private_names.check_push"
     2-backlog:
       files: echo lefthook.yml
       run: ": {files} && tadu doctor ."
     3-gate:
-      # A push that touches only the backlog needs no more than `tadu doctor`.
+      # A push that touches only the backlog still runs both privacy checks and `tadu doctor`.
       skip:
         - run: git diff --name-only --no-renames "@{upstream}...HEAD" | awk '!/^(\.tadu\/.*\.jsonl?)$/ {code = 1} END {exit code || !NR}'
       files: echo lefthook.yml
-      run: ": {files} && uv run --extra mcp codeality-py gate"
+      run: ": {files} && uv run --extra server codeality-py gate"

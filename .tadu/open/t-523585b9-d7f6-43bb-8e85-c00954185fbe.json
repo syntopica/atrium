@@ -2,11 +2,16 @@
   "tadu": 2,
   "id": "t-523585b9-d7f6-43bb-8e85-c00954185fbe",
   "title": "Freeze a new question set, pool all backends with identities hidden, and blind-judge answer-bearing passages before claiming a cross-system ranking",
-  "state": "pending",
+  "state": "blocked",
   "category": "measurement",
   "type": "test",
   "priority": "low",
   "kind": "task",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "blocker": "Offline question freeze, blinded pooling, scoring and verification passed 15 synthetic tests. A fresh independent question set and independent labels are still needed. The 85 and 88 question sets informed tuning.",
   "notes": [
     "The",
     "",

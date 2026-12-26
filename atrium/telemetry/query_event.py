@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Any
 
 from atrium.session.redact_sensitive_text import redact_sensitive_text
+from atrium.telemetry.compact_steps import compact_steps
 
 
 def query_event(response: dict[str, Any], entrypoint: str, now: datetime) -> dict[str, Any]:
@@ -18,6 +19,9 @@ def query_event(response: dict[str, Any], entrypoint: str, now: datetime) -> dic
     query = response.get("query")
     return {
         "ts": now.isoformat(),
+        "request_id": response.get("request_id"),
+        "elapsed_ms": response.get("elapsed_ms"),
+        "steps": compact_steps(response),
         "entrypoint": entrypoint,
         "query": redact_sensitive_text(query) if isinstance(query, str) else query,
         "workspace": (response.get("scope") or {}).get("workspace"),

@@ -9,6 +9,6 @@
   "closed": "2026-10-17",
   "result": "a claim that names a retired term and was last seen before its date is refused before any model call, with the retirement as its reason (`803ec33`).",
   "evidence": [
-    "`tests/test_claim_retirement.py`; on the live ledger 3 of 270 durable claims are caught (Holded, cPanel, MemPalace)."
+    "`tests/test_claim_retirement.py`; on the live ledger 3 of 270 durable claims are caught (legacy billing system, cPanel, former provider)."
   ]
 }

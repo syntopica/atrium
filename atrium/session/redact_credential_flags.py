@@ -13,7 +13,7 @@ from atrium.session.unquoted_value_character import UNQUOTED_VALUE_CHARACTER
 
 def redact_credential_flags(text: str) -> str:
     """Judge ``--token V`` like ``token: V``, so ``--key-file`` and a named flag stay."""
-    flag = re.compile(r"(?<![\w-])--(?P<name>[^\W\d][\w-]*)(?:[ \t]+|=)(?P<quote>\\*[\"'])?")
+    flag = re.compile(r"(?<![\w-])--(?P<name>[^\W\d][\w-]*)(?:[ \t]+|=)(?P<quote>\\*[\"'`])?")
     unquoted = re.compile(f"{UNQUOTED_VALUE_CHARACTER}*")
     line_end = re.compile(r"[ \t]*(?:\r?\n|\\[rn]|\Z)")
 

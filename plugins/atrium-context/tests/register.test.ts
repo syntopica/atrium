@@ -85,15 +85,15 @@ test('states a retirement before the evidence and tags what predates it', async 
   const seen: any = {}
   const answer = {
     ...ANSWER,
-    evidence: [{ ...ANSWER.evidence[0], retired: 'Holded' }, ANSWER.evidence[1]],
-    retired: [{ terms: ['Holded'], since: '2026-09-22', replaced_by: 'InteliFactu', note: 'brain/business/holded.md' }],
+    evidence: [{ ...ANSWER.evidence[0], retired: 'OldLedger' }, ANSWER.evidence[1]],
+    retired: [{ terms: ['OldLedger'], since: '2026-09-22', replaced_by: 'NewLedger', note: 'brain/business/oldledger.md' }],
   }
   stubs(on, { value: { exitCode: 0, stdout: JSON.stringify(answer), stderr: '' } }, seen)
   await $.prompt.submit({ text: PROMPT })
   const block = seen.context[0]
-  expect(block).toContain('- RETIRED 2026-09-22: Holded; use InteliFactu instead. Older evidence naming it describes the past; see `brain/business/holded.md`.')
+  expect(block).toContain('- RETIRED 2026-09-22: OldLedger; use NewLedger instead. Older evidence naming it describes the past; see `brain/business/oldledger.md`.')
   expect(block.indexOf('RETIRED')).toBeLessThan(block.indexOf('- [episode]'))
-  expect(block).toContain('- [episode] [retired: Holded] 2026-09-16 synthesis/7a2529ff723a')
+  expect(block).toContain('- [episode] [retired: OldLedger] 2026-09-16 synthesis/7a2529ff723a')
 })
 
 test('adds retrieved evidence and says what was retrieved', async ($, on) => {
@@ -504,16 +504,21 @@ test('leaves a workflow agent as given: its script owns the prompt', async ($, o
 test('counts lookups that finish together, and drops one from a finished turn', async ($, on) => {
   const seen: any = {}
   healthy(on, seen)
-  let release
+  let release, entered
   const gate = new Promise((resolve) => { release = resolve })
+  const started = new Promise((resolve) => { entered = resolve })
   on('tool.call', async ($, e) => {
-    if (e.query === 'late') await gate
+    if (e.query === 'late') {
+      entered()
+      await gate
+    }
     return { result: 'ok', text: '{"note_path": "brain/topics/' + e.query + '.md"}' }
   })
   await $.prompt.submit({ text: PROMPT })
   await Promise.all(['a', 'b', 'c'].map((query) => $.tool.call({ tool: 'mcp__atrium__atrium_search', query })))
   expect(await footer($)).toBe('Atrium · 1 past session, 1 note · brain: 3 read, 3 lookups')
   const late = $.tool.call({ tool: 'mcp__atrium__atrium_search', query: 'late' })
+  await started
   await $.prompt.submit({ text: PROMPT })
   release()
   await late
@@ -700,4 +705,97 @@ test('marks evidence a later statement superseded', async ($, on) => {
   stubs(on, { value: { exitCode: 0, stdout: JSON.stringify(answer), stderr: '' } }, seen)
   await $.prompt.submit({ text: PROMPT })
   expect(seen.context[0]).toContain('- [episode] [superseded 2026-10-15] 2026-09-16 synthesis/7a2529ff723a')
+})
+
+test('does not duplicate a retrieval still running on the service', async ($, on) => {
+  const seen: any = {}
+  const response = { index_status: 'unavailable', served_by: 'service_timeout', evidence: [], warnings: ['context_service_timeout'] }
+  stubs(on, { value: { exitCode: 1, stdout: JSON.stringify(response), stderr: '' } }, seen)
+  await $.prompt.submit({ text: PROMPT })
+  expect(seen.runs).toBe(1)
+  expect(await warning($)).toContain('context_service_timeout')
+  expect(seen.context[0]).toContain('# atrium context unavailable')
+})
+
+test('retries a process spawn failure', async ($, on) => {
+  const seen: any = {}
+  const runs = [
+    { deny: 'could not spawn' },
+    { value: { exitCode: 0, stdout: JSON.stringify(ANSWER), stderr: '' } },
+  ]
+  stubs(on, () => runs.shift(), seen)
+  await $.prompt.submit({ text: PROMPT })
+  expect(seen.runs).toBe(2)
+  expect(seen.context[0]).toContain('# atrium context (retrieved for this prompt)')
+})
+
+test('an earlier prompt finishing cannot cancel the next prompt’s retry', async ($, on) => {
+  const seen: any = {}
+  const clock = mock.clock(on)
+  let release, fail
+  const first = new Promise((resolve) => { release = resolve })
+  const second = new Promise((resolve) => { fail = resolve })
+  const success = { value: { exitCode: 0, stdout: JSON.stringify(ANSWER), stderr: '' } }
+  const runs = [
+    async () => { await first; return success },
+    async () => { await second; return { value: { exitCode: 9, stdout: '', stderr: '' } } },
+    async () => success,
+  ]
+  stubs(on, () => runs.shift()(), seen, false)
+  const earlier = $.prompt.submit({ text: PROMPT })
+  await clock.settle()
+  const later = $.prompt.submit({ text: PROMPT + ' again' })
+  await clock.settle()
+  release()
+  await clock.settle()
+  await earlier
+  fail()
+  await clock.settle()
+  await clock.advance(300)
+  expect((await row($)).text).toContain('retrying.')
+  await clock.advance(1200)
+  await later
+  expect(seen.runs).toBe(3)
+  expect(seen.context[0]).toContain('# atrium context (retrieved for this prompt)')
+})
+
+test('gives each agent and the main session its own file history', async ($, on) => {
+  const seen: any = {}
+  const episodes = [{ authored_at: '2026-10-11', text: 'Cache settings changed.' }]
+  stubs(on, { value: { exitCode: 0, stdout: JSON.stringify({ episodes }), stderr: '' } }, seen)
+  on('tool.call', () => ({ result: 'ok', text: 'contents' }))
+  const file_path = '/work/repo/cache.py'
+  for (const agentId of ['agent-a', 'agent-b']) {
+    const read = await $.tool.call({ tool: 'Read', file_path, agentId })
+    expect(read.context?.[0]).toContain('Cache settings changed.')
+  }
+  const edit = await $.tool.call({ tool: 'Edit', file_path, old_string: 'a', new_string: 'b' })
+  expect(edit.context?.[0]).toContain('Cache settings changed.')
+  expect(seen.runs).toBe(3)
+})
+
+test('offers file history again after a load or compaction', async ($, on) => {
+  const seen: any = {}
+  const episodes = [{ authored_at: '2026-10-11', text: 'Cache settings changed.' }]
+  stubs(on, { value: { exitCode: 0, stdout: JSON.stringify({ episodes }), stderr: '' } }, seen)
+  on('tool.call', () => ({ result: 'ok', text: 'contents' }))
+  on('session.load', () => ({ skip: 'no persistent session in the test' }))
+  on('session.compact', ($, e) => ({ messages: e.messages }))
+  const read = () => $.tool.call({ tool: 'Read', file_path: '/work/repo/cache.py' })
+  await read()
+  await $.session.load({})
+  expect((await read()).context?.[0]).toContain('Cache settings changed.')
+  await $.session.compact({ messages: [{ role: 'user', text: 'summary', toolUses: [], toolResults: [] }] })
+  expect((await read()).context?.[0]).toContain('Cache settings changed.')
+  expect(seen.runs).toBe(3)
+})
+
+test('keeps the original question match when shortening a passage', async ($, on) => {
+  const seen: any = {}
+  const prefix = '🌐   '.repeat(200)
+  const item = { ...ANSWER.evidence[0], text: prefix + 'oriole ' + 'trailing '.repeat(50), excerpt_focus: Array.from(prefix).length }
+  const answer = { ...ANSWER, evidence: [item] }
+  stubs(on, { value: { exitCode: 0, stdout: JSON.stringify(answer), stderr: '' } }, seen)
+  await $.prompt.submit({ text: PROMPT })
+  expect(seen.context[0]).toContain('oriole')
 })

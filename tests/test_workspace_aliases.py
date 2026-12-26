@@ -80,3 +80,9 @@ def test_a_dated_alias_stops_at_its_date(tmp_path):
     after = canonical_workspace("[HOME]/p/brain/x", HOME, aliases, "2026-09-16T10:00:00Z")
     undated = canonical_workspace("[HOME]/p/brain", HOME, aliases)
     assert (before, after, undated) == ("[HOME]/p/wiki", "[HOME]/p/brain/x", "[HOME]/p/wiki")
+
+
+def test_unreadable_aliases_are_ignored(tmp_path):
+    path = tmp_path / "workspace-aliases.json"
+    path.write_bytes(b'{"caf\xe9": "renamed"}')
+    assert workspace_aliases(path) == {}

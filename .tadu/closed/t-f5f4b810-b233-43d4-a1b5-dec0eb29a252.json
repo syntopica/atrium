@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-f5f4b810-b233-43d4-a1b5-dec0eb29a252",
+  "title": "Avoid ranking sixty dense hits when only a few are requested",
+  "state": "done",
+  "category": "backend",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-9fa12731-4797-46f9-9d42-bc73ce357e5d"
+  ],
+  "notes": [
+    "context_hits uses max(60, limit) even for dense-only truncation. Prove parity at lower limits."
+  ],
+  "closed": "2026-12-26",
+  "result": "Avoid ranking sixty dense hits when only a few are requested",
+  "evidence": [
+    "Dense-only requests now fetch the requested hit count. Work-limit regressions passed."
+  ]
+}

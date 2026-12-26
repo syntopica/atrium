@@ -17,7 +17,9 @@ from atrium.cli_parser.add_file_context_parser import add_file_context_parser
 from atrium.cli_parser.add_forget_parser import add_forget_parser
 from atrium.cli_parser.add_gaps_parser import add_gaps_parser
 from atrium.cli_parser.add_ingest_notes_parser import add_ingest_notes_parser
+from atrium.cli_parser.add_ingest_pages_parser import add_ingest_pages_parser
 from atrium.cli_parser.add_ingest_parser import add_ingest_parser
+from atrium.cli_parser.add_navigate_parser import add_navigate_parser
 from atrium.cli_parser.add_parity_parser import add_parity_parser
 from atrium.cli_parser.add_prepare_context_parser import add_prepare_context_parser
 from atrium.cli_parser.add_recall_parser import add_recall_parser
@@ -44,6 +46,7 @@ def build_parser(
     subcommands = parser.add_subparsers(dest="command", required=True)
     add_ingest_parser(subcommands)
     add_ingest_notes_parser(subcommands)
+    add_ingest_pages_parser(subcommands)
     subcommands.add_parser("embed", help="Embed semantic-layer records that lack a vector")
     add_synthesize_parser(subcommands)
     subcommands.add_parser("ingest-synthesis", help="Index every synthesis record in the registry")
@@ -52,6 +55,10 @@ def build_parser(
         help="Screen the synthesis registry into a deterministic claim candidate ledger",
     )
     add_curate_extract_parser(subcommands)
+    reproject = subcommands.add_parser(
+        "curate-reproject", help="Refresh claim project names from the index without a model"
+    )
+    reproject.add_argument("--apply", action="store_true", help="Rewrite the claims ledger")
     add_curate_cluster_parser(subcommands)
     add_curate_neighbours_parser(subcommands)
     add_curate_publishable_parser(subcommands)
@@ -70,6 +77,7 @@ def build_parser(
     add_repair_index_parser(subcommands)
     add_compact_parser(subcommands)
     add_search_parser(subcommands)
+    add_navigate_parser(subcommands)
     add_prepare_context_parser(subcommands)
     add_context_parser(subcommands)
     add_serve_context_parser(subcommands)

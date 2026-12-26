@@ -6,6 +6,7 @@ from pathlib import Path
 
 from atrium.sql.load_sql import load_sql
 from atrium.sync.exported_page import ExportedPage
+from atrium.sync.page_digest import page_digest
 from atrium.sync.served_pages import served_pages
 
 
@@ -24,7 +25,7 @@ def read_pages(
     """
     # shortcut: every page is redacted on every pass; stamp them as records are if it gets slow.
     pages = {f"{p.provider}/{p.path}": p for p in served_pages(connection, roots, held_back)}
-    listed = {name: page.sha256 for name, page in pages.items()}
+    listed = {name: page_digest(page.role, page.text.encode()) for name, page in pages.items()}
     for provider, _role, path, _sha256 in connection.execute(load_sql("sync/served_notes")):
         name = f"{provider}/{path}"
         if provider in roots and name not in held_back:

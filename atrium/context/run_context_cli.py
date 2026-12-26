@@ -1,6 +1,7 @@
 """JSON command-line rendering of the shared context contract."""
 
 import json
+import secrets
 import time
 from pathlib import Path
 
@@ -37,7 +38,9 @@ def run_context_cli(  # noqa: PLR0913, PLR0917 -- parser wiring
     # guidance prescribes -- fell back to a cold in-process scan on every call
     # (14 s against 79 ms served, 2026-10-14). The MCP adapter already resolves.
     project = project.expanduser().resolve() if project is not None else None
+    request_id = secrets.token_hex(16)
     request = {
+        "request_id": request_id,
         "index": str(index),
         "query": query,
         "project": str(project) if project is not None else None,
@@ -68,7 +71,7 @@ def run_context_cli(  # noqa: PLR0913, PLR0917 -- parser wiring
         )
         served_by = "in_process"
     result = sanitize_context_response(result)
-    stamp_serving(result, served_by, started)
+    stamp_serving(result, served_by, started, request_id)
     append_query_event(state, result, "cli.context")
     print(json.dumps(result, ensure_ascii=False, allow_nan=False))
     return 1 if result["index_status"] == "unavailable" else 0

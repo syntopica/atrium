@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-e3bd46a7-c01e-42c6-a8ca-c1116ae5bd31",
+  "title": "Treat an empty refresh stamp as no refresh instead of stopping every later one",
+  "state": "done",
+  "category": "recovery",
+  "type": "bug",
+  "priority": "normal",
+  "created": "2026-12-24",
+  "started": "2026-12-26",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "bin/atrium-refresh:38-41 reads the stamp into shell arithmetic with no check. The stamp is truncated and then written, by line 80 (date +%s >\"$stamp\") and by atrium/state/record_refresh.py:18, so a full disk or a power cut between the two leaves it empty. The arithmetic error then ends the script before the EXIT trap of line 49 is set, and nothing rewrites the stamp.",
+    "Reproduced on a temporary instance with an empty last-refresh and a fake exporter: two runs in a row exit 1 at line 41 (exit 2 under dash), the log has the shell's syntax error and no 'refresh FAILED', and the export never starts. The index stops being refreshed until someone deletes the file.",
+    "The check that should report it fails too: atrium/doctor/refresh_health.py:32 raises ValueError on the empty stamp, and doctor, status and the session-start recall all call it (run_doctor.py:44, run_status.py:53, run_recall.py:45, before the titles are printed). atrium/context/context_freshness.py and atrium/status/refresh_stamp_time.py already accept a bad stamp. The job installed on this Mac runs a separate copy of the script from dotfiles, which was not reviewed.",
+    "Smallest next step: in the script, treat a stamp that is not a number as absent and write it through a temporary file and mv; do the same rename in record_refresh; have refresh_health return a broken finding for an unreadable stamp."
+  ],
+  "done_when": [
+    "A test runs bin/atrium-refresh with an empty stamp and sees the export stage start, and another gets a broken refresh finding from doctor for the same file."
+  ],
+  "closed": "2026-12-26",
+  "result": "Treat an empty refresh stamp as no refresh instead of stopping every later one",
+  "evidence": [
+    "Five invalid timestamp regressions reach a fake export and get a broken doctor finding. Both launchers use atomic replacement, including dotfiles b413475. Python publisher also uses a sibling temporary file."
+  ]
+}

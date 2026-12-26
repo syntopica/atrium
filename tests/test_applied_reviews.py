@@ -4,6 +4,7 @@ import json
 import threading
 
 import pytest
+from initialize_server_data import initialize_server_data
 from server_memory import access_key, exported, rows, send
 
 from atrium.ingest.record_identity import record_identity
@@ -40,6 +41,7 @@ def _roles(data):
 @pytest.fixture
 def withdrawn(tmp_path):
     data = tmp_path / "data"
+    initialize_server_data(data)
     hosted = _hosted()
     record = hosted.record
     record_id = record_identity(f"synthesis/{record['conversation_id']}", record["episode_id"])
@@ -136,6 +138,7 @@ def _withdrawn_and_accepted(data):
 )
 def test_without_an_applied_file_an_index_write_follows_the_ledger(tmp_path, reindex, damage):
     data = tmp_path / "data"
+    initialize_server_data(data)
     hosted, (_, accepted_id) = _withdrawn_and_accepted(data)
     maintain(data, threading.Lock(), words_only=True)
     saved = data / "reviewed.json"

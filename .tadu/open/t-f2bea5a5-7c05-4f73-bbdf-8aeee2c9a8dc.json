@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-f2bea5a5-7c05-4f73-bbdf-8aeee2c9a8dc",
+  "title": "Deploy the telemetry switch to the memory server",
+  "state": "pending",
+  "category": "security",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    "2026-12-26: onnxruntime reports the machine and the model file to its vendor by default, on Linux too. The code now sets ORT_DISABLE_TELEMETRY=1 before it loads, and both computers run it (sampled: 0 uploader frames, 4 with the switch off). A server deployed earlier keeps the old code until its next deployment and restart. No conversation text is sent."
+  ],
+  "done_when": [
+    "The server runs a version with the switch and its process shows no uploader thread."
+  ]
+}

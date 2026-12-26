@@ -7,10 +7,15 @@
   "type": "feature",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "service-check"
+  ],
   "created": "2026-12-26",
   "blocker": "Provision the Linux endpoint with TLS and verify the hosted connector on synthetic data before connecting a real source.",
   "notes": [
-    "Local loopback checks passed. The source machine has no configured connection. The Linux service, TLS and hosted connector require an endpoint. Keep real data local until the required authorization and isolation checks pass."
+    "Local loopback checks passed. The source machine has no configured connection. The Linux service, TLS and hosted connector require an endpoint. Keep real data local until the required authorization and isolation checks pass.",
+    "2026-12-26: Keep evidence for export privacy, retrieval parity, scheduled synchronization and recovery separate. A successful connection only establishes reachability.",
+    "2026-12-26: Offline export through export_sync with a simulated connection and real read-only index. The first Gitleaks pass flagged 210,272 matches. Exactly 210,063 were job_key fields equal to the record filename stem. The remaining 207 record matches and two page matches were quarantined locally by excluding 182 records and two pages. No source was edited. After page migration, served_rows and served_pages confirmed 129,575 records and 433 pages. A second Gitleaks scan of that filtered snapshot returned exit 1 with 209,806 matches, all verified byte-for-byte as job_key identifiers. Repeat a fresh connected export and scan before any upload, review the private exclusions on each source, and obtain checkpoint B approval."
   ],
   "done_when": [
     "Complete the service plan checks A and B, scan a private export, compare real retrieval, confirm scheduled sync after a day and prove recovery."

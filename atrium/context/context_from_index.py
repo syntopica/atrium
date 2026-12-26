@@ -8,7 +8,8 @@ from atrium.context.context_response import context_response
 from atrium.context.retrieve_context import retrieve_context
 from atrium.context.scoped_workspace import scoped_workspace
 from atrium.context.validate_request import validate_request
-from atrium.store.open_store import open_store
+from atrium.store.erasure_unfinished_error import ErasureUnfinishedError
+from atrium.store.open_admitted_store import open_admitted_store
 
 if TYPE_CHECKING:
     from atrium.context.context_embedder import ContextEmbedder
@@ -37,12 +38,16 @@ def context_from_index(  # noqa: PLR0913 -- shared adapter contract
     validate_request(query, limit, max_chars, lane)
     resolved = scoped_workspace(project, workspace)
     try:
-        connection = open_store(index, read_only=True)
-    except (OSError, sqlite3.Error, RuntimeError):
+        connection = open_admitted_store(index)
+    except (OSError, sqlite3.Error, RuntimeError) as error:
         result = context_response(query, project, resolved, limit, max_chars, lane, state)
         result["index_status"] = "unavailable"
         result["degraded"] = True
-        result["warnings"].append("index_unavailable_or_incompatible")
+        result["warnings"].append(
+            "erasure_unfinished"
+            if isinstance(error, ErasureUnfinishedError)
+            else "index_unavailable_or_incompatible"
+        )
         return result
     try:
         result = retrieve_context(

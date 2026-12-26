@@ -134,14 +134,14 @@ def test_search_file_context_and_injection_use_full_redaction(monkeypatch, tmp_p
         "note",
     )
     assert "synthetic-canary" not in render_snapshot("synthetic", [hit])
-    monkeypatch.setattr(search_module, "open_store", lambda *_args, **_kwargs: Mock())
+    monkeypatch.setattr(search_module, "open_admitted_store", lambda *_args, **_kwargs: Mock())
     monkeypatch.setattr(search_module, "read_record_hosts", lambda *_: {})
     monkeypatch.setattr("atrium.retrieve.search.search", lambda *_args, **_kwargs: [hit])
     assert search_module.run_search(tmp_path / "unused", "q", 1, "words") == 0
     assert "synthetic-canary" not in capsys.readouterr().out
     monkeypatch.setattr(file_module, "repository_root", lambda _: tmp_path)
     monkeypatch.setattr(file_module, "project_workspace", lambda _: "synthetic")
-    monkeypatch.setattr(file_module, "open_store", lambda *_args, **_kwargs: Mock())
+    monkeypatch.setattr(file_module, "open_admitted_store", lambda *_args, **_kwargs: Mock())
     monkeypatch.setattr(file_module, "file_episodes", lambda *_: [hit])
     monkeypatch.setattr(file_module, "read_supersessions", lambda *_: {})
     assert file_module.run_file_context_cli(tmp_path / "unused", tmp_path / "file", 1) == 0

@@ -1,8 +1,9 @@
 """The job keys and episode ids of the registry records an erasure removes."""
 
-import json
 from collections.abc import Iterable
 from pathlib import Path
+
+from atrium.ledger.read_record_file import read_record_file
 
 
 def erased_record_identifiers(files: Iterable[Path]) -> set[str]:
@@ -13,7 +14,8 @@ def erased_record_identifiers(files: Iterable[Path]) -> set[str]:
     """
     found: set[str] = set()
     for path in files:
-        record = json.loads(path.read_text(encoding="utf-8"))
+        # A cut-short scratch file has no identifiers to give.
+        record = read_record_file(path) or {}
         for key in ("job_key", "episode_id"):
             value = record.get(key)
             if isinstance(value, str) and value:

@@ -9,7 +9,7 @@ from atrium.recall.file_phrase import file_phrase
 from atrium.recall.project_workspace import project_workspace
 from atrium.recall.repository_root import repository_root
 from atrium.session.redact_sensitive_text import redact_sensitive_text
-from atrium.store.open_store import open_store
+from atrium.store.open_admitted_store import open_admitted_store
 
 
 def run_file_context_cli(index: Path, path: Path, limit: int) -> int:
@@ -30,7 +30,7 @@ def run_file_context_cli(index: Path, path: Path, limit: int) -> int:
     )
     episodes = []
     if phrase is not None and workspace is not None:
-        connection = open_store(index, read_only=True)
+        connection = open_admitted_store(index)
         try:
             hits = file_episodes(connection, workspace, phrase, limit)
             marks = read_supersessions(connection, [hit.record_id for hit in hits])

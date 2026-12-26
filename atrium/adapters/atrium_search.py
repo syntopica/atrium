@@ -13,7 +13,7 @@ from atrium.recall.project_workspace import project_workspace
 from atrium.retrieve.lane import Lane
 from atrium.retrieve.search import LANES, search
 from atrium.state.state_directory import state_directory
-from atrium.store.open_store import open_store
+from atrium.store.open_admitted_store import open_admitted_store
 from atrium.telemetry.append_lane_event import append_lane_event
 
 
@@ -43,7 +43,7 @@ def atrium_search(
         if workspace is None:
             raise ToolError(f"{project!r} is in no repository, so it names no project")
     append_lane_event(state_directory(), "mcp.search", lane)
-    connection = open_store(INDEX, read_only=True)
+    connection = open_admitted_store(INDEX)
     try:
         embedder = resident_embedder() if lane in ("auto", "dense") else None
         return rendered_hits(

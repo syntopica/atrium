@@ -15,7 +15,7 @@ from atrium.server.tools.check_limit import check_limit
 from atrium.server.tools.hosted_project import hosted_project
 from atrium.server.tools.refuse_unknown_arguments import refuse_unknown_arguments
 from atrium.server.tools.tool_failure import tool_failure
-from atrium.store.open_store import open_store
+from atrium.store.open_admitted_store import open_admitted_store
 
 
 def hosted_recall(app: MCPServer, data: Path) -> None:
@@ -34,7 +34,7 @@ def hosted_recall(app: MCPServer, data: Path) -> None:
         check_limit("limit", limit, 20)
         workspace = hosted_project(ctx, data, project)
         try:
-            connection = open_store(data / "index.sqlite3", read_only=True)
+            connection = open_admitted_store(data / "index.sqlite3")
             try:
                 found = rendered_hits(
                     recent_episodes(connection, workspace, limit), connection=connection

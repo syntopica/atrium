@@ -75,7 +75,7 @@ def test_cli_entrypoints_append_once(tmp_path, monkeypatch, argv, handler, modul
 def test_mcp_entrypoints_append_once(tmp_path, monkeypatch):
     monkeypatch.setenv("ATRIUM_STATE", str(tmp_path))
     monkeypatch.setattr(
-        search_module, "open_store", lambda *args, **kwargs: sqlite3.connect(":memory:")
+        search_module, "open_admitted_store", lambda *args, **kwargs: sqlite3.connect(":memory:")
     )
     monkeypatch.setattr(search_module, "search", lambda *args, **kwargs: [])
     monkeypatch.setattr(search_module, "resident_embedder", lambda: None)

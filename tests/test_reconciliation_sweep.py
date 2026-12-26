@@ -9,7 +9,9 @@ from atrium.store.open_store import open_store
 
 
 def _archive(path, conversations):
-    lines = [json.dumps({"kind": "rocket-agents-conversation-export"})]
+    lines = [
+        json.dumps({"kind": "rocket-agents-conversation-export", "records": len(conversations)})
+    ]
     lines += [json.dumps(c) for c in conversations]
     path.write_text("\n".join(lines))
 

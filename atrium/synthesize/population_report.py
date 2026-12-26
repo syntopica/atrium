@@ -65,7 +65,7 @@ def population_report(
         if reviewed_role(record, reviews) is None:
             continue
         projections.append(
-            {"episode_id": record["episode_id"], "model_requested": record.get("model_requested")}
+            {name: record.get(name) for name in ("episode_id", "model_requested", "synthesized_at")}
         )
     intended: dict[str, set[str]] = {}
     for episode, chosen in choose_served_records(projections, priority).items():

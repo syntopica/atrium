@@ -265,7 +265,7 @@ def test_a_run_that_failed_partway_is_finished_by_running_it_again(state, monkey
     def broken(*_args):
         raise OSError("disk full")
 
-    monkeypatch.setattr("atrium.commands.run_erase.scrub_curation", broken)
+    monkeypatch.setattr("atrium.erase.finish_erasure.scrub_curation", broken)
     erase = ["--index", str(index), "erase", "--plan", str(PLAN), "--apply"]
     with pytest.raises(OSError, match="disk full"):
         main(erase)
@@ -298,7 +298,7 @@ def test_a_matrix_misaligned_with_its_ids_is_dropped(tmp_path):
     ids, matrix = tmp_path / "ids.jsonl", tmp_path / "m.f32"
     ids.write_text('"a"\n"b"\n', encoding="utf-8")
     np.zeros((1, 384), dtype=np.float32).tofile(matrix)
-    assert scrub_aligned_matrix(ids, matrix, {"zzz"}) == 1
+    assert scrub_aligned_matrix(ids, matrix, {"zzz"}) == (0, [matrix, ids])
     assert not ids.exists()
     assert not matrix.exists()
 
@@ -320,7 +320,7 @@ def test_half_a_matrix_pair_is_dropped(tmp_path):
 
     matrix = tmp_path / "m.f32"
     np.zeros((2, 384), dtype=np.float32).tofile(matrix)
-    assert scrub_aligned_matrix(tmp_path / "ids.jsonl", matrix, {"zzz"}) == 2
+    assert scrub_aligned_matrix(tmp_path / "ids.jsonl", matrix, {"zzz"}) == (0, [matrix])
     assert not matrix.exists()
 
 

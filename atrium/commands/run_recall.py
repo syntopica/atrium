@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from atrium.store.open_store import open_store
+from atrium.store.open_admitted_store import open_admitted_store
 
 
 def run_recall(index: Path, cwd: Path, limit: int, archive: Path, stamp: Path) -> int:
@@ -33,7 +33,7 @@ def run_recall(index: Path, cwd: Path, limit: int, archive: Path, stamp: Path) -
     project = project_workspace(cwd)
     if project is None:
         return 0
-    connection = open_store(index, read_only=True)
+    connection = open_admitted_store(index)
     try:
         hits = recent_episodes(connection, project, limit)
     finally:

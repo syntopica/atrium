@@ -1,5 +1,6 @@
 """The `ingest-notes` handler of the atrium CLI."""
 
+import sys
 from pathlib import Path
 
 from atrium.ingest.admission_tally import AdmissionTally
@@ -34,6 +35,9 @@ def run_ingest_notes(  # noqa: PLR0913 -- the CLI surface: each argument is one 
                 role=role,
                 sweep=sweep,
             )
+    except ValueError as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     finally:
         connection.close()
     if files:

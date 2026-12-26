@@ -20,7 +20,7 @@ from atrium.server.tools.check_question import check_question
 from atrium.server.tools.hosted_project import hosted_project
 from atrium.server.tools.refuse_unknown_arguments import refuse_unknown_arguments
 from atrium.server.tools.tool_failure import tool_failure
-from atrium.store.open_store import open_store
+from atrium.store.open_admitted_store import open_admitted_store
 
 
 def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
@@ -44,7 +44,7 @@ def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
         if not engine.index.exists():
             return "there is nothing to search yet"
         try:
-            connection = open_store(engine.index, read_only=True)
+            connection = open_admitted_store(engine.index)
             try:
                 hits = None
                 if engine.embedder is not None:

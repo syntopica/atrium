@@ -7,7 +7,8 @@ from pathlib import Path
 
 from atrium.server.valid_job_key import valid_job_key
 from atrium.server.valid_page import valid_page
-from atrium.store.open_store import open_store
+from atrium.store.erasure_unfinished_error import ErasureUnfinishedError
+from atrium.store.open_admitted_store import open_admitted_store
 from atrium.sync.read_connection import read_connection
 from atrium.sync.read_held_back import read_held_back
 from atrium.sync.served_pages import served_pages
@@ -31,7 +32,9 @@ def export_sync(state: Path, index: Path, target: Path) -> None:
     if target.exists() and (not target.is_dir() or any(target.iterdir())):
         raise SyncError("the export folder must be new or empty")
     try:
-        store = open_store(index, read_only=True)
+        store = open_admitted_store(index)
+    except ErasureUnfinishedError as error:
+        raise SyncError(str(error)) from None
     except (OSError, sqlite3.Error):
         raise SyncError("no readable index: run `atrium ingest` first") from None
     try:

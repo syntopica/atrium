@@ -10,7 +10,7 @@ from atrium.store.open_store import open_store
 
 
 def _archive(path, conversations):
-    rows = [json.dumps({"kind": "rocket-agents-conversation-export"})]
+    rows = [json.dumps({"kind": "rocket-agents-conversation-export", "records": conversations})]
     for number in range(conversations):
         words = " ".join(f"palabra{number}x{index}" for index in range(400))
         rows.append(

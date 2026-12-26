@@ -4,7 +4,7 @@ from pathlib import Path
 
 from atrium.commands.search_field import search_field
 from atrium.session.redact_sensitive_text import redact_sensitive_text
-from atrium.store.open_store import open_store
+from atrium.store.open_admitted_store import open_admitted_store
 from atrium.store.read_record_hosts import read_record_hosts
 
 
@@ -19,7 +19,7 @@ def run_search(index: Path, query: str, limit: int, lane: str, project: Path | N
         if workspace is None:
             print(f"  {project} is in no repository, so it names no project to search")
             return 1
-    connection = open_store(index, read_only=True)
+    connection = open_admitted_store(index)
     exhausted: set[str] = set()
     hits = search(connection, query, limit, lane, workspace=workspace, exhausted=exhausted)
     hosts = read_record_hosts(connection, (hit.record_id for hit in hits))

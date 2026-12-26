@@ -7,6 +7,7 @@ from mcp.types import ToolAnnotations
 
 from atrium.adapters.mcp_app import MCP
 from atrium.adapters.served_index import INDEX
+from atrium.erase.hold_writer_gate import hold_writer_gate
 from atrium.recall.project_workspace import project_workspace
 from atrium.remember.remember import remember
 from atrium.state.state_directory import state_directory
@@ -48,14 +49,20 @@ def atrium_remember(  # noqa: PLR0913 -- the statement's fields are the tool's s
         "facts": facts or [],
         "open_ends": open_ends or [],
     }
+    # This process outlives any one write, so it takes the gate per call.
     try:
-        return remember(
-            payload,
-            workspace,
-            supersedes=supersedes or [],
-            registry=default_registry(),
-            index=INDEX,
-            embedder=Embedder(),
-        )
+        gate = hold_writer_gate(state_directory())
+    except BlockingIOError:
+        raise ToolError("an erase holds the instance; run again after it") from None
+    try:
+        with gate:
+            return remember(
+                payload,
+                workspace,
+                supersedes=supersedes or [],
+                registry=default_registry(),
+                index=INDEX,
+                embedder=Embedder(),
+            )
     except ValueError as error:
         raise ToolError(str(error)) from error

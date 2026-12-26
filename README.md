@@ -341,6 +341,12 @@ It requires project history, a workspace-less access note and its linked runbook
 appear together, preserves provenance, checks the text budget, and rejects unrelated
 history and third-party instructions. It uses synthetic data, never a private wiki.
 
+## Erasing conversations
+
+`atrium erase --plan <applied scribe plan> --apply` removes what was derived from the erased conversations. A run that dies, meets an unreadable registry file or cannot truncate the write-ahead log stays pending (exit 4 for the last two); run it again, with the plan or as `atrium erase --apply`. Until its rows are gone, and also after an older index is put back from a backup, search, recall, context and sync refuse to read the index (context answers `erasure_unfinished`); a full `atrium ingest` plus `atrium ingest-synthesis` clears a restored one.
+
+A partial ingest exits 5, asking for a full ingest, when the workspace aliases or the forget ledger changed since the last full one.
+
 ## Reviewing harness echoes in segment mode
 
 After a successful refresh with no pending deliveries, use Scribe to create a fresh full export in a private temporary directory outside the synced tree. Use the same segment root and state database as the refresh job. Reserve space for the entire archive and remove the temporary export after the review.

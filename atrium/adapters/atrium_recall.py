@@ -9,7 +9,7 @@ from atrium.adapters.served_index import INDEX
 from atrium.recall.project_workspace import project_workspace
 from atrium.recall.recent_episodes import recent_episodes
 from atrium.state.state_directory import state_directory
-from atrium.store.open_store import open_store
+from atrium.store.open_admitted_store import open_admitted_store
 from atrium.telemetry.append_lane_event import append_lane_event
 
 
@@ -30,7 +30,7 @@ def atrium_recall(cwd: str, limit: int = 12) -> list[dict[str, Any]]:
     workspace = project_workspace(cwd)
     if workspace is None:
         return []
-    connection = open_store(INDEX, read_only=True)
+    connection = open_admitted_store(INDEX)
     try:
         return rendered_hits(recent_episodes(connection, workspace, limit), connection=connection)
     finally:

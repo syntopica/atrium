@@ -4,16 +4,23 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from atrium.erase.read_erased import read_erased
 from atrium.forget.forget_ledger_file import forget_ledger_file
 from atrium.forget.forgotten_ids import forgotten_ids
 from atrium.ingest.admission_tally import AdmissionTally
 from atrium.ingest.canonical_workspace import canonical_workspace
+from atrium.ingest.conversation_refusal import conversation_refusal
 from atrium.ingest.ingest_transaction import ingest_transaction
 from atrium.ingest.is_excluded_automation import is_excluded_automation
+from atrium.ingest.manifest_refusal import manifest_refusal
+from atrium.ingest.policy_sha256 import policy_sha256
+from atrium.ingest.refuse_ingest import refuse_ingest
 from atrium.ingest.rows_sha256 import rows_sha256
-from atrium.ingest.sweep_archive import sweep_archive
+from atrium.ingest.sweep_proven_archive import sweep_proven_archive
 from atrium.ingest.to_records import to_records
 from atrium.ingest.workspace_aliases import workspace_aliases
+from atrium.state.state_directory import state_directory
+from atrium.store.other_provider_owner import other_provider_owner
 from atrium.store.read_revisions import read_revisions
 from atrium.store.revision import Revision
 from atrium.store.upsert_revision import upsert_revision
@@ -34,6 +41,9 @@ def run_ingest(index: Path, archive: Path, *, sweep: bool = True) -> int:
     deleted or redacted away upstream never appear in the new input, and only
     the sweep removes them. `--partial` opts out for deliberate slices.
 
+    Only an export that proves its contents sweeps: a declared count matching
+    what was read, unique conversation ids and no skipped artifact.
+
     A conversation whose derived rows hash to the revision stored for it is
     skipped before its stored text is read back. That read was most of the
     stage: on 2026-10-10 a refresh spent 3.6 minutes comparing 54,026
@@ -45,19 +55,22 @@ def run_ingest(index: Path, archive: Path, *, sweep: bool = True) -> int:
     conversations = 0
     unchanged = 0
     excluded = 0
-    removed = 0
     tally = AdmissionTally()
     # Read once per pass, not once per conversation: it is a file on disk and
     # this loop runs 30,000 times.
     aliases = workspace_aliases()
-    forgotten = forgotten_ids(forget_ledger_file())
+    forgotten, erased = forgotten_ids(forget_ledger_file()), read_erased(state_directory())
+    policy = policy_sha256(aliases, forgotten)
     manifest: dict[str, Any] = {}
     seen_by_provider: dict[str, set[str]] = {}
+    delivered: set[str] = set()
     revisions_by_provider: dict[str, dict[str, Revision]] = {}
-    with ingest_transaction(index, archive, manifest, sweep=sweep) as transaction:
+    with ingest_transaction(index, archive, manifest, sweep=sweep, policy=policy) as transaction:
         if transaction is None:
             print(
-                "refused: the slice requires a full ingest of its generation first", file=sys.stderr
+                "refused: the slice requires a full ingest of its generation first "
+                "(also after an alias or forget ledger change)",
+                file=sys.stderr,
             )
             return 5
         connection, stream = transaction
@@ -65,12 +78,19 @@ def run_ingest(index: Path, archive: Path, *, sweep: bool = True) -> int:
             conversations += 1
             conversation_id = conversation["id"]
             provider = conversation.get("source") or "unknown"
+            refusal = conversation_refusal(conversation, delivered)
+            if refusal:
+                return refuse_ingest(connection, refusal)
+            delivered.add(conversation_id)
             seen_by_provider.setdefault(provider, set()).add(conversation_id)
             if provider not in revisions_by_provider:
                 revisions_by_provider[provider] = read_revisions(connection, provider)
             automation = is_excluded_automation(provider, conversation.get("workspace"))
+            # An erased conversation stays out even of an archive that still holds it.
             records = (
-                [] if automation else list(to_records(conversation, tally, aliases, forgotten))
+                []
+                if automation or conversation_id in erased
+                else list(to_records(conversation, tally, aliases, forgotten))
             )
             excluded += automation
             revision = Revision(
@@ -87,23 +107,20 @@ def run_ingest(index: Path, archive: Path, *, sweep: bool = True) -> int:
             if revisions_by_provider[provider].get(conversation_id) == revision:
                 unchanged += 1
                 continue
+            owner = other_provider_owner(connection, conversation_id, provider)
+            if owner:
+                reason = f"{owner} already holds conversation {conversation_id}, not {provider}"
+                return refuse_ingest(connection, reason)
             written = write_conversation(connection, conversation_id, records)
             upsert_revision(connection, conversation_id, provider, revision)
-            # Rows and revisions are keyed by conversation id alone: once one
-            # provider has written it, no other provider's cached revision
-            # may vouch for those rows.
-            for cached in revisions_by_provider.values():
-                cached.pop(conversation_id, None)
-            revisions_by_provider[provider][conversation_id] = revision
             unchanged += written == UNCHANGED
             total += max(written, 0)
-        if sweep:
-            expected = manifest.get("records", conversations)
-            if type(expected) is not int or expected != conversations:
-                connection.rollback()
-                print("refused: export manifest record count mismatch", file=sys.stderr)
-                return 2
-            removed = sweep_archive(connection, manifest, seen_by_provider)
+        refusal = manifest_refusal(manifest, conversations)
+        if refusal:
+            return refuse_ingest(connection, refusal)
+        removed = (
+            sweep_proven_archive(connection, manifest, seen_by_provider, policy) if sweep else 0
+        )
     swept = f", {removed} absent removed" if removed else ""
     skipped = f", {unchanged} conversations unchanged" if unchanged else ""
     automation_note = f", {excluded} automation excluded" if excluded else ""

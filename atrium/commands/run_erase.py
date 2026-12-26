@@ -4,25 +4,18 @@ import json
 from pathlib import Path
 
 from atrium.erase.archive_generation import archive_generation
-from atrium.erase.clear_partials import clear_partials
-from atrium.erase.delete_erased_rows import delete_erased_rows
 from atrium.erase.erase_lock_file import erase_lock_file
 from atrium.erase.erased_curation_candidates import erased_curation_candidates
 from atrium.erase.erased_record_files import erased_record_files
-from atrium.erase.erased_record_identifiers import erased_record_identifiers
+from atrium.erase.finish_erasure import finish_erasure
 from atrium.erase.hold_locks import hold_locks
-from atrium.erase.journaled_identifiers import journaled_identifiers
+from atrium.erase.pending_erasures import pending_erasures
 from atrium.erase.read_erasure_plan import read_erasure_plan
-from atrium.erase.remember_erased import remember_erased
-from atrium.erase.scrub_curation import scrub_curation
-from atrium.server.drop_dense_matrix import drop_dense_matrix
-from atrium.sql.load_sql import load_sql
 from atrium.state.state_directory import state_directory
-from atrium.store.open_store import open_store
 from atrium.synthesize.default_registry import default_registry
 
 
-def run_erase(index: Path, plan_path: Path, archive: Path, *, apply: bool) -> int:
+def run_erase(index: Path, plan_path: Path | None, archive: Path, *, apply: bool) -> int:
     """Remove what Atrium derived from the conversations an applied plan erased.
 
     The raw rows go with the next full ingest of the new generation anyway; the
@@ -36,85 +29,66 @@ def run_erase(index: Path, plan_path: Path, archive: Path, *, apply: bool) -> in
     the next ingest reads -- names the plan's target generation as its own or
     an ancestor: an archive still holding the conversation would bring it back,
     and get it re-synthesized. Writes holding the erase lock exclusively, which
-    every writing command takes shared, then the refresh and synthesis locks;
-    every identifier is journaled before the first delete, so a run that fails
-    partway is finished by running it again. The erased conversation ids are
-    also kept for good, so a live session's hook cannot record one back later.
+    every writing command takes shared, then the refresh and synthesis locks. A
+    run that does not complete stays pending and exits 4; running it again,
+    with or without the plan, finishes it. The erased conversation ids are also
+    kept for good, so a live session's hook cannot record one back later.
     """
-    plan = read_erasure_plan(plan_path)
-    conversation_ids = set(plan.conversation_ids)
     instance = state_directory()
     if index.resolve() != (instance / "index.sqlite3").resolve():
         print(f"refused: {index} is not the index of the configured instance {instance}")
         return 2
-    registry = default_registry()
-    curation = instance / "curation"
-    files = erased_record_files(registry, conversation_ids)
-    candidates = erased_curation_candidates(curation, conversation_ids)
-    report: dict[str, object] = {
-        "conversations": len(conversation_ids),
-        "record_files": len(files),
-        "curation_candidates": len(candidates),
-        "applied": False,
-    }
-    generations = archive_generation(archive)
-    if apply and plan.to_generation_id not in generations:
-        print(json.dumps(report, sort_keys=True))
-        print(
-            f"refused: {archive} descends from {generations or 'no named generation'}, "
-            f"which does not include the plan's target {plan.to_generation_id!r}"
-        )
-        return 1
-    if not apply:
-        print(json.dumps(report, sort_keys=True))
+    if plan_path is None:
+        targets = pending_erasures(instance)
+    else:
+        plan = read_erasure_plan(plan_path)
+        targets = {plan.to_generation_id: frozenset(plan.conversation_ids)}
+    if not targets:
+        print(json.dumps({"pending_erasures": [], "applied": False}))
         return 0
-    try:
-        with hold_locks(
-            [erase_lock_file(instance), instance / "refresh.lock", registry / "synthesis.lock"]
-        ):
-            # Found again under the locks: a writer may have added one since.
-            files = erased_record_files(registry, conversation_ids)
-            candidates = erased_curation_candidates(curation, conversation_ids)
-            report["curation_candidates"] = len(candidates)
-            remember_erased(instance, conversation_ids)
-            journal = instance / f"erase-{plan.to_generation_id}.journal.json"
-            needles = journaled_identifiers(
-                journal, conversation_ids | erased_record_identifiers(files) | set(candidates)
-            )
-            # The registry goes first: while its files exist, any ingest-synthesis
-            # would put the rows back, and the journal now holds their identifiers.
-            for path in files:
-                path.unlink(missing_ok=True)
+    registry = default_registry()
+    status = 0
+    for generation, conversation_ids in targets.items():
+        report: dict[str, object] = {"conversations": len(conversation_ids), "applied": False}
+        if not apply:
+            files, unreadable = erased_record_files(registry, conversation_ids)
+            candidates, _ = erased_curation_candidates(instance / "curation", conversation_ids)
             report["record_files"] = len(files)
-            connection = open_store(index)
-            try:
-                with connection:
-                    report["index_rows_removed"] = delete_erased_rows(
-                        connection, sorted(conversation_ids)
+            report["curation_candidates"] = len(candidates)
+            if unreadable:
+                report["unreadable"] = [str(path) for path in unreadable]
+            if pending := pending_erasures(instance):
+                report["pending_erasures"] = sorted(pending)
+            print(json.dumps(report, sort_keys=True))
+            continue
+        try:
+            with hold_locks(
+                [erase_lock_file(instance), instance / "refresh.lock", registry / "synthesis.lock"]
+            ):
+                # Read under the locks: the archive can be replaced until then.
+                generations = archive_generation(archive)
+                if generation not in generations:
+                    print(json.dumps(report, sort_keys=True))
+                    print(
+                        f"refused: {archive} descends from {generations or 'no named generation'}, "
+                        f"which does not include the plan's target {generation!r}"
                     )
-                # The WAL still holds the pre-delete pages until a checkpoint
-                # writes them back and truncates it; a reader holding an old
-                # snapshot keeps it busy, which the report says.
-                checkpoint = list(
-                    connection.execute(load_sql("store/wal_checkpoint_truncate")).fetchone()
-                )
-                report["wal_checkpoint"] = checkpoint
-            finally:
-                connection.close()
-            report["partials_removed"] = clear_partials(registry / "partials")
-            report["curation"] = scrub_curation(curation, needles)
-            # The saved matrix still holds the erased vectors on disk; the service
-            # rebuilds from the index, whose generation the deletes just moved.
-            drop_dense_matrix(instance)
-            journal.unlink()
-    except BlockingIOError:
-        print(
-            "refused: a writer, a refresh or a synthesis pass holds the instance; run again after it"
-        )
-        return 3
-    report["applied"] = True
-    print(json.dumps(report, sort_keys=True))
-    if checkpoint[0]:
-        print("incomplete: a reader kept the WAL from truncating; run erase again once it is idle")
-        return 4
-    return 0
+                    return 1
+                report |= finish_erasure(index, instance, registry, generation, conversation_ids)
+        except BlockingIOError:
+            print(
+                "refused: a writer, a refresh or a synthesis pass holds the instance; "
+                "run again after it"
+            )
+            return 3
+        report["applied"] = True
+        print(json.dumps(report, sort_keys=True))
+        if "unreadable" in report:
+            print("incomplete: fix or remove the unreadable files, then run erase again")
+            status = 4
+        elif generation in pending_erasures(instance):
+            print(
+                "incomplete: a reader kept the WAL from truncating; run erase again once it is idle"
+            )
+            status = 4
+    return status

@@ -91,7 +91,11 @@ def test_parity_sees_an_emptied_lane_and_a_moved_provider():
 
 
 def _export(path, records, generation):
-    manifest = {"kind": "rocket-agents-conversation-export", "schemaVersion": 2}
+    manifest = {
+        "kind": "rocket-agents-conversation-export",
+        "schemaVersion": 2,
+        "records": len(records),
+    }
     if generation is not None:
         manifest["generationId"] = generation
     lines = [manifest, *records]

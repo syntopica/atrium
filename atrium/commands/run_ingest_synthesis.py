@@ -1,5 +1,6 @@
 """The `ingest-synthesis` handler of the atrium CLI."""
 
+from functools import partial
 from pathlib import Path
 
 from atrium.forget.forget_ledger_file import forget_ledger_file
@@ -29,6 +30,10 @@ def run_ingest_synthesis(index: Path) -> int:
     serves, so coexistence in the registry never becomes a duplicate -- or a
     primary-key collision -- in the index.
 
+    Only a record that can be served competes for its episode, and only the
+    winners declare supersessions, so losing the winner restores its
+    predecessor.
+
     The source conversation's workspace and verdict come from the raw ingest's
     revisions: registry records store no workspace, and an excluded source has no
     raw rows left to recover one from, so only the revision still says that its
@@ -39,15 +44,16 @@ def run_ingest_synthesis(index: Path) -> int:
     from atrium.ingest.conversation_workspaces import conversation_workspaces
     from atrium.ingest.rows_sha256 import rows_sha256
     from atrium.ingest.to_synthesis_records import to_synthesis_records
+    from atrium.ingest.unerased_records import unerased_records
+    from atrium.synthesize.is_eligible_synthesis import is_eligible_synthesis
     from atrium.synthesize.read_chosen_records import read_chosen_records
 
     reviews = review_states(review_ledger_file())
-    chosen = read_chosen_records(default_registry(), reviews)
 
     connection = open_store(index)
     total = 0
     unchanged = 0
-    excluded = 0
+    excluded: set[tuple[str, str]] = set()
     seen: set[str] = set()
     # The ledger's forgotten episodes never reach the index; the count is
     # reported by `atrium forget`, which wrote them.
@@ -74,12 +80,17 @@ def run_ingest_synthesis(index: Path) -> int:
             else dict(conversation_workspaces(connection))
         )
         stored = read_revisions(connection, "synthesis")
+        eligible = partial(
+            is_eligible_synthesis,
+            automation=automation,
+            forgotten=forgotten,
+            reviews=reviews,
+            excluded=excluded,
+        )
+        chosen = unerased_records(read_chosen_records(default_registry(), reviews, eligible))
         by_conversation: dict[str, list[Record]] = {}
         workspace_of: dict[str, str | None] = {}
         for record in chosen.values():
-            if record["conversation_id"] in automation:
-                excluded += 1
-                continue
             # A session record names its own project: its conversation is
             # not archived yet, so the archive's map cannot know it.
             workspace = (
@@ -88,8 +99,6 @@ def run_ingest_synthesis(index: Path) -> int:
                 else canonical_workspace(record.get("workspace"))
             )
             for row in to_synthesis_records(record, workspace, reviews):
-                if row.record_id in forgotten:
-                    continue
                 by_conversation.setdefault(row.conversation_id, []).append(row)
                 workspace_of[row.conversation_id] = workspace
         with connection:
@@ -110,7 +119,7 @@ def run_ingest_synthesis(index: Path) -> int:
         connection.close()
     swept = f", {removed} absent removed" if removed else ""
     skipped = f", {unchanged} unchanged" if unchanged else ""
-    automation_note = f", {excluded} episodes of automation excluded" if excluded else ""
+    automation_note = f", {len(excluded)} episodes of automation excluded" if excluded else ""
     print(
         f"  {len(seen)} conversations -> {total} synthesis records written"
         f"{skipped}{automation_note}{swept}"

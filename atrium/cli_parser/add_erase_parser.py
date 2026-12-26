@@ -15,5 +15,9 @@ def add_erase_parser(subcommands: SubParsers) -> None:
         "erase",
         help="Remove what was derived from the conversations an applied scribe erasure plan erased",
     )
-    erase.add_argument("--plan", type=Path, required=True, help="The applied erasure plan JSON")
+    erase.add_argument(
+        "--plan",
+        type=Path,
+        help="The applied erasure plan JSON; without it, finish the erasures left pending",
+    )
     erase.add_argument("--apply", action="store_true", help="Delete; otherwise only report")

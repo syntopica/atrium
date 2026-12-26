@@ -4,6 +4,7 @@ import sqlite3
 from collections.abc import Mapping
 from pathlib import Path
 
+from atrium.ingest.join_output_parts import join_output_parts
 from atrium.ingest.record_identity import record_identity
 from atrium.ingest.rows_sha256 import rows_sha256
 from atrium.ingest.supersession_rows import supersession_rows
@@ -43,13 +44,15 @@ def index_conversation(
                 if job_key in job_keys:
                     raise
                 continue
-            if record is not None and record.get("conversation_id") == conversation_id:
+            # An empty or forgotten record must not win over one that can be served.
+            if (
+                record is not None
+                and record.get("conversation_id") == conversation_id
+                and join_output_parts(record.get("output") or {})
+                and record_identity(index_id, record["episode_id"]) not in forgotten
+            ):
                 records.append(record)
-    chosen = [
-        record
-        for record in choose_server_records(data, records, reviews).values()
-        if record_identity(index_id, record["episode_id"]) not in forgotten
-    ]
+    chosen = list(choose_server_records(data, records, reviews).values())
     rows = [row for r in chosen for row in to_synthesis_records(r, r.get("workspace"), reviews)]
     write_conversation(connection, index_id, rows)
     if rows:

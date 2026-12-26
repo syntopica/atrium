@@ -14,7 +14,7 @@
   "assignees": [
     "agent:codex"
   ],
-  "blocker": "Live status --coverage --json reports 104 of 105 projects at a floor of 20 conversations. A grounded ten-episode comparison of current writer outputs with the cited archive events remains.",
+  "blocker": "The 2026-12-26 sample could read only 237 of 1,232 cited events, so its unsupported share is an upper bound. A sample whose cited events are all readable, judged by a second model family, remains and needs owner approval for that judge.",
   "notes": [
     "Built 2026-08-28 (`6263938`); the lane question is",
     "    settled by the owner routing rule of 2026-09-30 (bulk on the worker's agy and local",
@@ -170,7 +170,8 @@
     "    failing that ended green). 2/9 against qwen's 3/8; too few to call better.",
     "    Report: `~/p/wiki/atrium/evaluations/flash-spotcheck-2026-10-17.md`.",
     "2026-11-24 audit: partial. Landed: short fact-bound summary prompt (2026-10-16), executor-label fix, daily_key_cap, OpenJev not wired, machine-job skip (3744a9d 2026-10-17). Since then the producer lane changed: 68266f0 (2026-11-05) adds a Claude Code CLI lane, ed304ab stops it at 80% of the usage window, 28e9651/8e5891b redact records, bc602ca/5f51600 cut input cost; todo commit 4f238ac records that no local model runs for synthesis, so the qwen3.6/gpt-oss/OpenRouter lane comparisons are moot. Eval dir faithfulness-cite-2026-11-06 exists under ~/p/wiki/atrium/evaluations. Left: coverage (60.3% on 2026-10-10) and the 2026-10-17 flash spot-check are stale; re-run atrium status coverage and a 10-record faithfulness spot-check on current Claude-lane records, then close or drop the lane levers. Not verified: current coverage number (atrium status printed nothing cheap).",
-    "2026-12-26: Referenced changes present in local history: `bc602ca`, `5f51600`, `8e5891b`. Referenced in this checkout: `atrium/ingest/to_synthesis_records.py`, `atrium/synthesize/synthesis_schema.py`, `atrium/synthesize/synthesis_prompt.py`."
+    "2026-12-26: Referenced changes present in local history: `bc602ca`, `5f51600`, `8e5891b`. Referenced in this checkout: `atrium/ingest/to_synthesis_records.py`, `atrium/synthesize/synthesis_schema.py`, `atrium/synthesize/synthesis_prompt.py`.",
+    "2026-12-26: 8,186 records of 30 days, seed 20261226, 10 episodes, 234 claims: 130 supported (55.6%), 88 unsupported (37.6%, an upper bound), 16 contradicted (6.8%, in 4 of 10 episodes). Only 237 of 1,232 cited events were in the index. Coverage: 104 of 105 projects. One judge of the same model family and a small sample; not comparable with the 2026-10-16 figures."
   ],
   "done_when": [
     "Record the input, the expected result and the actual result for the named check."

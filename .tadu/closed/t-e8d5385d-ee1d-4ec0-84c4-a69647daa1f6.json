@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e8d5385d-ee1d-4ec0-84c4-a69647daa1f6",
   "title": "Stop the prompt context hook from making auto mode refuse Agent subagent calls",
-  "state": "blocked",
+  "state": "done",
   "category": "integrations",
   "type": "bug",
   "priority": "high",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "An Agent call from a hooked session carries its prompt unchanged and is not refused for a hook-changed input"
+  ],
+  "closed": "2026-12-26",
+  "result": "Stop the prompt context hook from making auto mode refuse Agent subagent calls",
+  "evidence": [
+    "2026-12-26, real session with --permission-mode auto (Claude Code 2.1.358, plugin 0.15.2): three Agent calls ran and none was refused; the parent tool-call prompts kept their original hashes and the query log shows one retrieval per spawned prompt. 52 plugin tests pass, including unchanged Agent input. Not inspected: the first message a subagent received."
   ]
 }

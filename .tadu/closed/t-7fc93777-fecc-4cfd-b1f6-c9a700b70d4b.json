@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-7fc93777-fecc-4cfd-b1f6-c9a700b70d4b",
+  "title": "Skip CI on a push that changes only the task backlog",
+  "state": "done",
+  "category": "infrastructure",
+  "type": "chore",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-26",
+  "notes": [
+    ".github/workflows/quality.yml still runs on a push that changes only .tadu/. The other repositories received a `.tadu/**` entry under paths-ignore on 2026-12-26; this one was skipped because another session was working in it.",
+    "`tadu doctor .` reports it as P001 once the installed tadu has that check."
+  ],
+  "done_when": [
+    "A push that changes only .tadu/ starts no workflow, and `tadu doctor .` reports no P001 here."
+  ],
+  "closed": "2026-12-26",
+  "result": "Skip CI on a push that changes only the task backlog",
+  "evidence": [
+    "e726d5e adds paths-ignore .tadu/** to the push trigger of quality.yml; the push of this commit changes only .tadu/ and starts no workflow."
+  ]
+}

@@ -4,6 +4,7 @@ import re
 
 from atrium.session.redact_assigned_secrets import redact_assigned_secrets
 from atrium.session.redact_basic_authorization import redact_basic_authorization
+from atrium.session.redact_credential_flags import redact_credential_flags
 from atrium.session.redact_curl_user_passwords import redact_curl_user_passwords
 from atrium.session.redact_environment_secret_assignments import (
     redact_environment_secret_assignments,
@@ -12,7 +13,6 @@ from atrium.session.redact_inline_private_keys import redact_inline_private_keys
 from atrium.session.redact_labelled_inline_secrets import redact_labelled_inline_secrets
 from atrium.session.redact_markdown_table_secrets import redact_markdown_table_secrets
 from atrium.session.redact_named_secrets import redact_named_secrets
-from atrium.session.redact_password_flags import redact_password_flags
 from atrium.session.redact_private_key_blocks import redact_private_key_blocks
 from atrium.session.token_left_edge import TOKEN_LEFT_EDGE
 from atrium.session.token_right_edge import TOKEN_RIGHT_EDGE
@@ -56,7 +56,7 @@ def redact_sensitive_text(text: str) -> str:
     text = redact_inline_private_keys(text)
     text = redact_basic_authorization(text)
     text = redact_curl_user_passwords(text)
-    text = redact_password_flags(text)
+    text = redact_credential_flags(text)
     for pattern, replacement in [*_TOKEN_PATTERNS, *VENDOR_TOKEN_PATTERNS]:
         text = pattern.sub(replacement, text)
     return text

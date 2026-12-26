@@ -36,10 +36,22 @@ _SIZE = 200_000
         "Authorization: ",
         "://",
         "Bearer ",
+        "atrium_",
+        "atrium_a",
+        "=key",
+        "=token",
+        ":token",
+        "_PASSWORD=",
+        "token=(",
+        "--token=(",
+        "--user=",
+        "-u a:op://x|",
+        "-----BEGIN PRIVATE KEY----- ",
+        "-----BEGIN PRIVATE KEY-----\n",
     ],
 )
 def test_awkward_input_is_redacted_in_linear_time(unit: str) -> None:
-    head = "curl " if unit.startswith("-u") else ""
+    head = "curl " if unit.startswith(("-u", "--user")) else ""
     text = head + unit * (_SIZE // len(unit))
     started = time.perf_counter()
     redact_sensitive_text(text)

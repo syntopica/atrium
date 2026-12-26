@@ -18,16 +18,19 @@ def redact_inline_private_keys(text: str) -> str:
     no END follows, the key runs after the marker go and the prose stays. Same
     rule as scribe's `redactInlinePrivateKeys`.
     """
-    position = 0
-    while (begin := _BEGIN.search(text, position)) is not None:
+    pieces: list[str] = []
+    done = 0
+    end = _END.search(text)
+    while (begin := _BEGIN.search(text, done)) is not None:
         body = begin.end()
-        end = _END.search(text, body)
+        # The END found last is still the next one; searching per BEGIN was quadratic.
+        if end is not None and end.start() < body:
+            end = _END.search(text, body)
         if end is not None and is_private_key_material(text[body : end.start()]):
-            text = text[: begin.start()] + _MARKER + text[end.end() :]
-            position = begin.start() + len(_MARKER)
+            pieces += [text[done : begin.start()], _MARKER]
+            done = end.end()
             continue
-        stop = body + leading_key_material_length(text[body:]) if end is None else end.start()
-        runs = redact_key_material_runs(text[body:stop])
-        text = text[:body] + runs + text[stop:]
-        position = body + len(runs)
-    return text
+        stop = body + leading_key_material_length(text, body) if end is None else end.start()
+        pieces += [text[done:body], redact_key_material_runs(text[body:stop])]
+        done = stop
+    return "".join(pieces) + text[done:]

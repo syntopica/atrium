@@ -1,8 +1,7 @@
-"""The shape of an atrium server key."""
+"""The run that may hold an atrium server key; `atrium_key_marker` decides whether it does."""
 
 import re
 
-# Redacting when in doubt: no left boundary, because an encoding may end in a letter or digit
-# (`%20`, `=3D`), and the whole run goes. The capital spares snake_case names; a random key lacks
-# one 1 in 10^10.
-ATRIUM_KEY_PATTERN = re.compile(r"atrium_(?=[a-z0-9_-]*[A-Z])[A-Za-z0-9_-]{43,}")
+# No left boundary, because an encoding may end in a letter or digit (`%20`, `=3D`), and the
+# whole run goes. One pass over the run: a lookahead was quadratic on a repeated prefix.
+ATRIUM_KEY_PATTERN = re.compile(r"atrium_[A-Za-z0-9_-]*+")

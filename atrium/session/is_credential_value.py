@@ -6,14 +6,14 @@ from atrium.session.is_file_path_value import is_file_path_value
 from atrium.session.is_non_secret_value import is_non_secret_value
 
 
-def is_credential_value(value: str, *, password: bool, delimited: bool) -> bool:
+def is_credential_value(value: str, *, password: bool, quoted: bool, delimited: bool) -> bool:
     """Whether a value of eight characters or more reads as the credential its label promises.
 
     A password is one when ``delimited`` (quoted, or alone to the end of its line), or
     when it holds a digit, a symbol or mixed case. A key or token needs letters and digits.
     """
     bare = value.rstrip(".,;:")
-    if len(bare) < 8 or is_non_secret_value(value):  # noqa: PLR2004 -- same minimum as scribe
+    if len(bare) < 8 or is_non_secret_value(value, quoted=quoted, password=password):  # noqa: PLR2004 -- as scribe
         return False
     has_digit = re.search(r"\d", bare) is not None
     if not password:

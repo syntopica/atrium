@@ -3,6 +3,7 @@
 import re
 
 from atrium.session.is_non_secret_value import is_non_secret_value
+from atrium.session.is_password_label import is_password_label
 from atrium.session.is_secret_variable_name import is_secret_variable_name
 
 # The value ends at a backslash, which in captured text is usually an escaped
@@ -28,7 +29,11 @@ def redact_environment_secret_assignments(text: str) -> str:
         has_shape = re.search(r"\d", value) and re.search(r"[A-Za-z]", value)
         if (
             not has_shape
-            or is_non_secret_value(value)
+            or is_non_secret_value(
+                value,
+                quoted=match["quote"] != "",
+                password=is_password_label(match["name"]),
+            )
             or "://" in value
             or not is_secret_variable_name(match.group("name"))
         ):

@@ -207,3 +207,79 @@ def test_a_password_needs_no_digit(line: str) -> None:
 )
 def test_references_names_and_prose_stay(line: str) -> None:
     assert redact_sensitive_text(line) == line
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'password: "Zq7 (mK9pL2xw) rest"',
+        '"client_secret": ' + '"ab12.cd34.ef56"',
+        "client_secret: " + '"abc.defgh1.ijk"',
+        'db_password = "getpass()"',
+        'password: "MY_PASSWORD_2"',
+        "password: `Zq7[mK9pL2xw]`",
+        'password: "$Zq7 (mK9pL2xw)"',
+        'RESEND_API_KEY="re1(mK9pL2xw)"',
+        "Merchant key: " + '"abc.defgh1.ijklmnop"',
+        'tool --password "Zq7(mK9pL2xw)"',
+    ],
+)
+def test_a_quoted_value_shaped_like_code_still_goes(line: str) -> None:
+    out = redact_sensitive_text(line)
+    assert "[REDACTED:secret]" in out
+    for part in ("mK9pL2xw", "cd34", "defgh1", "getpass", "MY_PASSWORD_2"):
+        assert part not in out
+    assert redact_sensitive_text(out) == out
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "password = getpass()",
+        'password: "${DB_PASSWORD}"',
+        'password: "{{ db password }}"',
+        'password: "<your password>"',
+    ],
+)
+def test_unquoted_code_and_quoted_placeholders_stay(line: str) -> None:
+    assert redact_sensitive_text(line) == line
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "tool --token {v}",
+        "tool --api-key {v} --force",
+        "tool --db-password={v}",
+        "tool --client-secret '{v}'",
+        'tool --apiKey "{v}"',
+    ],
+)
+def test_a_flag_ending_in_a_credential_word_loses_its_value(line: str) -> None:
+    out = redact_sensitive_text(line.format(v=_V))
+    assert _V not in out
+    assert line.split()[1].split("=", maxsplit=1)[0] in out
+    assert redact_sensitive_text(out) == out
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "tool --token-count 12",
+        "tool --key-file ./certs/server1.pem",
+        "tool --password-file secrets1.txt",
+        "tool --public-key abcd1234efgh",
+        "Set the --token flag before running.",
+    ],
+)
+def test_other_flags_stay(line: str) -> None:
+    assert redact_sensitive_text(line) == line
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["token={v}", "tool --token {v}", "curl -u user:{v}"],
+)
+def test_a_very_long_value_goes_to_its_end(line: str) -> None:
+    out = redact_sensitive_text(line.format(v=_V * 100 + "TAIL9"))
+    assert "TAIL9" not in out and _V not in out

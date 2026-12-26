@@ -9,12 +9,14 @@ bare hex or base64 run is as often a hash or an id as a secret.
 """
 
 import re
+from collections.abc import Callable
 
+from atrium.session.atrium_key_marker import atrium_key_marker
 from atrium.session.atrium_key_pattern import ATRIUM_KEY_PATTERN
 from atrium.session.token_left_edge import TOKEN_LEFT_EDGE
 from atrium.session.token_right_edge import TOKEN_RIGHT_EDGE
 
-VENDOR_TOKEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+VENDOR_TOKEN_PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = [
     # a PEM block base64-encoded once more: "-----BEGIN" is "LS0tLS1CRUdJT"
     (re.compile(rf"L{TOKEN_LEFT_EDGE}S0tLS1CRUdJT[A-Za-z0-9+/=]{{40,}}"), "[REDACTED:private-key]"),
     # stripe-access-token
@@ -86,7 +88,7 @@ VENDOR_TOKEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         "[REDACTED:token]",
     ),
     # atrium server key
-    (ATRIUM_KEY_PATTERN, "[REDACTED:token]"),
+    (ATRIUM_KEY_PATTERN, atrium_key_marker),
     # telegram-bot-api-token
     (
         re.compile(rf"[0-9]{TOKEN_LEFT_EDGE}[0-9]{{4,15}}:AA[A-Za-z0-9_-]{{33}}{TOKEN_RIGHT_EDGE}"),

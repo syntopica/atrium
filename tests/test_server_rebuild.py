@@ -118,7 +118,7 @@ def _vectors(data):
         connection.close()
 
 
-def test_received_records_get_vectors_in_batches_that_free_the_engine(data, monkeypatch):
+def test_received_records_get_vectors_one_by_one_and_free_the_engine(data, monkeypatch):
     class Lock:
         taken = 0
 
@@ -133,7 +133,7 @@ def test_received_records_get_vectors_in_batches_that_free_the_engine(data, monk
     lock = Lock()
 
     assert embed_received(data, lock) == 6
-    assert (lock.taken, _vectors(data)) == (2, 6)
+    assert (lock.taken, _vectors(data)) == (6, 6)
     assert embed_received(data, lock) == 0
 
 

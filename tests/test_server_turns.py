@@ -21,7 +21,7 @@ def held(lock):
     return lock._taken - lock._serving
 
 
-def test_a_waiting_question_gets_in_between_two_batches(tmp_path, monkeypatch):
+def test_a_waiting_question_gets_in_between_two_records(tmp_path, monkeypatch):
     data = filled(tmp_path / "data")
     send(data, [exported(f"conv-{number}") for number in range(6)])
     lock = TurnLock()
@@ -35,18 +35,18 @@ def test_a_waiting_question_gets_in_between_two_batches(tmp_path, monkeypatch):
 
     class Asked(FakeEmbedder):
         def embed(self, texts):
-            # A batch's memory grows with its size, and a question waits for all of it.
-            assert len(texts) <= 4
+            # A question waits for all of it.
+            assert len(texts) == 1
             if not order:
                 waiting.start()
                 waited(lambda: held(lock) == 2)
-            order.append("batch")
+            order.append("record")
             return super().embed(texts)
 
     monkeypatch.setattr("atrium.server.embed_received.Embedder", Asked)
     embed_received(data, lock)
     waiting.join(5)
-    assert order == ["batch", "question", "batch"]
+    assert order[:3] == ["record", "question", "record"]
 
 
 def test_search_embeds_only_while_it_holds_the_lock(tmp_path, monkeypatch):

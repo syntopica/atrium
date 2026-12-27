@@ -38,11 +38,12 @@ def dense_matrix_hits(  # noqa: PLR0913 -- same contract as dense_hits plus the 
     rows = np.flatnonzero(dense_matrix_scope(matrix, curated=curated, workspace=workspace))
     if not len(rows):
         return []
-    scores = matrix.vectors[rows] @ np.asarray(vector, dtype=np.float32)
-    if not np.isfinite(scores).all():
+    # Every row is scored, in scope or not: copying the rows in scope first took
+    # 1.2 to 3 s a question on the memory server, scoring them all takes 10 ms.
+    scores = matrix.vectors @ np.asarray(vector, dtype=np.float32)
+    if not np.isfinite(scores[rows]).all():
         raise ValueError("invalid context vector scores")
-    order = rows[np.argsort(-scores, kind="stable")]
-    by_row = dict(zip(rows.tolist(), scores.tolist(), strict=True))
+    order = rows[np.argsort(-scores[rows], kind="stable")]
     hits: list[Hit] = []
     returned: set[str] = set()
     scope, parameters = context_scope(curated, workspace)
@@ -74,7 +75,7 @@ def dense_matrix_hits(  # noqa: PLR0913 -- same contract as dense_hits plus the 
                 Hit(
                     row[0],
                     row[1],
-                    by_row[position],
+                    float(scores[position]),
                     "dense",
                     row[2],
                     row[3],

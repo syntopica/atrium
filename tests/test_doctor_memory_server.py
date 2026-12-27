@@ -7,6 +7,7 @@ import pytest
 from engine_server import EngineServer, filled
 from fake_models import install_fake_models
 
+from atrium.cli import main
 from atrium.doctor.run_doctor import run_doctor
 from atrium.state.state_directory import state_directory
 
@@ -54,3 +55,16 @@ def test_without_a_server_the_missing_index_is_reported():
     checks = _checks()
     assert "memory-server" not in checks
     assert checks["index"].code == "index_missing"
+
+
+def test_status_says_who_answers_when_there_is_no_index(server, capsys):
+    index = state_directory({}, Path("/")) / "index.sqlite3"
+    assert main(["status"]) == 1
+    assert "no index at" in capsys.readouterr().err
+    _choose(server.url, server.key)
+    assert main(["status"]) == 0
+    assert "memory server answers" in capsys.readouterr().out
+    _choose("http://127.0.0.1:1", "not-a-key")
+    assert main(["status"]) == 1
+    assert "does not answer" in capsys.readouterr().out
+    assert not index.exists()

@@ -7,6 +7,7 @@ from atrium.context.context_response import context_response
 from atrium.context.routine_warnings import ROUTINE_WARNINGS
 from atrium.hosted.call_hosted_tool import call_hosted_tool
 from atrium.hosted.hosted_connection import hosted_connection
+from atrium.hosted.hosted_wait_s import hosted_wait_s
 from atrium.recall.project_workspace import project_workspace
 from atrium.sync.sync_error import SyncError
 
@@ -36,9 +37,7 @@ def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request enve
     }
     if workspace is not None:
         arguments["project"] = workspace
-    # The prompt hooks ask the dense lane and wait 10 s in all, local fallback included.
-    timeout = 5.0 if lane == "dense" else 20.0
-    answer = call_hosted_tool(connection, "context", arguments, timeout)
+    answer = call_hosted_tool(connection, "context", arguments, hosted_wait_s(lane))
     if not isinstance(answer, dict) or not isinstance(answer.get("evidence"), list):
         raise SyncError("the server's context answer has another shape")
     response = context_response(query, project, workspace, limit, max_chars, lane, state)

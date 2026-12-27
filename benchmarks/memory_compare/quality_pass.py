@@ -9,7 +9,7 @@ import numpy as np
 import onnxruntime
 
 from atrium.context.load_dense_matrix import load_dense_matrix
-from atrium.context.rerank_populations import rerank_populations
+from atrium.context.retrieve_context import retrieve_context
 from atrium.rerank.cross_encoder import CrossEncoder
 from atrium.store.open_store import open_store
 from benchmarks.memory_compare.cached_embedder import CachedEmbedder
@@ -44,10 +44,10 @@ def quality_pass(directory):
     }
     output = []
     factory = single_thread_session(onnxruntime.InferenceSession)
-    expanded = partial(rerank_populations, budget_s=120.0)
+    expanded = partial(retrieve_context, rerank_budget_s=120.0)
     with (
         patch.object(onnxruntime, "InferenceSession", factory),
-        patch("atrium.context.retrieve_context.rerank_populations", expanded),
+        patch("benchmarks.memory_compare.query_backend.retrieve_context", expanded),
         (directory / "quality_results.jsonl").open("x") as handle,
     ):
         for index, question in enumerate(questions):

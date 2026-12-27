@@ -14,6 +14,7 @@ from atrium.context.lazy_embedder import LazyEmbedder
 from atrium.context.linked_hits import linked_hits
 from atrium.context.ordered_candidates import ordered_candidates
 from atrium.context.record_pass import record_pass
+from atrium.context.rerank_budget_s import RERANK_BUDGET_S
 from atrium.context.rerank_populations import rerank_populations
 from atrium.context.rerank_warnings import rerank_warnings
 from atrium.context.route_context_passes import route_context_passes
@@ -48,6 +49,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
     workspace: str | None = None,
     deadline: float | None = None,
     retirement_cache: "RetirementCache | None" = None,
+    rerank_budget_s: float = RERANK_BUDGET_S,
 ) -> dict[str, Any]:
     """Combine scoped history with curated notes and bounded indexed links.
 
@@ -114,7 +116,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
             reranked = None
             if reranker is not None:
                 history, notes, reranked = rerank_populations(
-                    reranker, query, (history, notes), depth
+                    reranker, query, (history, notes), depth, rerank_budget_s
                 )
                 response["warnings"].extend(rerank_warnings(reranked))
                 response["steps"].append(reranked)

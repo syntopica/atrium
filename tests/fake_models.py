@@ -33,6 +33,7 @@ class FakeReranker:
         self.gate = threading.Event()
         self.gate.set()
         self.inside = self.most = self.questions = 0
+        self.deadline = 0.0
         self._lock = threading.Lock()
 
     def score(self, query, texts, deadline):
@@ -41,6 +42,7 @@ class FakeReranker:
         with self._lock:
             self.inside += 1
             self.questions += 1
+            self.deadline = deadline
             self.most = max(self.most, self.inside)
         self.gate.wait(20)
         time.sleep(0.01)

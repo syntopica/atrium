@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from atrium.context.context_response import context_response
+from atrium.context.rerank_budget_s import RERANK_BUDGET_S
 from atrium.context.retrieve_context import retrieve_context
 from atrium.context.scoped_workspace import scoped_workspace
 from atrium.context.validate_request import validate_request
@@ -33,6 +34,7 @@ def context_from_index(  # noqa: PLR0913 -- shared adapter contract
     workspace: str | None = None,
     deadline: float | None = None,
     retirement_cache: "RetirementCache | None" = None,
+    rerank_budget_s: float = RERANK_BUDGET_S,
 ) -> dict[str, Any]:
     """Turn an unavailable store into explicit structured degradation."""
     validate_request(query, limit, max_chars, lane)
@@ -64,6 +66,7 @@ def context_from_index(  # noqa: PLR0913 -- shared adapter contract
             workspace=workspace,
             deadline=deadline,
             retirement_cache=retirement_cache,
+            rerank_budget_s=rerank_budget_s,
         )
         # The directory holding the path, not the file's target: the index may be
         # a link from the state directory to a cache volume.

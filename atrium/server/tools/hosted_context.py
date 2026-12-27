@@ -1,5 +1,6 @@
 """The `context` tool of the memory server."""
 
+import time
 from pathlib import Path
 from typing import Any, Literal
 
@@ -8,9 +9,12 @@ from mcp.server.mcpserver import Context
 from mcp.types import ToolAnnotations
 
 from atrium.context.context_from_index import context_from_index
+from atrium.hosted.hosted_wait_s import hosted_wait_s
+from atrium.serve.deadline_reranker import DeadlineReranker
 from atrium.serve.live_dense_generation import live_dense_generation
 from atrium.server.engine import Engine
 from atrium.server.hosted_context_response import hosted_context_response
+from atrium.server.hosted_rerank_budget_s import hosted_rerank_budget_s
 from atrium.server.sync_warnings import sync_warnings
 from atrium.server.tools.access_note import access_note
 from atrium.server.tools.calling_key import calling_key
@@ -42,6 +46,8 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
 
         ``lane`` is `auto` for a question; `dense` skips the word search and answers sooner.
         """
+        # Counted from here, so the wait for the questions before it is included.
+        client_deadline = time.monotonic() + hosted_wait_s(lane)
         calling_key(ctx, "read")
         refuse_unknown_arguments(ctx, "context", {"query", "project", "limit", "max_chars", "lane"})
         check_question(query)
@@ -65,7 +71,10 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
                     state=data,
                     embedder=engine.embedder,
                     dense_matrix=matrix,
-                    reranker=engine.reranker,
+                    reranker=None
+                    if engine.reranker is None
+                    else DeadlineReranker(engine.reranker, client_deadline),
+                    rerank_budget_s=hosted_rerank_budget_s(lane),
                 )
             response["warnings"].extend([*warnings, *sync_warnings(data)])
             answer = hosted_context_response(response)

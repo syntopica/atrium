@@ -1,5 +1,7 @@
 """The resident dense matrix ranks exactly like the index scan it replaces."""
 
+import tracemalloc
+
 import numpy as np
 import pytest
 from load_test_sql import load_test_sql
@@ -171,3 +173,26 @@ def test_a_record_with_several_rows_is_returned_once(store):
     ids = [hit.record_id for hit in hits]
     assert ids[0] == first.record_id and len(set(ids)) == len(ids) == 5
     assert hits[0].score == pytest.approx(first.score)
+
+
+def test_ranking_does_not_copy_the_vectors(store):
+    """The copy took 1.2 to 3 s a question on the memory server (2026-12-27)."""
+    from atrium.context.dense_matrix import DenseMatrix
+
+    rows = 2000
+    matrix = DenseMatrix(
+        None,
+        np.array([f"r-{n}" for n in range(rows)]),
+        np.array(["synthesis"] * rows),
+        np.array([_PROJECT] * rows),
+        np.ones((rows, 4096), dtype=np.float32),
+    )
+    tracemalloc.start()
+    try:
+        dense_matrix_hits(
+            store, matrix, np.ones(4096, dtype=np.float32), 5, curated=False, deadline=0.0
+        )
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < matrix.vectors.nbytes / 10

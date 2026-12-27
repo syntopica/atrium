@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ from server_memory import PROJECT
 
 from atrium.context.build_dense_matrix import build_dense_matrix
 from atrium.context.context_from_index import context_from_index
+from atrium.context.finish_margin_s import FINISH_MARGIN_S
 from atrium.store.open_store import open_store
 
 QUESTION = "the durable decision of beta"
@@ -159,3 +161,18 @@ def test_words_only_loads_no_model(tmp_path, reranker, monkeypatch):
         assert not (data / "dense-matrix.npz").exists()
     finally:
         server.stop()
+
+
+@pytest.mark.parametrize(("lane", "seconds"), [("auto", 8.0), ("dense", 3.0)])
+def test_a_question_gets_longer_to_rerank_than_a_prompt_hook(server, reranker, lane, seconds):
+    before = time.monotonic()
+    failed, text, _ = server.call("context", query=QUESTION, lane=lane)
+    assert not failed, text
+    assert before + seconds <= reranker.deadline <= time.monotonic() + seconds
+
+
+def test_the_wait_for_other_questions_shortens_the_rerank(server, reranker, monkeypatch):
+    monkeypatch.setattr("atrium.server.tools.hosted_context.hosted_wait_s", lambda _: 2.0)
+    failed, text, _ = server.call("context", query=QUESTION)
+    assert not failed, text
+    assert reranker.deadline <= time.monotonic() + 2.0 - FINISH_MARGIN_S

@@ -1,0 +1,102 @@
+# Search and context
+
+Use `search` to inspect matches in a terminal. Use `context` when you need the sources and limits behind an answer. Both read the [index you selected](operations.md#where-state-lives).
+
+## Choose a search mode
+
+| Option for `search` | What it finds | Example use |
+| --- | --- | --- |
+| `--words` | Whole words in the text index | Find `WAL` without matching `wallpaper` |
+| `--substring` | A fragment of at least three characters | Find `check` inside `checkout` |
+| `--dense` | Notes and summaries with similar meaning | Find a description of an outage even if the note calls it a failure |
+| No mode flag | Combined word and semantic results when both find matches | Look for a decision when you remember some of its wording |
+
+To compare both text modes in the [quick start](../README.md#find-a-past-decision), replace the search line inside the parentheses with these two lines.
+
+```sh
+atrium search checkout --words
+atrium search check --substring
+```
+
+Output shows the provider, date when known, score and search mode. Text previews stop at 200 characters. The source hash and conversation ID or note path stop at 12. Scores describe ranking within a search. They do not measure whether a statement is true.
+
+The two text modes work without models. The `embed` command adds missing vectors in batches. Rerunning it keeps completed batches. Only curated notes and synthesis records, including saved decisions, qualify. Raw messages and third-party material stay in the text index. Default search can load the embedding model even on an index without vectors.
+
+Atrium downloads missing model files from Hugging Face and runs inference locally. The embedder uses the quantized ONNX version of `embeddinggemma-300m`, 384 dimensions and CPU execution. The dense search scans vectors directly. There is no separate approximate vector index. The design targeted tens of thousands of vectors. As the collection grows, the scan costs more.
+
+## Get evidence for a project
+
+Run this from a Git repository with indexed history to find the sources behind a checkout decision.
+
+```sh
+atrium context checkout --project . --lane words --json
+```
+
+The local MCP equivalent is `atrium_context` with `query` set to `checkout`, `project` set to the repository directory and `lane` set to `words`. Prefer an absolute directory for MCP. Its working directory may differ from your terminal's. MCP keeps loaded models in memory between requests.
+
+The history pass uses the enclosing repository and recognizes linked worktrees. It never silently widens a project query to other repositories. Omit the project to search across history. The curated pass searches notes across the selected index because notes have no workspace. A project filter on plain `search` would leave those notes out. Keep unrelated confidential notes in separate indexes.
+
+Context can rerank results with a second local model, even in word mode. If it cannot load that model, check `warnings` for `rerank_unavailable_fused_order`. For a model-free lookup use `search` with `--words`. Context can also fall back to words separately for history or notes when that group lacks vectors.
+
+### Read the response
+
+- `schemaVersion` is 1. Check `index_status`, `degraded`, `warnings`, `scope`, `route` and `freshness` before using `evidence`. An unavailable index and an empty result call for different actions.
+- Each item includes `record_id`, `source_sha256`, role, trust, date information and a truncation flag. An indexed `note_path` identifies the version you searched. A later edit can change the file. Check the live system before reporting that a delivery, deployment or payment succeeded. The response carries `requires_live_verification`.
+- `steps` reports each pass and its wall time in `ms`. `elapsed_ms` covers the request. `served_by` distinguishes `hosted`, `service`, `service_timeout` and `in_process`. A stalled local service can return `context_service_timeout` instead of starting another slow scan.
+- `--limit` accepts 1 to 50 records and defaults to 8. `--max-chars` accepts 1 to 100,000 characters and defaults to 16,000. These budgets cover deduplicated evidence and its text. JSON metadata costs extra.
+- Each initial pass returns up to four times the record limit for further ranking. Atrium follows one hop of indexed Markdown or wiki links within a provider, from at most `limit` curated roots and up to 50 links per root. It reports truncation at the bounds. Following links never opens arbitrary files, fetches URLs, reads credentials or runs code. Check unresolved references separately at the source.
+
+### Prepare an older index
+
+New writable stores include the required indexes. If context reports `context_indexes_missing_run_prepare_context`, prepare the selected store once.
+
+```sh
+atrium prepare-context --json
+```
+
+This prepares three secondary indexes and checks that the record count stayed the same. It can take several minutes on a large store. To select a specific file, put the global `--index` option before the subcommand. Context reads never prepare the database themselves. They do write separate usage logs.
+
+## Keep a decision
+
+Select an instance or explicitly set `ATRIUM_STATE`. The `remember` command refuses the implicit fallback registry. Pass `--project` a directory in a Git repository and send one JSON object on standard input. The local MCP tool `atrium_remember` takes the same fields plus `project`.
+
+```json
+{
+  "title": "Checkout retries",
+  "summary": "Check the payment ID before retrying a timed-out order.",
+  "facts": ["The first charge can succeed even if its response is lost."],
+  "open_ends": ["Check whether the payment service supports idempotency keys."]
+}
+```
+
+Only `title` and `summary` are required in the JSON. Atrium redacts recognized secrets and writes a statement to its own group in the synthesis registry. Repeating the same statement with the same replacement targets in the same project reuses the record. It then tries to index and embed it. Check `searchable_now`. A busy index or a missing index with an existing registry can delay search until the next synthesis import.
+
+Repeat `--supersedes` with episode record IDs from context, or pass `supersedes` as a list through MCP. The episodes stay searchable as history. Context ranks them after current evidence and marks them with `superseded_by`. Prompt hooks can show the date of the correction.
+
+## Find gaps
+
+CLI and local MCP context calls try to append a line to `<state>/synthesis/queries/<UTC day>.jsonl`. It includes the redacted question, workspace, timing, warnings and evidence IDs, scores and modes. It omits evidence text. Other local usage entries under `lane-usage/` contain a timestamp, entry point and search mode.
+
+```sh
+atrium gaps --days 14
+```
+
+The report lists unanswered questions, most frequent first, and the records served most often. An empty answer or a best reranked score below zero can count as a gap. An unavailable index does not. Use repeated gaps to decide which note to write next.
+
+## Why the rankings differ
+
+An earlier substring-only system returned nine false matches starting with `wall` for `WAL`. The exact hit ranked seventh. Atrium keeps the two text modes separate.
+
+Default search combines ranks with weighted reciprocal rank fusion, using 70% words, 30% dense and a constant of 60. The weights came from five-fold cross-validation. If one list is empty, the other stands alone. Combining lists can bury useful semantic matches when the question shares no informative words with the answer. That is why you can ask for dense results separately.
+
+Context uses different weights before reranking. Words get 50% for history and 30% for curated notes. In one historical measurement on a full index on 2026-10-04, ten word-mode context queries stayed below 2 seconds and 50 MB. Automatic mode took 1.1 to 7.1 seconds and 1.6 GB. These figures predate later changes to reranking. Measure your own workload.
+
+## Development
+
+For a PATH install from Git, uv also accepts the project source `git+https://github.com/syntopica/atrium.git`. Select the `mcp` extra for a client that starts the stdio server. Keep a checkout for the example files and plugin manifests.
+
+The checkout pins Python 3.14 in `.python-version` for uv runs. Keep the pin in deployed checkouts. A newer system Python can lack an ONNX Runtime wheel and stop MCP startup. See [the project configuration](../pyproject.toml) for the runtime, extras and quality dependencies.
+
+Use pytest for the suite and Ruff for lint and format checks. The [quality workflow](../.github/workflows/quality.yml) installs all extras and groups from the lockfile. [The project guidance](../AGENTS.md) records the measurements behind the model and search choices. Repeat those measurements before changing them.
+
+[The context protocol test](../tests/test_context_protocol.py) needs the MCP extra and quality group. It runs the CLI and a fresh MCP process against synthetic project history, a note without a workspace and a linked runbook. It checks provenance and the text budget, and excludes unrelated history and third-party instructions. See [agent integration checks](agents.md#integration-checks) for the hook tests.

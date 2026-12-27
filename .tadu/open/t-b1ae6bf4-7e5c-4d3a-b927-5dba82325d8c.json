@@ -11,7 +11,8 @@
   "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
   "notes": [
     "2026-12-27: the context tool holds the engine lock for the whole question, so the second of two simultaneous questions waits for the first (about 4 s each with a 3 s reranking budget on 4 cores).",
-    "2026-12-27, release 51b08a1, 173 evaluation questions sent from another computer: one at a time the 95th percentile is 6.6 to 6.8 s, two at once 11.5 to 12.6 s; on an idle server one at a time is 3.9 s. The answers found are the same total as the local index (73 of 173)."
+    "2026-12-27, release 51b08a1, 173 evaluation questions sent from another computer: one at a time the 95th percentile is 6.6 to 6.8 s, two at once 11.5 to 12.6 s; on an idle server one at a time is 3.9 s. The answers found are the same total as the local index (73 of 173).",
+    "2026-12-27, release 8066473 (vectors ranked without a copy, up to 8 s of reranking, 3 s for the dense lane): on the server a question went from 7.7-10.3 s to 4.2-4.7 s with all 64 candidates scored, and reranking is now 3.4-3.9 s of it. From another computer, few samples: one at a time 5.3-6.2 s (5 questions), two at once 4.5-6.3 s for the first and 8.9-10.7 s for the second (4 pairs). All were complete, without rerank_partial_fused_tail. Two dense questions at once: 21 of 22 answered, the second in 5.2-6.0 s; the failed one had no captured error, but the server logged 200 for every call, so the client probably gave up at 5 s. The client now waits 1 s more. Not repeated: the 173 evaluation questions."
   ],
   "done_when": [
     "Two questions at once finish under 8 s at the 95th percentile on the hosted server with the answers of one at a time, or the measurements show that sharing the cores is not faster."

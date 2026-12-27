@@ -13,6 +13,8 @@ from server_memory import PROJECT, send
 from atrium.commands.run_recall import run_recall
 from atrium.commands.run_search import run_search
 from atrium.context import run_context_cli as module
+from atrium.hosted.hosted_context_answer import hosted_context_answer
+from atrium.hosted.hosted_wait_s import hosted_wait_s
 from atrium.recall.run_file_context_cli import run_file_context_cli
 from atrium.state.state_directory import state_directory
 from atrium.store.open_store import open_store
@@ -88,6 +90,20 @@ def test_context_comes_from_the_server_in_the_local_contract(server, state, proj
     assert answer["request_id"]
     assert answer["configuration"]
     assert server.key not in json.dumps(answer)
+
+
+@pytest.mark.parametrize("lane", ["auto", "dense"])
+def test_the_client_outwaits_the_time_the_server_works_to(state, project, monkeypatch, lane):
+    waits = []
+
+    def called(connection, name, arguments, timeout):
+        waits.append(timeout)
+        return {"evidence": [], "warnings": []}
+
+    monkeypatch.setattr("atrium.hosted.hosted_context_answer.call_hosted_tool", called)
+    choose("http://127.0.0.1:1")
+    assert hosted_context_answer(QUESTION, project, 4, 1400, lane, state)
+    assert waits == [hosted_wait_s(lane) + 1.0]
 
 
 def test_a_project_the_server_does_not_know_is_an_empty_history(server, state, capsys):

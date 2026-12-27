@@ -37,7 +37,8 @@ def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request enve
     }
     if workspace is not None:
         arguments["project"] = workspace
-    answer = call_hosted_tool(connection, "context", arguments, hosted_wait_s(lane))
+    # The server counts the same seconds from its side; one more covers the way there and back.
+    answer = call_hosted_tool(connection, "context", arguments, hosted_wait_s(lane) + 1.0)
     if not isinstance(answer, dict) or not isinstance(answer.get("evidence"), list):
         raise SyncError("the server's context answer has another shape")
     response = context_response(query, project, workspace, limit, max_chars, lane, state)

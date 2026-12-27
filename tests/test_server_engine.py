@@ -1,6 +1,7 @@
 import stat
 import threading
 import time
+from dataclasses import replace
 
 import pytest
 from engine_server import EngineServer, filled, waited
@@ -161,3 +162,22 @@ def test_a_thread_count_that_is_not_a_positive_number_raises(monkeypatch, value)
     monkeypatch.setenv("ATRIUM_THREADS", value)
     with pytest.raises(ValueError, match="ATRIUM_THREADS"):
         configured_threads()
+
+
+def test_a_stopped_engine_ends_its_model_run_and_starts_no_other(tmp_path):
+    engine = Engine(filled(tmp_path / "data"), replace(SETTINGS, words_only=True))
+    ran = []
+
+    def run(name, seconds):
+        with engine.lock:
+            time.sleep(seconds)
+            ran.append(name)
+
+    threading.Thread(target=run, args=("first", 0.2), daemon=True).start()
+    time.sleep(0.05)
+    engine.stop()
+    assert ran == ["first"]
+    late = threading.Thread(target=run, args=("late", 0), daemon=True)
+    late.start()
+    late.join(0.2)
+    assert ran == ["first"]

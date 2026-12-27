@@ -1,5 +1,6 @@
 """The `status` handler of the atrium CLI: lane use or instance status."""
 
+import sys
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
@@ -22,6 +23,9 @@ def run_status_command(args: Namespace, parser: ArgumentParser, state: Path) -> 
         if not 1 <= args.days <= 365:  # noqa: PLR2004 -- documented retention window
             parser.error("--days must be between 1 and 365")
         return run_lane_status(state, args.days, args.json)
+    if not args.index.exists():
+        print(f"no index at {args.index}; run `atrium ingest` first", file=sys.stderr)
+        return 1
     return run_status(
         args.index,
         args.archive,

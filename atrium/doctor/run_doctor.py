@@ -51,6 +51,17 @@ def run_doctor(
         # Right after the refresh: a freeze is the usual reason it stopped.
         writer_freeze(freeze_sentinel_path()),
     ]
+    if not index.exists():
+        findings.append(
+            Finding(
+                "index",
+                "broken",
+                "no index here; run `atrium ingest` first",
+                {},
+                code="index_missing",
+            )
+        )
+        return findings
     if inventory is not None:
         # Segment mode. The v1 file stopped being written at the cutover, so
         # every check that streams it would compare the index against a frozen

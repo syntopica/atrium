@@ -57,4 +57,5 @@ def start_server(data: Path) -> int:
         listener.close()
         if settings.socket is not None:
             Path(settings.socket).unlink(missing_ok=True)
+        app.state.engine.stop()
     return 0

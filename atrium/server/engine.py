@@ -68,3 +68,11 @@ class Engine:
         live = live_dense_generation(self.index)
         if live is not None:
             self.holder.refresh(live)
+
+    def stop(self) -> None:
+        """Wait for the model run in progress and let no other one start.
+
+        A thread that Python ends inside the model's native code aborts the
+        whole process (2026-12-27).
+        """
+        self.lock.__enter__()

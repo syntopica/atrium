@@ -134,7 +134,7 @@ atrium sync
 atrium sync --full
 ```
 
-On the server, make a second computer key. On the second computer, use that key with `atrium connect https://memory.example.com` and then run `atrium sync`. A successful connection alone transfers no memory.
+On the server, make a second computer key. On the second computer, use that key with `atrium connect https://memory.example.com` and then run `atrium sync`. A successful connection alone transfers no memory. This computer first asks which records the server lacks and uploads only those.
 
 ```sh
 atrium server key add laptop --allow sync --data /srv/atrium/data | store-key laptop

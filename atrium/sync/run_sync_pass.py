@@ -5,6 +5,7 @@ from pathlib import Path
 
 from atrium.sync.compare_records import compare_records
 from atrium.sync.exported_page import ExportedPage
+from atrium.sync.lacking_records import lacking_records
 from atrium.sync.open_served_index import open_served_index
 from atrium.sync.pending_records import pending_records
 from atrium.sync.read_connection import read_connection
@@ -79,6 +80,8 @@ def run_sync_pass(
             full=full,
             limit=limit,
         )
+        if not source:
+            pending = lacking_records(connection, pending, memory)
         send_records(connection, pending, memory, report)
     finally:
         report.held_back = sum(entry[1] == "" for entry in memory.records.values())

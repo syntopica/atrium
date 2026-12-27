@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5c3937e9-3e8c-45cc-90f9-4339d0c31980",
   "title": "Keep hosted questions fast while the server embeds a large upload",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "normal",
@@ -14,5 +14,10 @@
   ],
   "done_when": [
     "Two questions at once stay under the plan's 8 s at the 95th percentile during an upload, or the guide says to load at a quiet time."
+  ],
+  "closed": "2026-12-27",
+  "result": "Keep hosted questions fast while the server embeds a large upload",
+  "evidence": [
+    "51b08a1 embeds received records one at a time, so the longest wait of a question during an upload fell from 8.9 s to 2.0 s in the same test. docs/server.md now says to send large batches at a quiet time."
   ]
 }

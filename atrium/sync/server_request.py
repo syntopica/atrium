@@ -14,7 +14,9 @@ from atrium.sync.request_limit_mib import request_limit_mib
 from atrium.sync.sync_error import SyncError
 
 
-def server_request(connection: Connection, method: str, path: str, body: Any = None) -> Any:
+def server_request(
+    connection: Connection, method: str, path: str, body: Any = None, timeout: float = 120
+) -> Any:
     """Return the JSON answer, or ``None`` for an empty one; ``bytes`` are sent as given.
 
     Raises:
@@ -37,7 +39,8 @@ def server_request(connection: Connection, method: str, path: str, body: Any = N
         request = Request(connection.url + path, data=data, method=method)
         request.add_header("Authorization", f"Bearer {connection.key}")
         request.add_header("Content-Type", "application/json")
-        with build_opener(*handlers).open(request, timeout=120) as response:
+        request.add_header("Accept", "application/json, text/event-stream")
+        with build_opener(*handlers).open(request, timeout=timeout) as response:
             raw = response.read(16 * 1024 * 1024 + 1)
         if len(raw) > 16 * 1024 * 1024:
             raise SyncError("the server's answer is too large")

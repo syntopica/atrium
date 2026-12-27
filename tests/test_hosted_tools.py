@@ -128,7 +128,7 @@ def test_an_unreviewed_memory_is_searchable_but_not_evidence(server):
         ("context", {"query": "x", "max_chars": 40001}, "max_chars"),
         ("context", {"query": "  "}, "query"),
         ("context", {"query": "x" * 4001}, "4000"),
-        ("context", {"query": "x", "lane": "words"}, "lane"),
+        ("context", {"query": "x", "lane": "substring"}, "lane"),
         ("search", {"query": "x", "limit": 21}, "limit"),
         ("search", {"query": ""}, "query"),
         ("search", {"query": "x", "extra": 1}, "extra"),

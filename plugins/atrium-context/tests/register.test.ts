@@ -384,8 +384,9 @@ test('counts atrium lookups and the notes they returned', async ($, on) => {
   await $.prompt.submit({ text: PROMPT })
   await $.tool.call({ tool: 'mcp__atrium__atrium_context', query: 'who is ana' })
   expect(await footer($)).toBe('Atrium · 1 past session, 1 note · brain: 2 read, 1 lookup')
+  await $.tool.call({ tool: 'mcp__atrium-hosted__search', query: 'ana' })
   await $.tool.call({ tool: 'mcp__plugin_my_tools_atrium__atrium_search', query: 'ana' })
-  expect(await footer($)).toBe('Atrium · 1 past session, 1 note · brain: 2 read, 2 lookups')
+  expect(await footer($)).toBe('Atrium · 1 past session, 1 note · brain: 2 read, 3 lookups')
 })
 
 test('counts a note opened as a file of the instance, and nothing else', async ($, on) => {

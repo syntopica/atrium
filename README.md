@@ -308,10 +308,19 @@ trust classification, date and any excerpt truncation. Curated note paths identi
 indexed revisions; they are not a promise that the current file still has those
 bytes. The response includes the retrieval steps, each with its wall time in
 `ms`, scope, freshness, degradation warnings and `requires_live_verification`,
-plus `served_by` (`service`, `service_timeout` or `in_process`) and `elapsed_ms`,
+plus `served_by` (`hosted`, `service`, `service_timeout` or `in_process`) and `elapsed_ms`,
 which say whether a slow answer was a stalled service or a cold scan. A recent refresh does not prove coverage
 of an event that happened today, and an old operational note cannot establish a
 current delivery, deployment or payment outcome.
+
+`atrium context`, `atrium recall` and `atrium file-context` can ask a
+[memory server](docs/server.md) instead of this computer. Write
+`~/.config/atrium/hosted.json` with `{"url": "https://memory.example.com",
+"headers_command": "~/bin/print-headers"}`; the command prints
+`{"Authorization": "Bearer <key>"}` for a key that may read. When the server gives
+no usable answer, this computer's own index answers with the warning
+`hosted_unavailable`. A larger request than the server takes, the `substring` lane and
+an instance chosen with `ATRIUM_STATE` always stay on this computer.
 
 The MCP process keeps its embedder resident. Prefer it for repeated agent calls;
 use structured CLI output when MCP is unavailable. The original terminal `search`

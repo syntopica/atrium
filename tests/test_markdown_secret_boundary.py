@@ -142,8 +142,8 @@ def test_search_file_context_and_injection_use_full_redaction(monkeypatch, tmp_p
     monkeypatch.setattr(file_module, "repository_root", lambda _: tmp_path)
     monkeypatch.setattr(file_module, "project_workspace", lambda _: "synthetic")
     monkeypatch.setattr(file_module, "open_admitted_store", lambda *_args, **_kwargs: Mock())
-    monkeypatch.setattr(file_module, "file_episodes", lambda *_: [hit])
-    monkeypatch.setattr(file_module, "read_supersessions", lambda *_: {})
+    monkeypatch.setattr("atrium.recall.rendered_file_episodes.file_episodes", lambda *_: [hit])
+    monkeypatch.setattr("atrium.recall.rendered_file_episodes.read_supersessions", lambda *_: {})
     assert file_module.run_file_context_cli(tmp_path / "unused", tmp_path / "file", 1) == 0
     assert "synthetic-canary" not in capsys.readouterr().out
 

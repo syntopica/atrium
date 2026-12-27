@@ -32,7 +32,7 @@ _NOTE_PATH = re.compile(r"\bbrain/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-
 _EVIDENCE_NOTE = re.compile(
     r'note_path\\?"\s*:\s*\\?"(brain/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\.md)'
 )
-_ATRIUM_TOOL = re.compile(r"^mcp__(plugin_.+_)?atrium__")
+_ATRIUM_TOOL = re.compile(r"^mcp__(plugin_.+_)?atrium(-[a-z0-9-]+)?__")
 _ATRIUM_COMMAND = re.compile(r"\b(atrium\s+(context|search|recall)|brain\s+query)\b")
 _SHELL_TOOLS = frozenset({"Bash", "exec_command", "shell"})
 # A shell command that reads a file's content; a path merely printed or listed

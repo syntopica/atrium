@@ -17,7 +17,9 @@ class HostedMcpServer(MCPServer):
     ) -> Any:
         """Run the tool and note its name, or ``other`` for one that does not exist."""
         note = {} if context is None else access_note(context)
-        note["operation"] = name if name in ("context", "search", "recall", "remember") else "other"
+        note["operation"] = (
+            name if name in ("context", "search", "recall", "file_context", "remember") else "other"
+        )
         try:
             return await super().call_tool(name, arguments, context)
         except UnexpectedToolError:

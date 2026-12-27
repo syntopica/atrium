@@ -22,22 +22,30 @@ def run_recall(index: Path, cwd: Path, limit: int, archive: Path, stamp: Path) -
     from atrium.doctor.archive_freshness import archive_freshness
     from atrium.doctor.refresh_health import refresh_health
     from atrium.doctor.writer_freeze import writer_freeze
+    from atrium.hosted.hosted_recent_episodes import hosted_recent_episodes
     from atrium.recall.project_workspace import project_workspace
     from atrium.recall.recent_episodes import recent_episodes
     from atrium.recall.render_snapshot import render_snapshot
     from atrium.state.freeze_sentinel_path import freeze_sentinel_path
+    from atrium.sync.sync_error import SyncError
 
-    if not index.exists():
-        print(f"no index at {index}; run `atrium ingest` first", file=sys.stderr)
-        return 1
     project = project_workspace(cwd)
     if project is None:
         return 0
-    connection = open_admitted_store(index)
+    hits = None
     try:
-        hits = recent_episodes(connection, project, limit)
-    finally:
-        connection.close()
+        hits = hosted_recent_episodes(index.parent, project, limit)
+    except SyncError as error:
+        print(f"# atrium recall warning: answering from this computer -- {error}")
+    if hits is None:
+        if not index.exists():
+            print(f"no index at {index}; run `atrium ingest` first", file=sys.stderr)
+            return 1
+        connection = open_admitted_store(index)
+        try:
+            hits = recent_episodes(connection, project, limit)
+        finally:
+            connection.close()
     stale = [
         finding
         for finding in (

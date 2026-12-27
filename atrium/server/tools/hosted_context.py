@@ -1,7 +1,7 @@
 """The `context` tool of the memory server."""
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
@@ -29,16 +29,20 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
             read_only_hint=True, destructive_hint=False, idempotent_hint=True
         ),
     )
-    def run(
+    def run(  # noqa: PLR0913, PLR0917 -- the tool's own arguments
         ctx: Context,
         query: str,
         project: str | None = None,
         limit: int = 8,
         max_chars: int = 16000,
+        lane: Literal["auto", "dense", "words"] = "auto",
     ) -> dict[str, Any]:
-        """Return the evidence that answers ``query`` (limit 1 to 20, max_chars 1 to 40000)."""
+        """Return the evidence that answers ``query`` (limit 1 to 20, max_chars 1 to 40000).
+
+        ``lane`` is `auto` for a question; `dense` skips the word search and answers sooner.
+        """
         calling_key(ctx, "read")
-        refuse_unknown_arguments(ctx, "context", {"query", "project", "limit", "max_chars"})
+        refuse_unknown_arguments(ctx, "context", {"query", "project", "limit", "max_chars", "lane"})
         check_question(query)
         check_limit("limit", limit, 20)
         check_limit("max_chars", max_chars, 40000)
@@ -56,7 +60,7 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
                     workspace=workspace,
                     limit=limit,
                     max_chars=max_chars,
-                    lane="words" if engine.words_only else "auto",
+                    lane="words" if engine.words_only else lane,
                     state=data,
                     embedder=engine.embedder,
                     dense_matrix=matrix,

@@ -44,7 +44,7 @@ def test_counts_lookups_reads_and_citations(tmp_path: Path) -> None:
     evidence = json.dumps(
         {"evidence": [{"note_path": "brain/people/ana.md"}], "text": "brain/q.md"}
     )
-    _tool(tmp_path, "mcp__atrium__atrium_context", {"query": "ana"}, evidence)
+    _tool(tmp_path, "mcp__atrium-hosted__context", {"query": "ana"}, evidence)
     _tool(tmp_path, "Bash", {"command": "atrium search ana --project ."}, {"stdout": evidence})
     _tool(tmp_path, "mcp__plugin_my_tools_atrium__atrium_search", {"query": "x"}, "")
     _tool(tmp_path, "Bash", {"command": f"cat {DATA}/brain/../secret.md"})

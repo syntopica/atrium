@@ -10,7 +10,8 @@ def stamp_serving(
 ) -> dict[str, Any]:
     """Add ``served_by`` and the request's ``elapsed_ms`` to a context response.
 
-    ``served_by`` is ``service`` (the resident service answered),
+    ``served_by`` is ``hosted`` (the memory server answered), ``service`` (the
+    resident service answered),
     ``service_timeout`` (it was listening but ran out of time) or
     ``in_process`` (no usable service, so this process retrieved). A slow
     prompt reads differently in each: a stalled service, or a cold scan.

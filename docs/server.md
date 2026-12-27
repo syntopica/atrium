@@ -2,7 +2,7 @@
 
 A computer with a local Atrium index can send selected pages and redacted synthesis records to this service. Hosted sessions search that copy and can propose memories. The computers continue working offline. The server administrator can read every stored page and record. Choose a host whose administrators you trust with that material.
 
-**Validation scope.** Repository tests cover synthetic data, request limits, key checks, sync, review and recovery. A separate macOS trial used Homebrew Apache 2.4.72 on loopback, a temporary self-signed certificate trusted by the test client and a words-only server on a Unix socket. With local paths and an ephemeral port, the virtual host below passed its syntax check. HTTPS requests to `/mcp` returned 401 without a key, 405 for authenticated GET and 200 with all four tools for authenticated `tools/list`. The challenge file returned 200 and an unrelated path returned 403. The trial used one OS account. Linux account separation, systemd startup and reboot, public certificate renewal, external connectors and real memory transfers remain untested.
+**Validation scope.** Repository tests cover synthetic data, request limits, key checks, sync, review and recovery. A separate macOS trial used Homebrew Apache 2.4.72 on loopback, a temporary self-signed certificate trusted by the test client and a words-only server on a Unix socket. With local paths and an ephemeral port, the virtual host below passed its syntax check. HTTPS requests to `/mcp` returned 401 without a key, 405 for authenticated GET and 200 with every tool for authenticated `tools/list`. The challenge file returned 200 and an unrelated path returned 403. The trial used one OS account. Linux account separation, systemd startup and reboot, public certificate renewal, external connectors and real memory transfers remain untested.
 
 ## Prepare a dedicated account
 
@@ -158,7 +158,7 @@ atrium server key add editor --allow read --allow remember --data /srv/atrium/da
 codex mcp add atrium-hosted --url https://memory.example.com/mcp --bearer-token-env-var ATRIUM_SERVER_KEY
 ```
 
-Test with invented data first. Confirm the tools `context`, `search`, `recall` and `remember`. A newly saved statement appears as unreviewed in explicit search. It has no vector and stays out of automatic retrieval until reviewed. On the source computer, sync and inspect pending statements. Substitute a real record id from your own review list for `ID`.
+Test with invented data first. Confirm the tools `context`, `search`, `recall`, `file_context` and `remember`. A newly saved statement appears as unreviewed in explicit search. It has no vector and stays out of automatic retrieval until reviewed. On the source computer, sync and inspect pending statements. Substitute a real record id from your own review list for `ID`.
 
 ```sh
 atrium sync

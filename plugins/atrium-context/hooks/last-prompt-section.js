@@ -4,6 +4,7 @@ import { outcomeLine } from './outcome-line.js'
 import { relativeAge } from './relative-age.js'
 
 const SERVED_BY = {
+  hosted: 'Answered by the memory server',
   service: 'Answered by the background service',
   service_timeout: 'The background service did not answer in time',
   in_process: 'Searched without the background service (slow path)',

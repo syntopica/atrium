@@ -1,0 +1,52 @@
+"""A context answer from the memory server, in the local contract's shape."""
+
+from pathlib import Path
+from typing import Any
+
+from atrium.context.context_response import context_response
+from atrium.context.routine_warnings import ROUTINE_WARNINGS
+from atrium.hosted.call_hosted_tool import call_hosted_tool
+from atrium.hosted.hosted_connection import hosted_connection
+from atrium.recall.project_workspace import project_workspace
+from atrium.sync.sync_error import SyncError
+
+
+def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request envelope
+    query: str, project: Path | None, limit: int, max_chars: int, lane: str, state: Path
+) -> dict[str, Any] | None:
+    """Ask the server; ``None`` when this computer has none or the server cannot say.
+
+    Raises:
+        SyncError: a server is configured and gave no usable answer.
+    """
+    # The server has no substring lane, and its limits are lower than the local ones.
+    if lane == "substring" or limit > 20 or max_chars > 40000:  # noqa: PLR2004
+        return None
+    connection = hosted_connection(state)
+    if connection is None:
+        return None
+    workspace = project_workspace(project) if project is not None else None
+    if project is not None and workspace is None:
+        return None  # the local path explains the refusal
+    arguments: dict[str, Any] = {
+        "query": query[:4000],  # the longest question the server takes
+        "limit": limit,
+        "max_chars": max_chars,
+        "lane": lane,
+    }
+    if workspace is not None:
+        arguments["project"] = workspace
+    # The prompt hooks ask the dense lane and wait 10 s in all, local fallback included.
+    timeout = 5.0 if lane == "dense" else 20.0
+    answer = call_hosted_tool(connection, "context", arguments, timeout)
+    if not isinstance(answer, dict) or not isinstance(answer.get("evidence"), list):
+        raise SyncError("the server's context answer has another shape")
+    response = context_response(query, project, workspace, limit, max_chars, lane, state)
+    # How fresh this computer's own index is says nothing about the server's.
+    own = [w for w in response["warnings"] if not w.startswith("refresh_")]
+    response.update(answer)
+    response["freshness"] = {"status": "hosted", "last_refresh": None, "source": None}
+    response["warnings"] = [*own, *answer["warnings"]]
+    response["degraded"] = any(w not in ROUTINE_WARNINGS for w in response["warnings"])
+    response["text_chars"] = sum(len(item["text"]) for item in answer["evidence"])
+    return response

@@ -63,6 +63,11 @@ _EDGES = (
     r"\u000a",
     "\x1b[32m",
     r"\x1b[1;32m",
+    "set",
+    "token in new shell: set",
+    r"line\nset",
+    "(present",
+    "url&4s",
     "_",
 )
 

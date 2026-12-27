@@ -3,6 +3,7 @@
 from load_test_sql import load_test_sql
 
 from atrium.record import Record
+from atrium.retrieve import selective_expression as module
 from atrium.retrieve.selective_expression import selective_expression
 from atrium.store.open_store import open_store
 from atrium.store.write_conversation import write_conversation
@@ -33,10 +34,19 @@ def _corpus(tmp_path, count):
     return connection
 
 
-def test_a_term_the_corpus_repeats_is_dropped(tmp_path):
+def test_a_term_the_corpus_repeats_is_dropped(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "_ALWAYS_ASKED", 100)
     connection = _corpus(tmp_path, 200)
     total = connection.execute(load_test_sql("count_records")).fetchone()[0]
     assert selective_expression(connection, "words", "the vault", total) == '"vault"'
+
+
+def test_a_small_index_keeps_a_term_that_is_cheap_to_rank(tmp_path):
+    """One percent of a small index is a handful of records: cutting there drops
+    the words that name the answer and saves no time."""
+    connection = _corpus(tmp_path, 200)
+    total = connection.execute(load_test_sql("count_records")).fetchone()[0]
+    assert selective_expression(connection, "words", "the vault", total) == '"the" OR "vault"'
 
 
 def test_all_terms_survive_when_all_of_them_are_common(tmp_path):

@@ -3,13 +3,24 @@
 import pytest
 
 from atrium.ingest.join_output_parts import join_output_parts
+from atrium.server.valid_record import valid_record
 from atrium.sync.redact_output import redact_output
+from atrium.sync.sent_record import sent_record
 
 
 def test_one_string_of_facts_is_one_fact() -> None:
     output = {"title": "T", "facts": "one fact", "open_ends": "one end"}
     assert join_output_parts(output) == "T\none fact\none end"
-    assert redact_output(output) == output
+    assert redact_output(output) == {"title": "T", "facts": ["one fact"], "open_ends": ["one end"]}
+
+
+def test_facts_written_as_text_reach_the_server_as_a_list() -> None:
+    output = {"title": "T", "summary": "S", "facts": '["one", "two"]', "open_ends": None}
+    record = {"conversation_id": "c", "episode_id": "e", "job_key": "a" * 32, "output": output}
+    sent = sent_record("a" * 32, record, None)
+    assert sent is not None
+    assert sent.record["output"] == {**output, "facts": ["one", "two"]}
+    assert valid_record(sent)
 
 
 @pytest.mark.parametrize(

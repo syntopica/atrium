@@ -7,6 +7,7 @@ from atrium.ingest.output_part_names import OUTPUT_PART_NAMES
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.sync.has_output_shape import has_output_shape
 from atrium.sync.redact_strings import redact_strings
+from atrium.synthesize.output_items import output_items
 
 
 def redact_output(output: dict[str, Any]) -> dict[str, Any] | None:
@@ -25,6 +26,12 @@ def redact_output(output: dict[str, Any]) -> dict[str, Any] | None:
     output = {name: output[name] for name in OUTPUT_PART_NAMES if name in output}
     if not has_output_shape(output):
         return None
+    # Older writers stored a list as one string; the server takes only lists.
+    output |= {
+        name: output_items(output[name])
+        for name in ("facts", "open_ends")
+        if isinstance(output.get(name), str)
+    }
     raw = join_output_parts(output)
     local = redact_sensitive_text(raw)
     sent = redact_strings(output)

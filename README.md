@@ -313,14 +313,15 @@ which say whether a slow answer was a stalled service or a cold scan. A recent r
 of an event that happened today, and an old operational note cannot establish a
 current delivery, deployment or payment outcome.
 
-`atrium context`, `atrium recall` and `atrium file-context` can ask a
+`atrium context`, `atrium search`, `atrium recall` and `atrium file-context` can ask a
 [memory server](docs/server.md) instead of this computer. Write
 `~/.config/atrium/hosted.json` with `{"url": "https://memory.example.com",
 "headers_command": "~/bin/print-headers"}`; the command prints
 `{"Authorization": "Bearer <key>"}` for a key that may read. When the server gives
 no usable answer, this computer's own index answers with the warning
-`hosted_unavailable`. A larger request than the server takes, the `substring` lane and
-an instance chosen with `ATRIUM_STATE` always stay on this computer.
+`hosted_unavailable`. The server warns `hosted_sync_stale` when no computer has synced
+for three hours. A larger request than the server takes, the `substring` lane, a `search`
+of one lane and an instance chosen with `ATRIUM_STATE` always stay on this computer.
 
 The MCP process keeps its embedder resident. Prefer it for repeated agent calls;
 use structured CLI output when MCP is unavailable. The original terminal `search`

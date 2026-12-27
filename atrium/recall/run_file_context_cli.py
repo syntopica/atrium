@@ -33,6 +33,9 @@ def run_file_context_cli(index: Path, path: Path, limit: int) -> int:
         except SyncError as error:
             print(f"atrium: answering from this computer: {error}", file=sys.stderr)
         if found is None:
+            if not index.exists():
+                print(f"no index at {index}; run `atrium ingest` first", file=sys.stderr)
+                return 1
             connection = open_admitted_store(index)
             try:
                 found = rendered_file_episodes(connection, workspace, phrase, limit)

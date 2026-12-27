@@ -37,6 +37,7 @@ def run_recall(index: Path, cwd: Path, limit: int, archive: Path, stamp: Path) -
         hits = hosted_recent_episodes(index.parent, project, limit)
     except SyncError as error:
         print(f"# atrium recall warning: answering from this computer -- {error}")
+    hosted = hits is not None
     if hits is None:
         if not index.exists():
             print(f"no index at {index}; run `atrium ingest` first", file=sys.stderr)
@@ -49,8 +50,8 @@ def run_recall(index: Path, cwd: Path, limit: int, archive: Path, stamp: Path) -
     stale = [
         finding
         for finding in (
-            archive_freshness(archive),
-            refresh_health(stamp),
+            # How fresh this computer's own index is says nothing about the server's.
+            *([] if hosted else [archive_freshness(archive), refresh_health(stamp)]),
             writer_freeze(freeze_sentinel_path()),
         )
         if finding.severity != "ok"

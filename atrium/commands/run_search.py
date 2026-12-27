@@ -1,12 +1,15 @@
 """The `search` handler of the atrium CLI."""
 
+import sys
 from pathlib import Path
 
 from atrium.commands.search_field import search_field
+from atrium.hosted.hosted_search_hits import hosted_search_hits
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.store.open_admitted_store import open_admitted_store
 from atrium.store.read_record_hosts import read_record_hosts
 from atrium.store.read_snapshot import read_snapshot
+from atrium.sync.sync_error import SyncError
 
 
 def run_search(index: Path, query: str, limit: int, lane: str, project: Path | None = None) -> int:
@@ -20,12 +23,23 @@ def run_search(index: Path, query: str, limit: int, lane: str, project: Path | N
         if workspace is None:
             print(f"  {project} is in no repository, so it names no project to search")
             return 1
-    connection = open_admitted_store(index)
+    found = None
     exhausted: set[str] = set()
-    with read_snapshot(connection):
-        hits = search(connection, query, limit, lane, workspace=workspace, exhausted=exhausted)
-        hosts = read_record_hosts(connection, (hit.record_id for hit in hits))
-    connection.close()
+    if lane == "auto":  # the only lane the server's search has
+        try:
+            found = hosted_search_hits(index.parent, query, limit, workspace)
+        except SyncError as error:
+            print(f"  answering from this computer: {error}")
+    if found is None:
+        if not index.exists():
+            print(f"no index at {index}; run `atrium ingest` first", file=sys.stderr)
+            return 1
+        connection = open_admitted_store(index)
+        with read_snapshot(connection):
+            hits = search(connection, query, limit, lane, workspace=workspace, exhausted=exhausted)
+            found = hits, read_record_hosts(connection, (hit.record_id for hit in hits))
+        connection.close()
+    hits, hosts = found
     if exhausted:
         # "No matches" and "ran out of time" are the same empty list, and only
         # one of them means the index does not hold this (raised by review).

@@ -11,6 +11,7 @@ from fake_models import install_fake_models
 from server_memory import PROJECT, send
 
 from atrium.commands.run_recall import run_recall
+from atrium.commands.run_search import run_search
 from atrium.context import run_context_cli as module
 from atrium.recall.run_file_context_cli import run_file_context_cli
 from atrium.state.state_directory import state_directory
@@ -138,6 +139,7 @@ def test_recall_lists_the_servers_episodes_without_a_local_index(server, state, 
     printed = capsys.readouterr().out
     assert "2026-10-01" in printed
     assert "answering from this computer" not in printed
+    assert "memory may be stale" not in printed
 
 
 def test_recall_falls_back_to_the_local_index(state, project, capsys):
@@ -147,6 +149,25 @@ def test_recall_falls_back_to_the_local_index(state, project, capsys):
     open_store(index).close()
     assert run_recall(index, project, 12, state / "archive", state / "last-refresh") == 0
     assert "answering from this computer" in capsys.readouterr().out
+
+
+def test_search_comes_from_the_server_then_from_this_computer(server, state, project, capsys):
+    choose(server.url, server.key)
+    index = state / "index.sqlite3"
+    assert run_search(index, QUESTION, 3, "auto", project) == 0
+    printed = capsys.readouterr().out
+    assert "beta" in printed
+    assert "answering from this computer" not in printed
+
+    choose("http://127.0.0.1:1")
+    assert run_search(index, QUESTION, 3, "auto", project) == 1
+    assert run_file_context_cli(index, project / "src" / "cache.py", 3) == 1
+    open_store(index).close()
+    capsys.readouterr()
+    assert run_search(index, QUESTION, 3, "auto", project) == 0
+    printed = capsys.readouterr().out
+    assert "answering from this computer" in printed
+    assert "no matches" in printed
 
 
 def test_file_context_comes_from_the_server_then_from_this_computer(server, state, project, capsys):

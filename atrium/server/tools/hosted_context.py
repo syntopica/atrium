@@ -11,6 +11,7 @@ from atrium.context.context_from_index import context_from_index
 from atrium.serve.live_dense_generation import live_dense_generation
 from atrium.server.engine import Engine
 from atrium.server.hosted_context_response import hosted_context_response
+from atrium.server.sync_warnings import sync_warnings
 from atrium.server.tools.access_note import access_note
 from atrium.server.tools.calling_key import calling_key
 from atrium.server.tools.check_limit import check_limit
@@ -66,7 +67,7 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
                     dense_matrix=matrix,
                     reranker=engine.reranker,
                 )
-            response["warnings"].extend(warnings)
+            response["warnings"].extend([*warnings, *sync_warnings(data)])
             answer = hosted_context_response(response)
         except Exception as error:
             raise tool_failure(ctx, "the context request failed", error) from None

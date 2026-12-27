@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-5a493766-ffeb-432d-b3db-50fe44c9efff",
+  "title": "Stop a hub note's links from filling the evidence slots and pushing out scored conversations",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-27",
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-27: merge_by_score places all the links of a scored note right after it. On one labeled question a hub page and its links took the 8 slots and the scored conversation that answers it was left out, on a local index and on a hosted one."
+  ],
+  "done_when": [
+    "A ranking comparison on labeled questions that were not used to find this shows no lost answers and the hub case answered."
+  ]
+}

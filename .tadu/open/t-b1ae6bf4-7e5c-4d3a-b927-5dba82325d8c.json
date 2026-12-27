@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-b1ae6bf4-7e5c-4d3a-b927-5dba82325d8c",
+  "title": "Let two hosted questions run at once instead of one after the other",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-27",
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-27: the context tool holds the engine lock for the whole question, so the second of two simultaneous questions waits for the first (about 4 s each with a 3 s reranking budget on 4 cores)."
+  ],
+  "done_when": [
+    "Two questions at once finish under 8 s at the 95th percentile on the hosted server with the answers of one at a time, or the measurements show that sharing the cores is not faster."
+  ]
+}

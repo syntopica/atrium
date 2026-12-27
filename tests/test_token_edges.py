@@ -37,6 +37,18 @@ _SAMPLES = (
     "pypi-" + "AgEIcHlwaS5vcmc" + _ALNUM[:60],
     "PMAK" + "-" + _HEX[:24] + "-" + _HEX[:34],
     "12345678" + ":AA" + _ALNUM[:33],
+    "cf" + "ut_" + _ALNUM[:50],
+    "re" + "_" + _ALNUM[:8] + "_" + _ALNUM[8:32],
+    "sb" + "p_" + _HEX[:40],
+    "sb" + "_secret_" + _ALNUM[:31],
+    "GOC" + "SPX-" + _ALNUM[:28],
+    "ya" + "29." + _ALNUM[:60],
+    "1/" + "/0" + _ALNUM[:40],
+    "A" + "Q." + _ALNUM[:50],
+    "wh" + "sec_" + _ALNUM[:32],
+    "fc" + "-" + _HEX[:32],
+    "MT" + _ALNUM[:24] + "." + _ALNUM[:6] + "." + _ALNUM[:38],
+    "hooks.slack" + ".com/services/T0" + _ALNUM[:8] + "/B0" + _ALNUM[:8] + "/" + _ALNUM[:24],
 )
 
 _EDGES = (

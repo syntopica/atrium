@@ -27,7 +27,7 @@ VENDOR_TOKEN_PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]
         "[REDACTED:token]",
     ),
     # gcp-api-key
-    (re.compile(rf"A{TOKEN_LEFT_EDGE}Iza[\w-]{{35}}(?![A-Za-z0-9-])"), "[REDACTED:token]"),
+    (re.compile(rf"A{TOKEN_LEFT_EDGE}Iza[\w-]{{35}}"), "[REDACTED:token]"),
     # sendgrid-api-token
     (re.compile(rf"S{TOKEN_LEFT_EDGE}G\.[A-Za-z0-9=_\-.]{{66}}"), "[REDACTED:token]"),
     # perplexity-api-key
@@ -93,5 +93,42 @@ VENDOR_TOKEN_PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]
     (
         re.compile(rf"[0-9]{TOKEN_LEFT_EDGE}[0-9]{{4,15}}:AA[A-Za-z0-9_-]{{33}}{TOKEN_RIGHT_EDGE}"),
         "[REDACTED:token]",
+    ),
+    # cloudflare user, account, access and global tokens
+    (re.compile(rf"c{TOKEN_LEFT_EDGE}f(?:ut|at|k|ast)_[A-Za-z0-9]{{30,}}"), "[REDACTED:token]"),
+    # resend-api-key
+    (
+        re.compile(rf"r{TOKEN_LEFT_EDGE}e_[A-Za-z0-9]{{8}}_[A-Za-z0-9]{{24}}{TOKEN_RIGHT_EDGE}"),
+        "[REDACTED:token]",
+    ),
+    # supabase access token and secret key
+    (
+        re.compile(rf"s{TOKEN_LEFT_EDGE}b(?:p_[a-f0-9]{{40}}|_secret_[A-Za-z0-9_-]{{20,}})"),
+        "[REDACTED:token]",
+    ),
+    # google-oauth-client-secret: a page copied as text glues it to the word before
+    (re.compile(r"GOCSPX-[A-Za-z0-9_-]{20,}"), "[REDACTED:token]"),
+    # google oauth access and refresh tokens, and api keys of the AQ. form
+    (
+        re.compile(
+            rf"(?:y{TOKEN_LEFT_EDGE}a29\.[A-Za-z0-9_.-]{{30,}}|(?:1//0|A{TOKEN_LEFT_EDGE}Q\.)[A-Za-z0-9_-]{{30,}})"
+        ),
+        "[REDACTED:token]",
+    ),
+    # webhook signing secret (Stripe, Resend, Svix)
+    (re.compile(rf"w{TOKEN_LEFT_EDGE}hsec_[A-Za-z0-9+/=]{{20,}}"), "[REDACTED:token]"),
+    # firecrawl-api-key
+    (re.compile(rf"f{TOKEN_LEFT_EDGE}c-[a-f0-9]{{32}}{TOKEN_RIGHT_EDGE}"), "[REDACTED:token]"),
+    # discord-bot-token
+    (
+        re.compile(
+            rf"[MNO]{TOKEN_LEFT_EDGE}[A-Za-z0-9_-]{{23,27}}\.[A-Za-z0-9_-]{{6}}\.[A-Za-z0-9_-]{{27,40}}(?![A-Za-z0-9_-])"
+        ),
+        "[REDACTED:token]",
+    ),
+    # slack-webhook-url: the path is the secret
+    (
+        re.compile(r"(hooks\.slack\.com/services/)T[A-Za-z0-9]+/B[A-Za-z0-9]+/[A-Za-z0-9]{20,}"),
+        r"\1[REDACTED:token]",
     ),
 ]

@@ -26,7 +26,12 @@ def test_no_private_name_in_tracked_files() -> None:
     listed = subprocess.run(
         ["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True, check=True
     )
-    files = [name for name in listed.stdout.split("\0") if name and (root / name).exists()]
+    # Compressed pixels match short patterns by chance; test_png_has_no_text covers them.
+    files = [
+        name
+        for name in listed.stdout.split("\0")
+        if name and not name.lower().endswith(".png") and (root / name).exists()
+    ]
     assert files, "no tracked files to scan: the guard would pass vacuously"
     found = subprocess.run(
         ["rg", "-a", "-l", "-i", "-f", patterns, "--", *files],

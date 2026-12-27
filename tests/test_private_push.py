@@ -15,6 +15,8 @@ from hooks.private_names.check_push import check_push
         ("task.json", "clean", "hidden-123", "added lines"),
         ("task.json", "hidden-123", "clean", "messages"),
         ("hidden-123.json", "clean", "clean", "paths"),
+        ("shot.png", "clean", "hidden-123", ""),
+        ("hidden-123.png", "clean", "clean", "paths"),
         ("task.json", "clean", "clean", ""),
     ],
 )

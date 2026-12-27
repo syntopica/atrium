@@ -5,11 +5,15 @@ from collections.abc import Iterator
 
 
 def outgoing_text(revisions: list[str]) -> Iterator[tuple[str, str]]:
-    """Include intermediate commits and merge resolutions, independent of the checkout."""
+    """Include intermediate commits and merge resolutions, independent of the checkout.
+
+    PNG content is left out: a short pattern matches compressed pixels by chance.
+    Its path is still checked, and a test refuses text chunks in tracked images.
+    """
     log = ["git", "log", "--no-color", "--no-notes", "--diff-merges=first-parent", "--root"]
-    for area, flags in (
-        ("messages", ["--format=%B"]),
-        ("paths", ["--format=", "--name-only", "-z", "--diff-filter=ACMRT"]),
+    for area, flags, paths in (
+        ("messages", ["--format=%B"], []),
+        ("paths", ["--format=", "--name-only", "-z", "--diff-filter=ACMRT"], []),
         (
             "added lines",
             [
@@ -20,10 +24,16 @@ def outgoing_text(revisions: list[str]) -> Iterator[tuple[str, str]]:
                 "--unified=0",
                 "--find-renames=100%",
                 "--output-indicator-new=+",
+                # A pathspec would otherwise drop merged side branches from the walk.
+                "--full-history",
+                "--sparse",
             ],
+            [":(top,exclude,icase)*.png"],
         ),
     ):
-        result = subprocess.run([*log, *flags, *revisions, "--"], capture_output=True, check=True)
+        result = subprocess.run(
+            [*log, *flags, *revisions, "--", *paths], capture_output=True, check=True
+        )
         output = result.stdout.decode("utf-8", errors="replace")
         if area == "added lines":
             output = "\n".join(line[1:] for line in output.split("\n") if line.startswith("+"))

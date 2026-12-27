@@ -18,6 +18,7 @@ Select an instance or set ATRIUM_STATE explicitly for standalone use. An
 implicit fallback to ~/.atrium is refused before saving the statement.
 
 The JSON receipt names the local registry in `registry`.
-`searchable_now` is false when a refresh held the index;
-the statement is already kept and is indexed by the next refresh.
+`searchable_now` is false when a refresh held the index, or when this computer
+has none because a server answers; the statement is already kept and the next
+refresh carries it.
 """

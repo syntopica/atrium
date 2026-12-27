@@ -33,13 +33,19 @@ def remember(  # noqa: PLR0913 -- one statement, its scope, its targets and wher
 
     The registry write is the durable act and happens first; the index write
     is a convenience that the next refresh would do anyway. A target that is
-    not a synthesized episode in the index is refused before anything is
+    not a synthesized episode of this memory is refused before anything is
     written, because a supersession pointing at nothing marks nothing and
     tells the agent it corrected a record it did not.
+
+    A registry with records and no index belongs to a computer that asks a
+    server, or to one about to rebuild. The statement is kept and no index is
+    made: one holding a single statement would answer every other question
+    with nothing found.
     """
     output = remember_payload(payload)
     require_selected_registry(registry)
-    validate_supersede_targets(index, supersedes)
+    validate_supersede_targets(index, registry, supersedes)
+    indexed_here = index.exists() or not any((registry / "records").glob("*.json"))
     authored_at = datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     record = build_remembered_record(output, workspace, supersedes, authored_at)
     existed = has_record(registry, record["job_key"])
@@ -47,14 +53,15 @@ def remember(  # noqa: PLR0913 -- one statement, its scope, its targets and wher
     # is what the next ingest indexes, so it is what gets indexed now.
     stored = read_record_file(write_record(registry, record["job_key"], record))
     record = stored if stored is not None else record
+    record_id, searchable = None, False
     try:
-        with closing(open_store(index)) as connection:
-            record_id = index_remembered_record(connection, record, embedder)
-            searchable = True
+        if indexed_here:
+            with closing(open_store(index)) as connection:
+                record_id = index_remembered_record(connection, record, embedder)
+                searchable = True
     except sqlite3.OperationalError as error:
         if "locked" not in str(error):
             raise
-        record_id, searchable = None, False
     return {
         "record_id": record_id,
         "job_key": record["job_key"],

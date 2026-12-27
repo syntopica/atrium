@@ -26,6 +26,26 @@ def test_a_stored_project_name_wins_over_a_last_part(tmp_path):
         connection.close()
 
 
+@pytest.mark.parametrize(
+    ("given", "stored"),
+    [
+        ("/Users/ana/p/shop", "[HOME]/p/shop"),
+        ("/home/ana/p/shop/", "[HOME]/p/shop"),
+        ("~/p/shop", "[HOME]/p/shop"),
+        ("/home/ana/kept", "/home/ana/kept"),
+    ],
+)
+def test_a_full_path_names_the_project_of_that_folder(tmp_path, given, stored):
+    connection = open_store(tmp_path / "index.sqlite3")
+    try:
+        send(tmp_path, [exported("a", project="/home/ana/kept")])
+        assert resolve_project(connection, given) == stored
+        with pytest.raises(ValueError, match="no project"):
+            resolve_project(connection, "/Users/ana")
+    finally:
+        connection.close()
+
+
 def test_the_source_cannot_bring_a_hosted_record_that_does_not_match_its_id(tmp_path):
     record = build_remembered_record(
         {"title": "T", "summary": "S", "facts": [], "open_ends": []},

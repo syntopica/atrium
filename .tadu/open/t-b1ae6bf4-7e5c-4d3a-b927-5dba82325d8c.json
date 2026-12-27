@@ -10,7 +10,8 @@
   "created": "2026-12-27",
   "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
   "notes": [
-    "2026-12-27: the context tool holds the engine lock for the whole question, so the second of two simultaneous questions waits for the first (about 4 s each with a 3 s reranking budget on 4 cores)."
+    "2026-12-27: the context tool holds the engine lock for the whole question, so the second of two simultaneous questions waits for the first (about 4 s each with a 3 s reranking budget on 4 cores).",
+    "2026-12-27, release 51b08a1, 173 evaluation questions sent from another computer: one at a time the 95th percentile is 6.6 to 6.8 s, two at once 11.5 to 12.6 s; on an idle server one at a time is 3.9 s. The answers found are the same total as the local index (73 of 173)."
   ],
   "done_when": [
     "Two questions at once finish under 8 s at the 95th percentile on the hosted server with the answers of one at a time, or the measurements show that sharing the cores is not faster."

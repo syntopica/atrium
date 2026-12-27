@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-81c48239-595b-4f2f-b52d-44b8a5ee4cff",
+  "title": "Redact a password glued to a database client's -p before a record leaves",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-27",
+  "notes": [
+    "2026-12-27: scribe now replaces the value in mysql -pVALUE, mysqldump -pVALUE and sshpass -p VALUE at capture; atrium/session/redact_credential_flags.py has no such rule. A scan of 155,710 stored summaries found no real value in that shape, so new captures are already covered and this is a second line."
+  ],
+  "done_when": [
+    "redact_sensitive_text replaces those values with the same marker, ports and references stay, and a test covers them."
+  ]
+}

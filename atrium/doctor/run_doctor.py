@@ -11,6 +11,7 @@ from atrium.doctor.finding import Finding
 from atrium.doctor.fts_consistency import fts_consistency
 from atrium.doctor.index_coverage import index_coverage
 from atrium.doctor.instance_resolution import instance_resolution
+from atrium.doctor.memory_server_health import memory_server_health
 from atrium.doctor.pages_pull_health import pages_pull_health
 from atrium.doctor.pipeline_health import pipeline_health
 from atrium.doctor.prompt_retrieval_health import prompt_retrieval_health
@@ -51,7 +52,13 @@ def run_doctor(
         # Right after the refresh: a freeze is the usual reason it stopped.
         writer_freeze(freeze_sentinel_path()),
     ]
+    server = memory_server_health(index.parent)
+    if server is not None:
+        findings.append(server)
     if not index.exists():
+        # A computer that asks a server keeps no index on purpose.
+        if server is not None:
+            return findings
         findings.append(
             Finding(
                 "index",

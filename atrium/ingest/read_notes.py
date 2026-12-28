@@ -30,15 +30,12 @@ def read_notes(
     A file its own repository ignores is not read at all: a notes tree already
     declares what counts as content, and honouring that is what keeps two
     machines indexing the same set. ``exclude`` remains for trees that are not
-    repositories, and for raw subtrees a repository does track.
+    repositories, and for raw subtrees a repository does track. A repository
+    Git cannot answer for is refused: reading it would index what it ignores.
     """
     skipped = {"node_modules", *exclude}
     visible = git_visible_paths(root)
-    if (
-        visible is None
-        and excluded_roots
-        and any((folder / ".git").exists() for folder in (root, *root.parents))
-    ):
+    if visible is None and any((folder / ".git").exists() for folder in (root, *root.parents)):
         raise ValueError(f"Git visibility unavailable for {root}")
     seen: set[str] = set()
     for path in sorted(root.rglob("*.md")):

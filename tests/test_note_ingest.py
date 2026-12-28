@@ -76,8 +76,8 @@ def test_an_unbroken_oversized_paragraph_is_still_bounded():
 
 
 def test_read_notes_skips_hidden_directories_and_non_markdown(tmp_path):
-    (tmp_path / ".git").mkdir()
-    (tmp_path / ".git" / "config.md").write_text("hidden")
+    (tmp_path / ".hidden").mkdir()
+    (tmp_path / ".hidden" / "config.md").write_text("hidden")
     (tmp_path / "binary.pdf").write_bytes(b"%PDF")
     (tmp_path / "real.md").write_text("# Real\n\ncontent")
     notes = list(read_notes(tmp_path))

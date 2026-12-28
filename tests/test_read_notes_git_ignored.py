@@ -1,6 +1,8 @@
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from atrium.ingest.read_notes import read_notes
 
 
@@ -40,3 +42,13 @@ def test_exclude_still_applies_inside_a_repository(tmp_path: Path) -> None:
 
     paths = {note["path"] for note in read_notes(tmp_path, exclude=("sources",))}
     assert paths == {"keep.md"}
+
+
+def test_a_repository_git_cannot_answer_for_is_not_read(tmp_path: Path, monkeypatch) -> None:
+    _git(tmp_path, "init", "-q")
+    (tmp_path / ".gitignore").write_text("secret.md\n")
+    (tmp_path / "secret.md").write_text("# ignored")
+    monkeypatch.setenv("PATH", "")
+
+    with pytest.raises(ValueError, match="Git visibility unavailable"):
+        list(read_notes(tmp_path))

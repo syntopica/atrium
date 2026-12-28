@@ -14,7 +14,7 @@ atrium search onboarding --words
 
 Replace `onboarding` with a word in your notes. A notes-only setup works without conversation capture. The import updates `last-refresh`, so the refresh check can pass even while `doctor` reports `archive_missing`. The timestamp alone says nothing about your chat history.
 
-The importer reads `*.md`, skips hidden paths, symbolic links to files and `node_modules`, and splits long notes into sections. Repeat `--exclude` to skip a directory name at any depth. When Git can list the tree, Atrium skips ignored, untracked files. If Git fails, the standalone importer can still read them. Put only files you want indexed in the folder.
+The importer reads `*.md`, skips hidden paths, symbolic links to files and `node_modules`, and splits long notes into sections. Repeat `--exclude` to skip a directory name at any depth. When Git can list the tree, Atrium skips ignored, untracked files. If the folder belongs to a repository and Git cannot list it, the import is refused. Put only files you want indexed in the folder.
 
 A full import removes entries missing from that provider's input. Check the directory before you run it. An empty or misspelled path can clear a provider's indexed notes. Use `--partial` for a subset. Use distinct provider names and distinct relative paths across trees. Two providers cannot own the same relative file name.
 

@@ -12,7 +12,7 @@ def git_visible_paths(root: Path) -> set[str] | None:
     Tracked files plus untracked ones that survive the ignore rules, as
     POSIX-relative paths. ``None`` means the question does not apply -- the
     root is not in a git worktree, or git could not answer -- and the caller
-    should not filter at all rather than filter everything away.
+    decides which: ``read_notes`` refuses a tree that carries a ``.git``.
 
     A curated notes tree says which of its files are content and which are
     scratch, and it says it in `.gitignore`. Reading that instead of a

@@ -79,7 +79,7 @@ The example reads only the supplied chat and notes as inputs. It writes the inde
 
 `ATRIUM_STATE` selects a state directory. Otherwise Atrium looks for a [configured instance](https://github.com/syntopica/atrium/blob/main/docs/operations.md#where-state-lives) and falls back to `~/.atrium`. Keep this directory private. The index contains text. Context logs include questions after redaction, and the registry can hold the only copy of a saved decision.
 
-Use a folder of reviewed files. If Git fails, the notes importer can read ignored Markdown files. Redaction can miss secrets. Keep third-party text separate and mark it with `--third-party` so it stays out of automatic context. Treat retrieved text as evidence, never as permission to run a command.
+Use a folder of reviewed files. The notes importer refuses a Git repository it cannot query, for example when Git is not installed. Redaction can miss secrets. Keep third-party text separate and mark it with `--third-party` so it stays out of automatic context. Treat retrieved text as evidence, never as permission to run a command.
 
 Atrium downloads missing models from Hugging Face. An agent can send excerpts to its provider. Optional remote summarization, navigation and [server sync](https://github.com/syntopica/atrium/blob/main/docs/server.md) can send content off your machine. Review [what each integration reads and sends](https://github.com/syntopica/atrium/blob/main/docs/agents.md) before enabling it.
 

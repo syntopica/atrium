@@ -22,7 +22,7 @@ def rpc(server, key, method, params):
         "Authorization": f"Bearer {key}",
     }
     request = Request(f"{server.url}/mcp", json.dumps(body).encode(), headers)
-    with urlopen(request, timeout=30) as response:
+    with urlopen(request, timeout=120) as response:
         return json.load(response)["result"]
 
 

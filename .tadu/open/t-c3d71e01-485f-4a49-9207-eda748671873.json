@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-c3d71e01-485f-4a49-9207-eda748671873",
+  "title": "Make the hourly refresh respect the selected conversation sources",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The hourly `atrium-refresh` exports every client even when the user selected some sources. This is a privacy matter: it copies conversations the user did not choose.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

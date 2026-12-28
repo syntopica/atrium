@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-dffbd64c-ba5d-450c-ae05-ac9efa0f83f4",
+  "title": "Run the README example in CI",
+  "state": "pending",
+  "category": "general",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The published example has no automated check.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

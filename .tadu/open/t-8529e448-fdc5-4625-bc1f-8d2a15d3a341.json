@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-8529e448-fdc5-4625-bc1f-8d2a15d3a341",
+  "title": "Keep notes when a configured notes directory is missing",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "A missing notes root exits 0 and removes that provider's notes from the index.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-be352101-8eba-40d6-aabd-4f6a3bd3538a",
+  "title": "Name the real default producer in the synthesize help",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "`add_synthesize_parser.py` names the wrong default producer.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

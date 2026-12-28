@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-8e014d3a-f353-4d04-80c9-c2ff6d1f95a5",
+  "title": "Make doctor pass on a fresh machine without a default instance",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Doctor fails when no default instance exists, before the user has done anything wrong.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

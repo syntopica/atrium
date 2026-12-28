@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-48bf8fab-6bde-4176-9dfd-bd0248e031d7",
+  "title": "Exclude ignored notes when Git is unavailable",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Without Git, `git_visible_paths.py` returns None and ignored notes are indexed.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

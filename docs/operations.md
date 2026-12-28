@@ -61,6 +61,26 @@ Keep state out of version control. Rebuild `index.sqlite3` on each machine inste
 
 Preserve the synthesis registry, saved statements, workspace aliases and decision files when you rebuild. Deleting the entire state directory can lose information that exists nowhere else.
 
+## Check recovery without the original indexes
+
+Run the [recovery drill](../tests/test_memory_recovery.py) from a checkout with the server and test dependencies installed.
+
+```sh
+uv run --no-sync pytest -q tests/test_memory_recovery.py tests/test_hosted_durability.py tests/test_server_rebuild.py
+```
+
+The drill uses invented data, a loopback server and temporary directories. It records file sizes and SHA-256 digests before copying the inputs, removes the original directories and rebuilds both indexes. It compares records, revisions, workspace mapping, supersessions, review outcomes and delivery progress. Three hosted statements have reached the source. A fourth must still be waiting on the server. Separate tests interrupt the receipt before it reaches the server and after the server records it but before the reply arrives.
+
+The drill checks every inventoried file by leaving it out once. It also removes a single withdrawal while keeping the earlier acceptance. SQLite can still return the expected rows until the next import, when the withdrawn statement becomes visible again. A mismatch names the affected file without printing its contents. A separate sync from the recovered source to an empty server verifies that the pending statement cannot return from that source alone.
+
+For an actual recovery, keep the restored copy offline until you have checked it against an independent inventory from the same backup.
+
+- Preserve the verified archive generation, original page trees and their trust settings, every synthesis record including saved statements and unserved variants, the active recipe and workspace aliases. Include the forget and review ledgers, erasure marks and sync holdbacks. Resolve the configured paths on the source machine. Some files can live outside the state directory.
+- Preserve the private server backup separately, including its registry, pages, decisions, identity, hosted order and receipts. Check the source cursor against the matching server and the actual records received. A receipt alone cannot recover a statement. If the server is lost before delivery, the only copy may be lost with it.
+- Stop on missing or changed inputs, a pending erasure, a damaged record, a changed decision or an unexplained delivery gap. Reconcile against current deletion decisions before serving or syncing an older backup. Never restore erased content to fill a gap.
+
+The drill verifies the synthetic copies only. It does not validate live backups, credentials, capture, or model availability. Follow the [server recovery procedure](server.md) for a restored or replacement server. A new server needs fresh keys and a source-first sync.
+
 ## Use configured Brain pages
 
 For a managed layout, create a [Syntopica](https://github.com/syntopica/syntopica) instance with the Brain and Atrium components. The Atrium component supplies a checkout. Install the CLI separately if you want it on your path. Work from the data directory. The hub layout places the checkout at `engines/atrium`. If you have one notes folder called `pages`, you can run the checkout directly instead of installing the CLI globally. Choose the interpreter explicitly because uv can pick a different Python when you run it from a parent directory.

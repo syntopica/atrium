@@ -1,6 +1,7 @@
 """Build the atrium parser: one flat registration per subcommand, in help order."""
 
 import argparse
+from importlib.metadata import version
 from pathlib import Path
 
 from atrium.cli_parser.add_compact_parser import add_compact_parser
@@ -42,6 +43,7 @@ def build_parser(
 ) -> argparse.ArgumentParser:
     """Build the parser every adapter shares; paths are resolved by the caller."""
     parser = argparse.ArgumentParser(prog="atrium", description=description)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {version('atrium')}")
     parser.add_argument("--index", type=Path, default=state / "index.sqlite3")
     subcommands = parser.add_subparsers(dest="command", required=True)
     add_ingest_parser(subcommands)

@@ -33,6 +33,8 @@ def read_notes(
     repositories, and for raw subtrees a repository does track. A repository
     Git cannot answer for is refused: reading it would index what it ignores.
     """
+    if not root.is_dir():
+        raise ValueError(f"{root} is not a directory")
     skipped = {"node_modules", *exclude}
     visible = git_visible_paths(root)
     if visible is None and any((folder / ".git").exists() for folder in (root, *root.parents)):

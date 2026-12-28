@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from fake_engine_python import fake_engine_python
 
 from atrium.doctor.pipeline_health import pipeline_health
 
@@ -15,6 +16,7 @@ def _refresh(tmp_path, failing):
     script = tmp_path / "engine/bin/atrium-refresh"
     script.parent.mkdir(parents=True, exist_ok=True)
     script.write_bytes((Path(__file__).parents[1] / "bin/atrium-refresh").read_bytes())
+    fake_engine_python(tmp_path / "engine")
     cli = tmp_path / "engine/.venv/bin/atrium"
     cli.parent.mkdir(parents=True, exist_ok=True)
     cli.write_text(

@@ -19,10 +19,10 @@ export SYNTOPICA_DATA
 here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 atrium="$here/.venv/bin/atrium"
 scribe="${SCRIBE_CHECKOUT:-$SYNTOPICA_DATA/engines/scribe}"
-# shortcut: the schema defaults for conversations.path and atrium.path, read
-# the configuration instead when an instance moves either.
-archive="$SYNTOPICA_DATA/conversations/archive.jsonl"
-state="$SYNTOPICA_DATA/atrium"
+# The instance configuration may move either one; ask what the CLI itself reads.
+paths=$("$here/.venv/bin/python" -m atrium.state.print_refresh_paths)
+archive=$(printf '%s\n' "$paths" | sed -n 1p)
+state=$(printf '%s\n' "$paths" | sed -n 2p)
 slice="$state/slice.jsonl"
 stamp="$state/last-refresh"
 # Optional: keep the import's full-archive backup out of the synced tree.

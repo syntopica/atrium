@@ -5,6 +5,7 @@ import subprocess
 import unicodedata
 
 import pytest
+from fake_engine_python import fake_engine_python
 
 from atrium.cli import main
 from atrium.ingest.read_notes import read_notes
@@ -171,8 +172,9 @@ def test_scheduled_refresh_uses_the_real_pages_command_with_stubbed_external_sta
     script = tmp_path / "engine/bin/atrium-refresh"
     script.parent.mkdir(parents=True)
     shutil.copyfile(Path(__file__).parents[1] / "bin/atrium-refresh", script)
+    fake_engine_python(tmp_path / "engine")
     cli = tmp_path / "engine/.venv/bin/atrium"
-    cli.parent.mkdir(parents=True)
+    cli.parent.mkdir(parents=True, exist_ok=True)
     cli.write_text(
         "#!/bin/sh\n"
         'if [ "$1" = ingest-pages ]; then\n'

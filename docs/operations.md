@@ -89,7 +89,7 @@ The command records pull failures in `<state>/pull-refusals.json`, keyed by prov
 
 ## Schedule a refresh and keep backups separate
 
-Review [the refresh script](../bin/atrium-refresh) before scheduling it. It requires `SYNTOPICA_DATA`, the checkout's `.venv/bin/atrium` and Scribe under `engines/scribe` or `SCRIBE_CHECKOUT`. It assumes the default archive and state paths. Check these against your configuration before using the script with custom paths.
+Review [the refresh script](../bin/atrium-refresh) before scheduling it. It requires `SYNTOPICA_DATA`, the checkout's `.venv/bin/atrium` and Scribe under `engines/scribe` or `SCRIBE_CHECKOUT`. It reads the archive and state paths from the instance configuration, the same way the CLI does.
 
 The job exports every client Scribe supports unless the instance names some. To choose, list them in `.config/refresh-sources` under the data directory, separated by commas, spaces or new lines, for example `claude-code,codex`. Lines starting with `#` are comments. A file that names no client fails the pass without exporting. The list limits new exports only, so conversations already in the archive stay there.
 

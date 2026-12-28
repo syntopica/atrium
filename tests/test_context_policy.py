@@ -47,6 +47,9 @@ class TestContextPolicy:
         assert [row["record_id"] for row in read()] == [
             row["record_id"] for row in read(ContextPolicy())
         ]
+        protected = read(ContextPolicy(reserve_history=True))
+        assert [row["via"] for row in protected] == ["curated"] + ["link"] * 6 + ["history"]
+        assert protected[:7] == read()[:7]
         trial = read(ContextPolicy(diverse_links=True, link_chars=10))
         assert [row["via"] for row in trial][:3] == ["curated", "link", "history"]
         assert any((row["note_path"] or "").endswith("runbook.md") for row in trial)

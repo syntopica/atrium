@@ -6,6 +6,7 @@ from typing import Any
 
 from atrium.context.annotate_hosts import annotate_hosts
 from atrium.context.render_evidence import render_evidence
+from atrium.context.reserve_scored_history import reserve_scored_history
 from atrium.retrieve.hit import Hit
 
 
@@ -15,6 +16,7 @@ def select_evidence(
     connection: sqlite3.Connection | None = None,
     *,
     link_chars: int | None = None,
+    reservation_exclusions: set[str] | None = None,
 ) -> None:
     """Allocate a fair text share while respecting the total evidence count."""
     unique = []
@@ -32,7 +34,10 @@ def select_evidence(
         seen.add(identity)
         included_ids.add(hit.record_id)
         unique.append((hit, via, parent))
-    selected = unique[: min(response["limit"], response["max_chars"])]
+    limit = min(response["limit"], response["max_chars"])
+    if reservation_exclusions is not None:
+        unique = reserve_scored_history(unique, limit, reservation_exclusions)
+    selected = unique[:limit]
     remaining = response["max_chars"]
     for position, (hit, via, parent) in enumerate(selected):
         budget = remaining // (len(selected) - position)

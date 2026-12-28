@@ -7,7 +7,6 @@ from pathlib import Path
 from benchmarks.memory_compare.check_policies import check_policies
 from benchmarks.memory_compare.comparison_backends import COMPARISON_BACKENDS
 from benchmarks.memory_compare.policy_sources import policy_sources
-from benchmarks.memory_compare.trial_policies import TRIAL_POLICIES
 from benchmarks.memory_compare.verify_snapshot import verify_snapshot
 
 
@@ -31,7 +30,7 @@ def blind_inputs(directory: Path) -> tuple[dict, list[dict], dict]:
     questions = {row["id"]: row["question"] for row in frozen}
     if not questions or len(questions) != len(frozen):
         raise ValueError("invalid question set")
-    names = tuple(TRIAL_POLICIES) if trial else COMPARISON_BACKENDS
+    names = tuple(manifest["protocol"]["policies"]) if trial else COMPARISON_BACKENDS
     pending = {(qid, name) for qid in questions for name in names}
     calls = []
     for line in (directory / "results.jsonl").read_text().splitlines():

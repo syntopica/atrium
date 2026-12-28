@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 from atrium.context.annotate_retired import annotate_retired
 from atrium.context.annotate_superseded import annotate_superseded
 from atrium.context.context_deadline_error import ContextDeadlineError
+from atrium.context.context_policy import ContextPolicy
 from atrium.context.current_first import current_first
 from atrium.context.read_retirements import read_retirements
 from atrium.context.retired_mentions import retired_mentions
@@ -25,7 +26,7 @@ def select_current_evidence(  # noqa: PLR0913 -- link budget is independent of r
     retirement_cache: "RetirementCache | None",
     deadline: float | None,
     *,
-    link_chars: int | None = None,
+    policy: ContextPolicy,
 ) -> None:
     """Use one retirement snapshot for candidate ordering and annotations."""
     query = response["query"]
@@ -36,11 +37,13 @@ def select_current_evidence(  # noqa: PLR0913 -- link budget is independent of r
     )
     ContextDeadlineError.check(deadline)
     mentions = retired_mentions(candidates, retirements)
+    ordered, excluded = current_first(connection, candidates, mentions, query)
     select(
-        current_first(connection, candidates, mentions, query),
+        ordered,
         response,
         connection,
-        link_chars=link_chars,
+        link_chars=policy.link_chars,
+        reservation_exclusions=excluded if policy.reserve_history else None,
     )
     annotate_superseded(connection, response)
     annotate_retired(

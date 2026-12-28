@@ -71,6 +71,18 @@ class TestPolicyTrials:
             < result["controls"]["atrium_reranked"]["evidence_chars"]
         )
         assert result["passage"]["budget"]["blind/all"]["hits"] == 0
+        assert "reservation" in result["controls"]
+        from benchmarks.memory_compare.check_policies import check_policies
+
+        old = json.loads((output / "manifest.json").read_text())
+        policies = old["protocol"]["policies"]
+        del policies["reservation"]
+        for settings in policies.values():
+            del settings["reserve_history"]
+        check_policies(output, old)
+        policies["diversity"]["diverse_links"] = False
+        with pytest.raises(ValueError, match="policy settings changed"):
+            check_policies(output, old)
         (output / "controls.json").write_text("[]")
         with pytest.raises(ValueError, match="changed"):
             score_blind(output, marked, verify=True)

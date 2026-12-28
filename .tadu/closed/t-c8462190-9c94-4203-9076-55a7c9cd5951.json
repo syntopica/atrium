@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-c8462190-9c94-4203-9076-55a7c9cd5951",
+  "title": "Review overlapping dated assertions against original source revisions",
+  "state": "done",
+  "category": "retrieval",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Observation alone cannot settle validity or overlapping values. Check explicit scope, intervals and provenance offline."
+  ],
+  "closed": "2026-12-28",
+  "result": "Review overlapping dated assertions against original source revisions",
+  "evidence": [
+    "27 temporal tests cover duplicate citations, missing revisions, conflicts, UTC folds and expiry. Two Git decision pairs checked. See docs/evaluations/2026-12-28-temporal.md."
+  ]
+}

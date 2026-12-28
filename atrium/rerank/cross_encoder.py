@@ -64,11 +64,13 @@ class CrossEncoder:
         Checks ``deadline`` before each batch, so a slow machine costs at most
         one batch past it before the caller falls back to the fused order.
         """
+        if time.monotonic() >= deadline:
+            raise TimeoutError("rerank deadline passed")
         with onnx_errors():
             self._lazy_load()
             scores: list[float] = []
             for start in range(0, len(texts), _BATCH_SIZE):
-                if time.monotonic() > deadline:
+                if time.monotonic() >= deadline:
                     raise TimeoutError("rerank deadline passed")
                 prepared = getattr(self._prepared, "last", None)
                 if prepared is None or prepared[:2] != (deadline, query):

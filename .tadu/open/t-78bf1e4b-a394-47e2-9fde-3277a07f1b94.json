@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-78bf1e4b-a394-47e2-9fde-3277a07f1b94",
+  "title": "Calibrate abstention on reserved projects with incomplete reranking",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "test",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "On 28 real project questions the zero threshold suppressed nine of 21 complete answers, while all five negatives returned evidence after four scores. Freeze a disjoint calibration set with more near misses, measure risk versus coverage under multiple cutoffs and retain an explicit inconclusive state."
+  ]
+}

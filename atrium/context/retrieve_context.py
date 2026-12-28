@@ -142,7 +142,11 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
                 response["steps"].append(reranked)
             ContextDeadlineError.check(deadline)
             candidates = ordered_candidates(
-                history, notes, links, reranked, diverse=policy.diverse_links
+                history,
+                notes,
+                links,
+                reranked,
+                diverse=policy.diverse_links,
             )
             select_current_evidence(
                 connection,
@@ -150,7 +154,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
                 candidates,
                 retirement_cache,
                 deadline,
-                link_chars=policy.link_chars,
+                policy=policy,
             )
     except ContextDeadlineError:
         response["index_status"] = "unavailable"

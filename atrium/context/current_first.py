@@ -14,7 +14,7 @@ def current_first(
     candidates: list[tuple[Hit, str, str | None]],
     mentions: dict[str, Retirement],
     query: str,
-) -> list[tuple[Hit, str, str | None]]:
+) -> tuple[list[tuple[Hit, str, str | None]], set[str]]:
     """Return the candidates reordered; nothing is dropped.
 
     Superseded records go last of all, after outdated mentions of retired
@@ -22,4 +22,6 @@ def current_first(
     further from current than one that merely names a retired tool.
     """
     supersessions = read_supersessions(connection, [one[0].record_id for one in candidates])
-    return demote_superseded(demote_retired(candidates, mentions, query), supersessions)
+    ordered = demote_superseded(demote_retired(candidates, mentions, query), supersessions)
+    # A reservation cannot override either a correction or a retirement.
+    return ordered, supersessions.keys() | mentions.keys()

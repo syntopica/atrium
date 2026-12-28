@@ -11,6 +11,7 @@ class ContextPolicy:
     diverse_links: bool = False
     minimum_peak: float | None = None
     link_chars: int | None = None
+    reserve_history: bool = False
 
     def __post_init__(self) -> None:
         """Reject impossible budgets and unordered thresholds."""

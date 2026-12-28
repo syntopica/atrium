@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-512a01ba-d550-4eed-8e2e-a1aec26ebbf7",
+  "title": "Avoid repeated pair scoring and unnecessary model loads on expired reranks",
+  "state": "done",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Each record invokes inference even for identical text. CrossEncoder loads before checking a spent budget. Test partial ordering, provenance, malformed scores and expired starts."
+  ],
+  "closed": "2026-12-28",
+  "result": "Avoid repeated pair scoring and unnecessary model loads on expired reranks",
+  "evidence": [
+    "Six regression tests cover spent deadlines, invalid scores and exact text reuse. Repeated 16-pair CPU benchmark with eight distinct passages fell from 405 to 204 ms median. The 28-query local sample saved only two calls. See docs/evaluations/2026-12-28-retrieval-validation.md."
+  ]
+}

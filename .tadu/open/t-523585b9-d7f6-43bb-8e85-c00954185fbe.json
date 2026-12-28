@@ -14,7 +14,7 @@
   "assignees": [
     "agent:codex"
   ],
-  "blocker": "Offline question freeze, blinded pooling, scoring and verification passed 15 synthetic tests. A fresh independent question set and independent labels are still needed. The 85 and 88 question sets informed tuning.",
+  "blocker": "The independent bilingual project study covers 42 document and Git passages. Verify exclusions against both historical files on their owning machine, then repeat on a larger reserved conversation sample before a general ranking.",
   "notes": [
     "The",
     "",
@@ -24,7 +24,8 @@
     "sources with identities hidden, and independently judge answer-bearing",
     "passages before claiming a general system ranking.",
     "2026-11-24 audit: not done. Only the 2026-11-09 comparison (c53deaa, ff068c7, e2486e2) exists; docs/evaluations/local-memory-comparison-2026-10-21.md still says the acceptance (85) and holdout (88) sets were judged from Atrium candidate pools and that a jointly pooled blinded round is required. No commit since 2026-11-09 touches benchmarks/ or docs/evaluations/. Smallest next step: freeze new questions with benchmarks/memory_compare/freeze_queries.py, pool Atrium, Mem0 and Chroma results with identities hidden, judge independently, then rerun summarize. Pure measurement; no production impact.",
-    "2026-12-26: Referenced changes present in local history: `c53deaa`, `e2486e2`, `ff068c7`. Referenced in this checkout: `docs/evaluations/local-memory-comparison-2026-10-21.md`, `benchmarks/memory_compare/freeze_queries.py`."
+    "2026-12-26: Referenced changes present in local history: `c53deaa`, `e2486e2`, `ff068c7`. Referenced in this checkout: `docs/evaluations/local-memory-comparison-2026-10-21.md`, `benchmarks/memory_compare/freeze_queries.py`.",
+    "Two independent blind reviewers agreed on all 28 questions over all 42 passages. Shared vectors and same-text tests included local Mem0, Chroma and exact search. Both historical manifests were unavailable here. See docs/evaluations/2026-12-28-retrieval-validation.md."
   ],
   "done_when": [
     "Replay the reported case and a nearby working case. Record the corrected result and confirm the working case still passes."

@@ -30,6 +30,12 @@ def redact_assigned_secrets(text: str) -> str:
     """
 
     def hidden_start(match: re.Match[str]) -> int | None:
+        # Leave --password= to the flag reader. Splitting at whitespace here
+        # would discard the opening quote and expose the rest of the value.
+        if match[1].casefold() == "password=" and re.search(
+            r"(?<![\w-])--$", match.string[max(0, match.start() - 3) : match.start()]
+        ):
+            return None
         reference = REFERENCE_VALUE_PATTERN.match(match.string, match.start("value"))
         value = match["value"]
         quoted = match.string[match.start("value") - 1] in "\"'" or value.startswith("`")

@@ -62,8 +62,9 @@ def test_full_hit_is_redacted_before_excerpting_and_ingestion():
     assert hit.text == text
 
 
+@pytest.mark.parametrize("source", ["| Password | synthetic-canary |", "DB_PASSWORD=q5yx7ab"])
 @pytest.mark.parametrize("served", [True, False])
-def test_resident_mcp_serializations_are_redacted(monkeypatch, tmp_path, served):
+def test_resident_mcp_serializations_are_redacted(monkeypatch, tmp_path, served, source):
     import atrium.adapters.atrium_context as adapter
     from atrium.adapters.mcp_app import MCP
 
@@ -75,7 +76,7 @@ def test_resident_mcp_serializations_are_redacted(monkeypatch, tmp_path, served)
             "index_status": "ready",
             "steps": [],
             "evidence": [
-                {"text": "| Password | synthetic-canary |", "truncated": False},
+                {"text": source, "truncated": False},
                 {"text": "unlabelled-canary", "truncated": True},
             ],
         },
@@ -88,13 +89,15 @@ def test_resident_mcp_serializations_are_redacted(monkeypatch, tmp_path, served)
     result = asyncio.run(MCP.call_tool("atrium_context", {"query": "synthetic"}))
     assert result.content
     assert result.structured_content is not None
-    rendered = result.model_dump_json()
-    assert "synthetic-canary" not in rendered
-    assert "unlabelled-canary" not in rendered
-    assert "[REDACTED:" in rendered
+    for rendered in (result.content[0].text, json.dumps(result.structured_content)):
+        assert "synthetic-canary" not in rendered
+        assert "q5yx7ab" not in rendered
+        assert "unlabelled-canary" not in rendered
+        assert "[REDACTED:" in rendered
 
 
-def test_resident_cli_and_response_budget(monkeypatch, tmp_path, capsys):
+@pytest.mark.parametrize("source", ["| Password | tiny |", "PGPASSWORD=q5yx7ab"])
+def test_resident_cli_and_response_budget(monkeypatch, tmp_path, capsys, source):
     from atrium.context import run_context_cli as module
     from atrium.context.sanitize_context_response import sanitize_context_response
 
@@ -102,20 +105,26 @@ def test_resident_cli_and_response_budget(monkeypatch, tmp_path, capsys):
         "index_status": "ready",
         "steps": [],
         "text_chars": 40,
-        "evidence": [{"text": "| Password | tiny |", "truncated": False}],
+        "evidence": [{"text": source, "truncated": False}],
     }
     monkeypatch.setattr(module, "request_context_service", lambda *_: original)
     assert module.run_context_cli(tmp_path / "unused", "q", None, 4, 100, "words", tmp_path) == 0
     result = json.loads(capsys.readouterr().out)
     assert "tiny" not in result["evidence"][0]["text"]
+    assert "q5yx7ab" not in json.dumps(result)
     assert result["text_chars"] == len(result["evidence"][0]["text"])
     assert result["text_chars"] <= len(original["evidence"][0]["text"])
     assert result["evidence"][0]["excerpt_start"] is None
-    assert original["evidence"][0]["text"] == "| Password | tiny |"
+    assert original["evidence"][0]["text"] == source
     assert sanitize_context_response(result) == result
 
 
-def test_search_file_context_and_injection_use_full_redaction(monkeypatch, tmp_path, capsys):
+@pytest.mark.parametrize(
+    "source", ["| Password | synthetic-canary |", "MYSQL_PWD=q5yx7ab tool --password qzxy"]
+)
+def test_search_file_context_and_injection_use_full_redaction(
+    monkeypatch, tmp_path, capsys, source
+):
     from unittest.mock import Mock
 
     from atrium.commands import run_search as search_module
@@ -124,7 +133,7 @@ def test_search_file_context_and_injection_use_full_redaction(monkeypatch, tmp_p
 
     hit = Hit(
         "id",
-        "| Password | synthetic-canary |",
+        source,
         1.0,
         "words",
         "synthetic",
@@ -133,19 +142,22 @@ def test_search_file_context_and_injection_use_full_redaction(monkeypatch, tmp_p
         "brain",
         "note",
     )
-    assert "synthetic-canary" not in render_snapshot("synthetic", [hit])
+    snapshot = render_snapshot("synthetic", [hit])
     monkeypatch.setattr(search_module, "open_admitted_store", lambda *_args, **_kwargs: Mock())
     monkeypatch.setattr(search_module, "read_record_hosts", lambda *_: {})
     monkeypatch.setattr("atrium.retrieve.search.search", lambda *_args, **_kwargs: [hit])
     assert search_module.run_search(tmp_path, "q", 1, "words") == 0
-    assert "synthetic-canary" not in capsys.readouterr().out
+    search = capsys.readouterr().out
     monkeypatch.setattr(file_module, "repository_root", lambda _: tmp_path)
     monkeypatch.setattr(file_module, "project_workspace", lambda _: "synthetic")
     monkeypatch.setattr(file_module, "open_admitted_store", lambda *_args, **_kwargs: Mock())
     monkeypatch.setattr("atrium.recall.rendered_file_episodes.file_episodes", lambda *_: [hit])
     monkeypatch.setattr("atrium.recall.rendered_file_episodes.read_supersessions", lambda *_: {})
     assert file_module.run_file_context_cli(tmp_path, tmp_path / "file", 1) == 0
-    assert "synthetic-canary" not in capsys.readouterr().out
+    for rendered in (snapshot, search, capsys.readouterr().out):
+        assert "synthetic-canary" not in rendered
+        assert "q5yx7ab" not in rendered
+        assert "qzxy" not in rendered
 
 
 def test_whole_hit_optional_title_is_sanitized():

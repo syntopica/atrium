@@ -2,6 +2,7 @@
 
 import re
 
+from atrium.session.is_password_variable_name import is_password_variable_name
 from atrium.session.non_secret_variable_words import NON_SECRET_VARIABLE_WORDS
 
 _SECRET_WORD = re.compile(r"(?:KEY|SECRET|TOKEN|PASSWORD|PASSWD)S?$")
@@ -16,4 +17,6 @@ def is_secret_variable_name(name: str) -> bool:
     segments = name.split("_")
     if any(segment in NON_SECRET_VARIABLE_WORDS for segment in segments):
         return False
-    return name.endswith("_PWD") or any(_SECRET_WORD.search(segment) for segment in segments)
+    return is_password_variable_name(name) or any(
+        _SECRET_WORD.search(segment) for segment in segments
+    )

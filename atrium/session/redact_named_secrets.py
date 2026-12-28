@@ -9,6 +9,8 @@ from atrium.session.atrium_key_pattern import ATRIUM_KEY_PATTERN
 from atrium.session.is_credential_value import is_credential_value
 from atrium.session.is_named_secret_label import is_named_secret_label
 from atrium.session.is_password_label import is_password_label
+from atrium.session.is_password_literal import is_password_literal
+from atrium.session.is_password_variable_name import is_password_variable_name
 from atrium.session.judged_value_max_length import JUDGED_VALUE_MAX_LENGTH
 from atrium.session.quote_positions import quote_positions
 from atrium.session.redacted_value_end import redacted_value_end
@@ -25,10 +27,10 @@ def redact_named_secrets(text: str) -> str:
     judged here, and read to the same end as that rule reads it.
     Only lines holding a separator and a credential word are read, which keeps the cost low.
     """
-    credential = re.compile(r"(?i)pass|secret|token|key|contrase|clave")
+    credential = re.compile(r"(?i)pass|secret|token|key|contrase|clave|_pwd")
     assignment = re.compile(
         r"(?<![\w-])(?P<label>[^\W\d][\w-]*(?: [^\W\d][\w-]*){0,4})"
-        r"(?:\*\*|\\*[\"'`])?[ \t]*(?P<separator>:=|=>|==|=|:(?!:))(?:\*\*)?[ \t]*"
+        r"(?:\*\*|\\*[\"'`])?[ \t]*(?P<separator>:=|=>|==|=|:(?!:))(?:\*\*(?!\*))?[ \t]*"
         r"(?P<quote>\\*[\"'`])?"
     )
     unquoted = re.compile(r"(?:[^\s\"'`,}\\]|(?<=\\)[ \t]|\\(?![nrt\"'\\]))*")
@@ -40,6 +42,8 @@ def redact_named_secrets(text: str) -> str:
         # A bare atrium key keeps its own marker, whatever encoding precedes it.
         if not quoted and ATRIUM_KEY_PATTERN.sub(atrium_key_marker, value) != value:
             return False
+        if match["separator"] == "=" and is_password_variable_name(label.split()[-1]):
+            return is_password_literal(text, value, quoted=quoted, end=end)
         left = quoted and (" " in value or value.startswith(tuple("$/~.<{(")))
         closed = text[end : end + 1] in (")", "]")
         password = is_password_label(label)

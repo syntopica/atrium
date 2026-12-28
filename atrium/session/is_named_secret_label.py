@@ -4,6 +4,7 @@ import re
 
 from atrium.session.credential_label_suffixes import CREDENTIAL_LABEL_SUFFIXES
 from atrium.session.is_inline_secret_label import is_inline_secret_label
+from atrium.session.is_password_variable_name import is_password_variable_name
 from atrium.session.is_secret_table_label import is_secret_table_label
 from atrium.session.split_name_words import split_name_words
 
@@ -15,6 +16,8 @@ def is_named_secret_label(label: str) -> bool:
     credential word has to come last.
     """
     tokens = label.split()
+    if is_password_variable_name(tokens[-1]):
+        return True
     # "export db_password" ends in an identifier; "Contraseña MySQL" is prose.
     if len(tokens) > 1 and not re.search(r"[_-]|^[a-z]+[A-Z]", tokens[-1]):
         return is_inline_secret_label(label)

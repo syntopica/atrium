@@ -3,7 +3,7 @@
   "id": "t-45faec9c-6798-4bbe-8a0e-f2a3c6c2793e",
   "title": "Redact a password shorter than eight characters or without digits in an environment assignment",
   "state": "pending",
-  "category": "general",
+  "category": "bugs",
   "type": "bug",
   "priority": "low",
   "kind": "task",

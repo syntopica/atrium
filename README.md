@@ -6,7 +6,7 @@
 
 [![Quality](https://github.com/syntopica/atrium/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/syntopica/atrium/actions/workflows/quality.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/syntopica/atrium/blob/main/LICENSE)
-[![Python 3.11 or newer](https://img.shields.io/badge/python-3.11%2B-blue)](https://github.com/syntopica/atrium/blob/main/pyproject.toml)
+[![Python 3.11 to 3.14](https://img.shields.io/badge/python-3.11--3.14-blue)](https://github.com/syntopica/atrium/blob/main/pyproject.toml)
 
 Your agent wants to retry a checkout request after a timeout. Last week you spent an afternoon finding out why that can charge a customer twice. Now the agent is investigating it all over again.
 
@@ -16,7 +16,7 @@ Atrium builds a local SQLite index of the conversations you export and the notes
 
 ## Install
 
-You need Python 3.11 or newer with SQLite FTS5 and its trigram tokenizer. Install uv first. Use Python 3.13 for this example. Some newer Python versions lack an ONNX Runtime package for your platform. [Download the source](https://github.com/syntopica/atrium/archive/refs/heads/main.zip), unpack it and open a terminal in the folder containing `pyproject.toml`.
+You need Python 3.11 to 3.14 with SQLite FTS5 and its trigram tokenizer. Install uv first. Use Python 3.13 for this example. ONNX Runtime has no package for Python 3.15 yet. [Download the source](https://github.com/syntopica/atrium/archive/refs/heads/main.zip), unpack it and open a terminal in the folder containing `pyproject.toml`.
 
 ```sh
 uv tool install --python 3.13 '.[mcp]'

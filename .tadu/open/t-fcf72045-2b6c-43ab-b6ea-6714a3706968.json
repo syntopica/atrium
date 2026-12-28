@@ -14,7 +14,9 @@
   ],
   "notes": [
     "Both local probes exhausted the budget on 28 of 28 queries. The second scored 379 of 1792 candidates with 3.307 s p95 for a three-second budget. Compare single-pair inference with bounded batches in alternating trials, recording token lengths and CPU time without text. See docs/evaluations/2026-12-28-retrieval-reliability.md.",
-    "Mixed-length regression replay rejected fixed pairs. Scored 808 versus 961, lost one complete answer and raised p95 by 157 ms. See docs/evaluations/2026-12-28-paired.md. Profile long-record inference and tokenization separately before testing another candidate on reserved projects."
+    "Mixed-length regression replay rejected fixed pairs. Scored 808 versus 961, lost one complete answer and raised p95 by 157 ms. See docs/evaluations/2026-12-28-paired.md. Profile long-record inference and tokenization separately before testing another candidate on reserved projects.",
+    "The paired loopback replay delivered 228 versus 319 scores with one versus two threads at 52% more process CPU. Both arms left four burst requests without delivered scores. See docs/evaluations/2026-12-28-hosted-load.md. Compare the configured four-thread arm and measure supported answers before adoption.",
+    "A separate four-thread replay completed all eight isolated calls but only one of twelve burst reranks. In each burst the longest waiter received zero scores. Compare queue-aware budgeting against FIFO on synthetic traffic, retaining cancellations and measuring lost answers."
   ],
   "done_when": [
     "Publish matched latency and coverage on real lengths, loss counts on independent projects, and a decision that preserves partial ordering and timeouts."

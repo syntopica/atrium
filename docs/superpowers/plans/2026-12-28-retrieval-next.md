@@ -65,3 +65,9 @@ The 28-question inventory and all older studies are regression material. Earlier
 - [x] Add an offline digest for declared study boundaries and test invalid temporal correction targets, simultaneous reversals and temporary conflicts.
 - [ ] Recover the two historical exclusions on their owning host. Have independent authors prepare the new projects, audit the declared time ranges and freeze the inventory before calibration. The preflight does not certify independence.
 - [ ] Profile the full request path with long records and contention. Keep public comparisons and policy adoption pending blind judgments.
+
+## Checkpoint after hosted load and question review
+
+- [x] Measure the [loopback server under contention](../../evaluations/2026-12-28-hosted-load.md). Keep the current server settings. The separate four-thread replay still delivered zero scores for the longest waiter in every burst. Test an offline queue-aware budget against FIFO before considering a change.
+- [x] Freeze [200 bilingual questions and two independent line reviews](../../evaluations/2026-12-28-reservation.md) locally. The ignored study folder is .benchmarks/reserved-2026-12-28. Verify its manifest and review hashes before use.
+- [ ] Obtain both historical inventories from their owning host. Check the reserved questions and source families against them. Finalize complete support sets and passage boundaries before calibration. Keep the validation questions sealed until criteria are fixed.

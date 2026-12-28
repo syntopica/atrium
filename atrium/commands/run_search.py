@@ -1,12 +1,15 @@
 """The `search` handler of the atrium CLI."""
 
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
 from atrium.commands.search_field import search_field
 from atrium.hosted.hosted_configuration import hosted_configuration
 from atrium.hosted.hosted_search_hits import hosted_search_hits
 from atrium.session.redact_sensitive_text import redact_sensitive_text
+from atrium.store.incompatible_index_error import IncompatibleIndexError
 from atrium.store.open_admitted_store import open_admitted_store
 from atrium.store.read_record_hosts import read_record_hosts
 from atrium.store.read_snapshot import read_snapshot
@@ -22,7 +25,10 @@ def run_search(index: Path, query: str, limit: int, lane: str, project: Path | N
     if project is not None:
         workspace = project_workspace(project)
         if workspace is None:
-            print(f"  {project} is in no repository, so it names no project to search")
+            print(
+                f"  {project} is in no repository, so it names no project to search",
+                file=sys.stderr,
+            )
             return 1
     found = None
     fallback = None
@@ -31,31 +37,44 @@ def run_search(index: Path, query: str, limit: int, lane: str, project: Path | N
         try:
             found = hosted_search_hits(index.parent, query, limit, workspace)
         except SyncError as error:
-            print(f"  answering from this computer: {error}")
+            print(f"atrium: hosted search unavailable: {error}", file=sys.stderr)
             fallback = "hosted_unavailable"
     elif hosted_configuration(index.parent) is not None:
         fallback = "hosted_lane_unsupported"
+    configured = "hosted" if found is not None or fallback else "local"
+    served_by = "hosted" if found is not None else "unavailable"
+    if found is None:
+        try:
+            with closing(open_admitted_store(index)) as connection, read_snapshot(connection):
+                hits = search(
+                    connection, query, limit, lane, workspace=workspace, exhausted=exhausted
+                )
+                hosts = read_record_hosts(connection, (hit.record_id for hit in hits))
+            found = hits, hosts
+            served_by = "in_process"
+        except (OSError, sqlite3.Error, IncompatibleIndexError) as error:
+            detail = (
+                f"no index at {index}. Run `atrium ingest` first"
+                if not index.exists()
+                else type(error).__name__
+            )
+            print(f"atrium: local index unavailable: {detail}", file=sys.stderr)
     print(
-        f"atrium: configured_reader={'hosted' if found is not None or fallback else 'local'} "
-        f"served_by={'hosted' if found is not None else 'in_process'} "
+        f"atrium: configured_reader={configured} served_by={served_by} "
         f"local_index_present={index.is_file()} source_age_seconds=unknown"
         + (f" fallback_reason={fallback}" if fallback else ""),
         file=sys.stderr,
     )
     if found is None:
-        if not index.exists():
-            print(f"no index at {index}; run `atrium ingest` first", file=sys.stderr)
-            return 1
-        connection = open_admitted_store(index)
-        with read_snapshot(connection):
-            hits = search(connection, query, limit, lane, workspace=workspace, exhausted=exhausted)
-            found = hits, read_record_hosts(connection, (hit.record_id for hit in hits))
-        connection.close()
+        return 1
     hits, hosts = found
     if exhausted:
         # "No matches" and "ran out of time" are the same empty list, and only
         # one of them means the index does not hold this (raised by review).
-        print("  the word lane ran out of its time budget; results may be incomplete")
+        print(
+            "  the word lane ran out of its time budget. Results may be incomplete.",
+            file=sys.stderr,
+        )
     if not hits:
         print("  no matches")
         return 0

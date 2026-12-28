@@ -4,6 +4,7 @@ import sqlite3
 
 from atrium.sql.load_sql import load_sql
 from atrium.store.build_versions import BUILD_VERSIONS
+from atrium.store.incompatible_index_error import IncompatibleIndexError
 
 
 def verify_build_stamp(connection: sqlite3.Connection, *, stamp_if_empty: bool) -> None:
@@ -29,7 +30,7 @@ def verify_build_stamp(connection: sqlite3.Connection, *, stamp_if_empty: bool) 
         # that deleting cannot fix.
         if "no such table" not in str(error):
             raise
-        raise RuntimeError(
+        raise IncompatibleIndexError(
             "this index has no build_metadata table; it predates index "
             "versioning -- delete it and re-ingest"
         ) from error
@@ -40,7 +41,7 @@ def verify_build_stamp(connection: sqlite3.Connection, *, stamp_if_empty: bool) 
             # A populated index with no stamp predates versioning (or lost its
             # metadata); adopting and stamping it would launder unknown-pipeline
             # content as current. Refusing is cheap -- the index is disposable.
-            raise RuntimeError(
+            raise IncompatibleIndexError(
                 "this index was never stamped with build versions -- delete it and re-ingest"
             )
         connection.executemany(
@@ -50,7 +51,7 @@ def verify_build_stamp(connection: sqlite3.Connection, *, stamp_if_empty: bool) 
         return
 
     if stored != BUILD_VERSIONS:
-        raise RuntimeError(
+        raise IncompatibleIndexError(
             f"this index was built by a different pipeline (index: {stored}, "
             f"code: {BUILD_VERSIONS}) -- delete it and re-ingest"
         )

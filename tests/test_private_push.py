@@ -101,3 +101,29 @@ def test_a_new_ref_is_checked_for_what_the_destination_lacks(
             check_push([published], url)
     with pytest.raises(ValueError, match="messages"):
         check_push([new_ref("hidden-456")], origin)
+
+
+def test_an_annotated_tag_message_is_checked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        monkeypatch.delenv(key, raising=False)
+    patterns = tmp_path / "patterns"
+    patterns.write_text(r"HIDDEN-\d+")
+    monkeypatch.setenv("SYNTOPICA_PERSONAL_DATA_PATTERNS", str(patterns))
+    git = ["git", "-c", "user.name=Tester", "-c", "user.email=test@example.invalid"]
+    git += ["-c", "core.hooksPath=" + os.devnull, "-c", "commit.gpgSign=false"]
+    git += ["-c", "tag.gpgSign=false"]
+    subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+    subprocess.run([*git, "commit", "--allow-empty", "-qm", "clean"], check=True)
+
+    def new_tag(name: str, message: str, target: str) -> str:
+        subprocess.run([*git, "tag", "-a", "-m", message, name, target], check=True)
+        tip = subprocess.check_output([*git, "rev-parse", name], text=True).strip()
+        return f"refs/tags/{name} {tip} refs/tags/{name} {'0' * 40}"
+
+    check_push([new_tag("v1", "clean", "HEAD")])
+    for line in (new_tag("v2", "hidden-123", "HEAD"), new_tag("v3", "clean", "v2")):
+        with pytest.raises(ValueError, match="tag messages"):
+            check_push([line])

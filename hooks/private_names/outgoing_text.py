@@ -3,6 +3,8 @@
 import subprocess
 from collections.abc import Iterator
 
+from hooks.private_names.tag_messages import tag_messages
+
 
 def outgoing_text(revisions: list[str]) -> Iterator[tuple[str, str]]:
     """Include intermediate commits and merge resolutions, independent of the checkout.
@@ -10,6 +12,8 @@ def outgoing_text(revisions: list[str]) -> Iterator[tuple[str, str]]:
     PNG content is left out: a short pattern matches compressed pixels by chance.
     Its path is still checked, and a test refuses text chunks in tracked images.
     """
+    for message in tag_messages(revisions[0].rpartition("..")[2]):
+        yield "tag messages", message
     log = ["git", "log", "--no-color", "--no-notes", "--diff-merges=first-parent", "--root"]
     for area, flags, paths in (
         ("messages", ["--format=%B"], []),

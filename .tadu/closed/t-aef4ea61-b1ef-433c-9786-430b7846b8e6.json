@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-aef4ea61-b1ef-433c-9786-430b7846b8e6",
   "title": "Use custom section paths in bin/atrium-refresh",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -11,5 +11,10 @@
   "notes": [
     "`bin/atrium-refresh` ignores custom section paths from the configuration.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Use custom section paths in bin/atrium-refresh",
+  "evidence": [
+    "d65e492 on main; refresh config-path tests; full gate passed"
   ]
 }

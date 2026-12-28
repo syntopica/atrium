@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-be352101-8eba-40d6-aabd-4f6a3bd3538a",
   "title": "Name the real default producer in the synthesize help",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -11,5 +11,10 @@
   "notes": [
     "`add_synthesize_parser.py` names the wrong default producer.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Name the real default producer in the synthesize help",
+  "evidence": [
+    "25e7397 on main; synthesize help text; full gate passed"
   ]
 }

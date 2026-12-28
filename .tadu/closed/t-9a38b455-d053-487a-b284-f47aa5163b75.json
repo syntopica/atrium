@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-9a38b455-d053-487a-b284-f47aa5163b75",
   "title": "Support atrium --version",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -11,5 +11,10 @@
   "notes": [
     "`atrium --version` exits 2.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Support atrium --version",
+  "evidence": [
+    "c126cc0 on main; CLI version test; full gate passed"
   ]
 }

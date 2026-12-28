@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-68b91383-6870-4cdd-82df-96d6f937aa53",
   "title": "Check the content of outgoing PNG blobs in the private-name push hook",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -14,5 +14,10 @@
   ],
   "done_when": [
     "check_push refuses a non-PNG blob named .png and a PNG with a text chunk in an intermediate commit, covered by a test."
+  ],
+  "closed": "2026-12-28",
+  "result": "Check the content of outgoing PNG blobs in the private-name push hook",
+  "evidence": [
+    "2a9e63c on main; outgoing PNG tests; full gate passed"
   ]
 }

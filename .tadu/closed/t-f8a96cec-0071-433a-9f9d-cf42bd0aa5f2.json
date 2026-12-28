@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f8a96cec-0071-433a-9f9d-cf42bd0aa5f2",
   "title": "Pin a supported Python range for the ONNX Runtime install",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -11,5 +11,10 @@
   "notes": [
     "uv without an explicit interpreter can pick Python 3.15, for which `onnxruntime` has no wheel.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Pin a supported Python range for the ONNX Runtime install",
+  "evidence": [
+    "2667dfa on main; uv tool install picks a supported Python after the change; full gate passed"
   ]
 }

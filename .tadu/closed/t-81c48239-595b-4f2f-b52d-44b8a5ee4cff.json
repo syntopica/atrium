@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-81c48239-595b-4f2f-b52d-44b8a5ee4cff",
   "title": "Redact a password glued to a database client's -p before a record leaves",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "low",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "redact_sensitive_text replaces those values with the same marker, ports and references stay, and a test covers them."
+  ],
+  "closed": "2026-12-28",
+  "result": "Redact a password glued to a database client's -p before a record leaves",
+  "evidence": [
+    "fc6f1de on main; tests/test_redact_database_passwords.py; full gate passed"
   ]
 }

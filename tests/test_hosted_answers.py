@@ -102,11 +102,12 @@ def test_the_client_outwaits_the_time_the_server_works_to(state, project, monkey
 
     def called(connection, name, arguments, timeout):
         waits.append(timeout)
-        return {"evidence": [], "warnings": []}
+        return {"evidence": [], "warnings": [], "route": None}
 
     monkeypatch.setattr("atrium.hosted.hosted_context_answer.call_hosted_tool", called)
     choose("http://127.0.0.1:1")
-    assert hosted_context_answer(QUESTION, project, 4, 1400, lane, state)
+    answer = hosted_context_answer(QUESTION, project, 4, 1400, lane, state)
+    assert answer["route"]["requested_lane"] == lane
     assert waits == [hosted_wait_s(lane) + 1.0]
 
 
@@ -242,14 +243,19 @@ def test_search_comes_from_the_server_then_from_this_computer(server, state, pro
 
     choose("http://127.0.0.1:1")
     assert run_search(index, QUESTION, 3, "auto", project) == 1
-    assert "fallback_reason=hosted_unavailable" in capsys.readouterr().err
+    failed = capsys.readouterr()
+    assert not failed.out
+    assert "fallback_reason=hosted_unavailable" in failed.err
+    assert "served_by=unavailable" in failed.err
+    assert "answering from this computer" not in failed.err
     assert run_file_context_cli(index, project / "src" / "cache.py", 3) == 1
     open_store(index).close()
     capsys.readouterr()
     assert run_search(index, QUESTION, 3, "auto", project) == 0
-    printed = capsys.readouterr().out
-    assert "answering from this computer" in printed
-    assert "no matches" in printed
+    local = capsys.readouterr()
+    assert local.out.strip() == "no matches"
+    assert "fallback_reason=hosted_unavailable" in local.err
+    assert "served_by=in_process" in local.err
     assert run_search(index, QUESTION, 3, "words", project) == 0
     report = capsys.readouterr().err
     assert "served_by=in_process" in report

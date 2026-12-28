@@ -31,10 +31,11 @@ For a specific `atrium context` request, compare `route.configured_reader` with 
 | `hosted_lane_unsupported` | Context needs the local substring lane. Hosted search supports only the automatic lane. |
 | `hosted_limit_exceeded` | Context requested more than 20 results. |
 | `hosted_max_chars_exceeded` | Context requested more than 40,000 evidence characters. |
-| `hosted_project_unsupported` | The project path could not be mapped to a repository. |
 | `hosted_unavailable` | The configured server or its credentials could not supply a usable answer. |
 
-`atrium search` reports its route and any warnings on standard error. Hosted search caps results at 20. Both hosted clients send at most 4,000 query characters. A `hosted_query_truncated` warning means the final part of the question was omitted. Move essential terms earlier or shorten the question and retry. Hosted context includes `route.query_chars_requested` and `route.query_chars_sent`. The separate `truncated` flag describes evidence.
+If `--project` points outside a repository, `atrium context` reports an argument error on standard error and exits 2 before emitting a route. Choose a directory inside the project repository.
+
+`atrium search` reports its route and any warnings on standard error. If the hosted reader cannot answer and there is no local index, search reports `served_by=unavailable` and exits 1. Hosted search caps results at 20. Both hosted clients send at most 4,000 query characters. A `hosted_query_truncated` warning means the final part of the question was omitted. Move essential terms earlier or shorten the question and retry. Hosted context includes `route.query_chars_requested` and `route.query_chars_sent`. The separate `truncated` flag describes evidence.
 
 `reader.sourceAgeSeconds` in status and `freshness.source_age_seconds` in context remain `null` when the age of the applied source is unknown. A local refresh stamp, an evidence date and a server sync acknowledgment each measure a different event. `hosted_sync_stale` means the latest recorded sync was at least three hours ago. Even a recent sync cannot establish source age. Older servers leave that age unknown too.
 

@@ -36,7 +36,9 @@ def score_blind(directory: Path, judgments: Path, *, verify: bool = False) -> di
         "paired_source": paired_differences(sources),
     }
     if "excerpts" in calls[0]:
-        result["controls"] = score_controls(directory, len(questions), passages, good)
+        result["controls"], result["paired_positive"] = score_controls(
+            directory, len(questions), passages, good
+        )
     target = directory / "blind_summary.json"
     if verify:
         if result != json.loads(target.read_text()):

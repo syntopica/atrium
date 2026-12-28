@@ -64,6 +64,7 @@ class TestPolicyTrials:
         assert score_blind(output, marked, verify=True) == result
         assert result["controls"]["atrium_reranked"]["false_positives"] == 1
         assert result["controls"]["abstention"]["false_positives"] == 0
+        assert result["paired_positive"]["blind/atrium_reranked-minus-budget"]["recall_delta"] == 1
         assert result["passage"]["atrium_reranked"]["blind/all"]["hits"] == 1
         assert (
             result["controls"]["budget"]["evidence_chars"]
@@ -73,3 +74,15 @@ class TestPolicyTrials:
         (output / "controls.json").write_text("[]")
         with pytest.raises(ValueError, match="changed"):
             score_blind(output, marked, verify=True)
+
+    def test_pending_erasure_cannot_enter_review(self, tmp_path, corpus, monkeypatch):
+        from atrium.erase.erased_conversations_file import erased_conversations_file
+        from atrium.store.erasure_unfinished_error import ErasureUnfinishedError
+        from benchmarks.memory_compare.prepare_snapshot import prepare_snapshot
+
+        _, _, state, index = corpus
+        monkeypatch.setenv("ATRIUM_STATE", str(state))
+        erased_conversations_file(state).write_text("history\n")
+        with pytest.raises(ErasureUnfinishedError):
+            prepare_snapshot(index, tmp_path / "blind")
+        assert not (tmp_path / "blind/corpus.jsonl").exists()

@@ -56,6 +56,14 @@ def build_parser(
         "curate-screen",
         help="Screen the synthesis registry into a deterministic claim candidate ledger",
     )
+    evidence = subcommands.add_parser(
+        "curate-evidence",
+        help="Check one screened claim against its indexed sources and latest correction",
+    )
+    evidence.add_argument("candidate_id")
+    evidence.add_argument(
+        "--as-of", help="ISO timestamp with timezone for the correction comparison"
+    )
     add_curate_extract_parser(subcommands)
     reproject = subcommands.add_parser(
         "curate-reproject", help="Refresh claim project names from the index without a model"

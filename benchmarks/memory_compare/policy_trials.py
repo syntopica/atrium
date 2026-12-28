@@ -48,6 +48,8 @@ def policy_trials(  # noqa: PLR0913, PLR0917 -- mirrors the offline CLI inputs
         closing(open_store(directory / "snapshot.sqlite3", read_only=True)) as connection,
         patch.object(onnxruntime, "InferenceSession", factory),
     ):
+        reranker = CrossEncoder()
+        reranker.score("warmup", ["Warm up the local model."], float("inf"))
         policy_calls(
             questions,
             [row["workspace"] for row in rows],
@@ -57,7 +59,7 @@ def policy_trials(  # noqa: PLR0913, PLR0917 -- mirrors the offline CLI inputs
             state=directory,
             dense_matrix=matrix,
             embedder=CachedEmbedder({}, queries),
-            reranker=CrossEncoder(),
+            reranker=reranker,
             limit=8,
             max_chars=16000,
         )

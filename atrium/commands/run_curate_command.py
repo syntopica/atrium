@@ -5,8 +5,12 @@ from argparse import Namespace
 from atrium.state.state_directory import state_directory
 
 
-def run_curate_command(args: Namespace) -> int:
+def run_curate_command(args: Namespace) -> int:  # noqa: PLR0911 -- one return per subcommand
     """Dispatch the promotion pipeline's steps; each imports its own module lazily."""
+    if args.command == "curate-evidence":
+        from atrium.curate.run_curate_evidence_cli import run_curate_evidence_cli
+
+        return run_curate_evidence_cli(args.index, args.candidate_id, args.as_of)
     if args.command == "curate-screen":
         from atrium.curate.run_curate_screen_cli import run_curate_screen_cli
 

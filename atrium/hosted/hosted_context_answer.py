@@ -44,12 +44,20 @@ def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request enve
         not isinstance(answer, dict)
         or not isinstance(answer.get("evidence"), list)
         or not isinstance(answer.get("warnings"), list)
+        or not all(isinstance(warning, str) for warning in answer["warnings"])
+        or not all(
+            isinstance(item, dict) and isinstance(item.get("text"), str)
+            for item in answer["evidence"]
+        )
     ):
         raise SyncError("the server's context answer has another shape")
     response = context_response(query, project, workspace, limit, max_chars, lane, state)
     # How fresh this computer's own index is says nothing about the server's.
     own = [w for w in response["warnings"] if not w.startswith("refresh_")]
-    response.update(answer)
+    # Routing and request metadata belong to the client even if a server echoes them.
+    for field in ("evidence", "retired", "index_status", "requires_live_verification", "truncated"):
+        if field in answer:
+            response[field] = answer[field]
     response["freshness"] = hosted_freshness()
     sent = len(arguments["query"])
     response["route"].update(query_chars_requested=len(query), query_chars_sent=sent)

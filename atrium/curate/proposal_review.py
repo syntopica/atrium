@@ -10,7 +10,12 @@ def proposal_review(placed: dict[str, list[dict[str, Any]]], refused: list[dict[
     decision it asks for - does this fact belong on this page - is not one a
     diff answers. The machine-readable copy is the manifest beside it.
     """
-    lines = ["# Page proposals", ""]
+    lines = [
+        "# Page proposals",
+        "",
+        "Check each claim with `atrium curate-evidence CANDIDATE_ID`. A sighting date does not establish validity.",
+        "",
+    ]
     lines.append(
         f"{sum(len(rows) for rows in placed.values()):,} claims on {len(placed):,} pages, "
     )

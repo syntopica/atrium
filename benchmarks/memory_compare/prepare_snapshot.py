@@ -10,6 +10,7 @@ from atrium.context.build_dense_matrix import build_dense_matrix
 from atrium.context.save_dense_matrix import save_dense_matrix
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.sql.load_sql import load_sql
+from atrium.store.open_admitted_store import open_admitted_store
 from atrium.store.open_store import open_store
 from atrium.store.write_vectors import write_vectors
 
@@ -20,7 +21,7 @@ def prepare_snapshot(index: Path, directory: Path) -> dict:
     if target.exists():
         raise FileExistsError("use a new output directory; snapshots are immutable")
     directory.mkdir(parents=True, exist_ok=True)
-    source = open_store(index, read_only=True)
+    source = open_admitted_store(index)
     source.execute(load_sql("context/begin_read"))
     destination = open_store(target)
     digest = hashlib.sha256()

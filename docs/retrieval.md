@@ -100,3 +100,18 @@ The checkout pins Python 3.14 in `.python-version` for uv runs. Keep the pin in 
 Use pytest for the suite and Ruff for lint and format checks. The [quality workflow](../.github/workflows/quality.yml) installs all extras and groups from the lockfile. [The project guidance](../AGENTS.md) records the measurements behind the model and search choices. Repeat those measurements before changing them.
 
 [The context protocol test](../tests/test_context_protocol.py) needs the MCP extra and quality group. It runs the CLI and a fresh MCP process against synthetic project history, a note without a workspace and a linked runbook. It checks provenance and the text budget, and excludes unrelated history and third-party instructions. See [agent integration checks](agents.md#integration-checks) for the hook tests.
+
+## Trace a screened claim
+
+A page proposal lists the candidate ID. Inspect its evidence locally in the same instance that produced the candidate ledger. The command needs that ledger, the synthesis registry and an admitted index. A hosted reader alone cannot check the original events.
+
+```sh
+atrium curate-evidence "$CANDIDATE_ID"
+atrium curate-evidence "$CANDIDATE_ID" --as-of 2026-12-01T00:00:00Z
+```
+
+The report exposes identifiers and positions only. Each screened phrase has a digest. The job key pins the synthesis revision, and the zero-based fact index locates the phrase in the chosen job. A verbatim match additionally requires an admitted user or assistant event in that episode at the recorded archive revision. Its character span in indexed text includes the start and excludes the end. A literal occurrence can still be a quotation, a hypothesis or a denial. Review the context before accepting it.
+
+A paraphrase can have a traceable synthesis with no verbatim support. Missing, changed and legacy sources have separate statuses. For `rescreen_required`, regenerate the derived candidate ledger with `atrium curate-screen` on the source instance. Exit zero means inspection completed, including reports of missing evidence.
+
+The optional timestamp compares the observation and the latest explicit correction retained by this index. At the correction instant the earlier record is superseded. Before that instant an older correction may already have existed. Unknown dates remain unknown. The report describes today's evidence relative to the supplied instant. It neither reconstructs deleted history nor infers real-world validity from a sighting. It never writes a wiki page.

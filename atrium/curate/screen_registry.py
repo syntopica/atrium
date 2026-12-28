@@ -1,5 +1,6 @@
 """Read every synthesis record once and produce distinct claim candidates."""
 
+import hashlib
 from collections import Counter
 from functools import partial
 from pathlib import Path
@@ -18,6 +19,7 @@ from atrium.ingest.unerased_records import unerased_records
 from atrium.review.review_ledger_file import review_ledger_file
 from atrium.review.review_states import review_states
 from atrium.review.reviewed_role import reviewed_role
+from atrium.synthesize.claim_fingerprint import claim_fingerprint
 from atrium.synthesize.is_eligible_synthesis import is_eligible_synthesis
 from atrium.synthesize.read_chosen_records import read_chosen_records
 
@@ -54,6 +56,8 @@ def screen_registry(registry: Path) -> ScreeningReport:
             "episode_id": record.get("episode_id", ""),
             "conversation_id": record.get("conversation_id", ""),
             "authored_at": authored_at,
+            "revision_sha256": record.get("revision_sha256") or "",
+            "claim_sha256": hashlib.sha256(claim_fingerprint(record).encode()).hexdigest(),
             "model": record.get("model_requested", ""),
         }
         for fact in record_facts(record):
@@ -66,6 +70,7 @@ def screen_registry(registry: Path) -> ScreeningReport:
                 continue
             normalized = normalized_claim(text)
             identity = candidate_identity(normalized)
+            citation = {**source, "fact_sha256": hashlib.sha256(text.encode()).hexdigest()}
             entry = kept.get(identity)
             if entry is None:
                 kept[identity] = {
@@ -73,12 +78,14 @@ def screen_registry(registry: Path) -> ScreeningReport:
                     "normalized": normalized,
                     "first_seen": authored_at,
                     "last_seen": authored_at,
-                    "sources": [source],
+                    "sources": [citation],
                 }
                 continue
             # One job is one source, however often it repeats the claim.
-            if entry["sources"][-1] is not source:
-                entry["sources"].append(source)
+            if entry["sources"][-1]["job_key"] != job_key:
+                entry["sources"].append(citation)
+            elif len(text) > len(entry["text"]):
+                entry["sources"][-1] = citation
             # The longest phrasing wins the display text: a claim stated twice
             # is usually stated once in full and once in shorthand, and the
             # shorthand is the one that loses its qualifications.

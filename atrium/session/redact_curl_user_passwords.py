@@ -3,23 +3,18 @@
 import re
 
 from atrium.session.redacted_value_end import redacted_value_end
+from atrium.session.shell_command_rest_pattern import SHELL_COMMAND_REST_PATTERN
 from atrium.session.unquoted_value_character import UNQUOTED_VALUE_CHARACTER
 
 
 def redact_curl_user_passwords(text: str) -> str:
     """Keep the user; look only inside a ``curl`` command, since other ``-u`` flags are ids.
 
-    The command ends at a newline that no backslash continues, a pipe, ``;`` or ``&&``.
+    The command ends where ``SHELL_COMMAND_REST_PATTERN`` says.
 
-    Limits: a user name longer than 256 characters is not matched, and a string of more
-    than 1,024 characters between escaped quotes is read piece by piece.
+    Limit: a user name longer than 256 characters is not matched.
     """
-    command = re.compile(
-        r"(?<![\w-])curl(?![\w-])"
-        # A string between escaped quotes, whole, so a ``;`` inside it ends nothing.
-        r"(?:(?P<escaped>\\+[\"'])(?:(?!(?P=escaped)|\\[rn])[^\n]){0,1024}(?P=escaped)|"
-        r"\\\\\\[rn]|\\\r?\n|\\[^rn\r\n]|\"(?:\\[^\n]|[^\"\\\n])*\"|'[^'\n]*'|&(?!&)|[^\\\n|;&\"']|[\"'])*"
-    )
+    command = re.compile(r"(?<![\w-])curl(?![\w-])" + SHELL_COMMAND_REST_PATTERN)
     # A marker counts whole: its own colon is not the one before the password.
     user = re.compile(
         r"(?<![\w-])(?:-[A-Za-tv-z]*[uU][ \t]*|--(?:proxy-)?user(?:[ \t]+|=))=?"

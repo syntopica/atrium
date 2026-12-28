@@ -9,7 +9,7 @@ from atrium.commands.positive_limit import positive_limit
 def add_synthesize_parser(subcommands: SubParsers) -> None:
     """Register `synthesize` and its flags."""
     synthesize = subcommands.add_parser(
-        "synthesize", help="Synthesize archive episodes into the registry (Max lane)"
+        "synthesize", help="Synthesize archive episodes into the registry (agy by default)"
     )
     synthesize.add_argument("archive", type=Path)
     synthesize.add_argument("--limit", type=positive_limit, default=None)

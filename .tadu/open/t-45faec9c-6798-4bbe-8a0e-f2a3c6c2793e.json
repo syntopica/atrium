@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-45faec9c-6798-4bbe-8a0e-f2a3c6c2793e",
+  "title": "Redact a password shorter than eight characters or without digits in an environment assignment",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Measured on 2026-12-28 with synthetic values: MYSQL_PWD=, PGPASSWORD=, DB_PASSWORD= and mysql --password= keep a value of 4 to 7 characters, and PGPASSWORD=correct-horse stays because the rule asks for a digit. The minimum of eight is the rule shared with scribe, so decide it for both. The glued -p of a client already takes any length."
+  ],
+  "done_when": [
+    "A test shows a short and a digitless password redacted after a password variable or --password, with the spared-value tests still passing"
+  ]
+}

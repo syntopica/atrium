@@ -11,8 +11,9 @@ def is_secret_variable_name(name: str) -> bool:
     """Segments, not substrings: `TOKENIZER` is not a token, `CF_API_TOKENS` holds some.
 
     A describing segment (`NON_SECRET_VARIABLE_WORDS`) wins over a credential one.
+    `MYSQL_PWD` is a password; `PWD` and `OLDPWD` are folders.
     """
     segments = name.split("_")
     if any(segment in NON_SECRET_VARIABLE_WORDS for segment in segments):
         return False
-    return any(_SECRET_WORD.search(segment) for segment in segments)
+    return name.endswith("_PWD") or any(_SECRET_WORD.search(segment) for segment in segments)

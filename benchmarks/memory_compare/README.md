@@ -72,3 +72,18 @@ print(reserved_digest(rows, prior))
 ```
 
 The check requires calibration observations to precede every validation observation. It rejects shared projects, families or revisions across arms and normalized question repeats anywhere in the new inventory or against prior questions. It trusts the declared metadata. Independently review time ranges, aliases, paraphrases and historical revision overlap. Record missing historical inputs as incomplete coverage. This check leaves the blind runner's required historical files and separate judgment protocol in place.
+
+## Replay a queue of context requests
+
+Use the offline QueueReranker only in a local experiment. Give each active request its own wrapper around the resident model. The third argument returns an immutable snapshot of the absolute client deadlines of the requests behind it, in FIFO order. Drop withdrawn tickets. Keep the same monotonic clock for all timestamps.
+
+```python
+from benchmarks.memory_compare.queue_reranker import QueueReranker
+
+worker = QueueReranker(model, client_deadline, waiting_deadlines)
+scores = worker.score(query, [passage], original_rerank_deadline)
+```
+
+The existing scoring loop calls the wrapper for each passage. The first call anchors the start time. A waiter at position three gets a chance to run if the first two turns each use at most a third of the remaining window before that waiter's response margin. Apply this bound for every waiting position and take the earliest deadline, including the active request's own limits. This estimate omits embedding, handoff and native call overruns. It cannot guarantee that every request gets a score.
+
+Run the deterministic checks with `uv run --extra server pytest -n0 -q tests/test_queue_budget.py tests/test_queue_reranker.py`. The late supporting passage illustrates why equal time alone cannot guarantee the same answers.

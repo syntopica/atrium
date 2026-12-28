@@ -71,3 +71,9 @@ The 28-question inventory and all older studies are regression material. Earlier
 - [x] Measure the [loopback server under contention](../../evaluations/2026-12-28-hosted-load.md). Keep the current server settings. The separate four-thread replay still delivered zero scores for the longest waiter in every burst. Test an offline queue-aware budget against FIFO before considering a change.
 - [x] Freeze [200 bilingual questions and two independent line reviews](../../evaluations/2026-12-28-reservation.md) locally. The ignored study folder is .benchmarks/reserved-2026-12-28. Verify its manifest and review hashes before use.
 - [ ] Obtain both historical inventories from their owning host. Check the reserved questions and source families against them. Finalize complete support sets and passage boundaries before calibration. Keep the validation questions sealed until criteria are fixed.
+
+## Checkpoint after queue sharing
+
+- [x] Compare FIFO with [offline time sharing](../../evaluations/2026-12-28-queue.md) in both languages. Keep production unchanged. Sharing avoided timeouts but reduced first-turn scoring depth and worsened third-position p95.
+- [x] Simulate protecting the first 16, 20 and 24 scores across 27 cost triples. Protecting 20 rescues the rank-20 example but misses other placements.
+- [ ] Replay protected depth on the isolated server with variable costs and difficult, rank-controlled passages. Measure earlier losses and later gains under the same arrival schedule. The reserved project inventory remains sealed pending historical checks.

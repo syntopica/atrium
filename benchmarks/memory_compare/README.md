@@ -50,3 +50,25 @@ Review only the shuffled sheet. A shorter excerpt is judged separately. The summ
 ## Several passages may be necessary
 
 For a separate exhaustive review, freeze acceptable sets of excerpt IDs before revealing results. Use [evidence_rank](evidence_rank.py) with the returned IDs and a list of sufficient sets. For example, `[{"a", "b"}, {"c"}]` means that a and b together suffice, as does c alone. A partial set earns no credit. Use exact judged excerpts, including clipping. Record negative controls independently. Report the reciprocal completion rank separately from single-passage MRR. See the [bounded project comparison](../../docs/evaluations/2026-12-28-retrieval-validation.md) for the distinction.
+
+## Check reserved projects before scoring
+
+For a project study, run this separate preflight on the private author inventory before opening results. Keep one row per question in study order. Assign a canonical project and a paraphrase family across languages. Quarantine uncertain assignments. Use the latest observation among the supporting sources for each row and list every source revision as a lowercase SHA-256 digest. For negatives, list the revisions defining the searched scope. An example row follows.
+
+```json
+{"split":"calibration","project":"blue","family":"cache expiry","observed":"2026-03-01T12:00:00Z","question":"When does the cache expire?","revisions":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+```
+
+Supply both calibration and validation rows. Combine all available earlier questions into a JSON array of strings. Keep the resulting digest in the private study record and compare it before scoring.
+
+```python
+import json
+from pathlib import Path
+from benchmarks.memory_compare.reserved_digest import reserved_digest
+
+rows = json.loads(Path("reservation.json").read_text())
+prior = json.loads(Path("prior.json").read_text())
+print(reserved_digest(rows, prior))
+```
+
+The check requires calibration observations to precede every validation observation. It rejects shared projects, families or revisions across arms and normalized question repeats anywhere in the new inventory or against prior questions. It trusts the declared metadata. Independently review time ranges, aliases, paraphrases and historical revision overlap. Record missing historical inputs as incomplete coverage. This check leaves the blind runner's required historical files and separate judgment protocol in place.

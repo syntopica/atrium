@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-561ad769-5bef-4ee9-8b3e-d11c34361dbb",
+  "title": "Validate explicit temporal corrections and reverts offline",
+  "state": "done",
+  "category": "retrieval",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Equal timestamps left a documented conflict in the temporal study. Exercise explicit correction edges with revision-bound fixtures."
+  ],
+  "closed": "2026-12-28",
+  "result": "Validate explicit temporal corrections and reverts offline",
+  "evidence": [
+    "67 focused checks passed including equal timestamp reversals, conflicting values, temporary overlaps and malformed correction targets. See tests/test_temporal_assertions.py."
+  ]
+}

@@ -58,3 +58,10 @@ git diff --check
 ## Known pitfalls
 
 The 28-question inventory and all older studies are regression material. Earlier 85/88 label files were missing on the previous host. Never treat missing files as proof of independence. A zero score cutoff lost nine supported answers on complete ranking. Reserving one history slot rescued a single repeated case. Both local probes hit the reranking deadline on 28 of 28 queries. The follow-up scored 379 of 1,792 records. Its dense stage improved in isolation while total observed latency increased. Use fresh paired measurements before claiming a speedup or enabling a ranking policy.
+
+## Checkpoint after the paired CPU replay
+
+- [x] Reject a fixed batch of two on mixed short excerpts. See the [paired report](../../evaluations/2026-12-28-paired.md). Keep single-pair inference and the current threshold.
+- [x] Add an offline digest for declared study boundaries and test invalid temporal correction targets, simultaneous reversals and temporary conflicts.
+- [ ] Recover the two historical exclusions on their owning host. Have independent authors prepare the new projects, audit the declared time ranges and freeze the inventory before calibration. The preflight does not certify independence.
+- [ ] Profile the full request path with long records and contention. Keep public comparisons and policy adoption pending blind judgments.

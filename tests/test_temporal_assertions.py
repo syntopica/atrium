@@ -66,6 +66,42 @@ class TestTemporalAssertions:
         assert self.review(later)[0].status == "not_yet_observed"
         assert self.review(replace(claim, observed_at="undated"))[0].status == "unknown"
 
+    @pytest.mark.parametrize("target", ["", "z" * 64, "a" * 64])
+    def test_reject_invalid_or_self_referencing_correction(
+        self, claim: TemporalAssertion, target: str
+    ) -> None:
+        with pytest.raises(ValueError, match="correction"):
+            replace(claim, supersession=Supersession(target, self.start.isoformat()))
+
+    def test_same_instant_revert_requires_an_explicit_edge(self, claim: TemporalAssertion) -> None:
+        change = replace(claim, observed_at=self.start.isoformat())
+        revert = replace(
+            change, value="west", record_id="b" * 64, revision_sha256="2" * 64, expires_at=None
+        )
+        assert [x.status for x in self.review(change, revert)] == ["conflict", "conflict"]
+        corrected = replace(change, supersession=Supersession(revert.record_id, revert.observed_at))
+        original, restored = self.review(corrected, revert)
+        assert original.status == "superseded" and original.assertions == {corrected}
+        assert restored.status == "active" and restored.assertions == {revert}
+        assert self.review(revert, corrected) == [restored, original]
+
+    def test_temporary_overlap_leaves_the_original_active_after_expiry(
+        self, claim: TemporalAssertion
+    ) -> None:
+        original = replace(claim, expires_at=None)
+        exception = replace(
+            claim,
+            value="west",
+            record_id="b" * 64,
+            revision_sha256="2" * 64,
+            valid_from=datetime(2026, 12, 4, tzinfo=UTC),
+        )
+        assert [x.status for x in self.review(original, exception)] == ["active", "future"]
+        during = self.review(original, exception, at=exception.valid_from)
+        assert [x.status for x in during] == ["conflict", "conflict"]
+        after = self.review(original, exception, at=self.boundary)
+        assert [x.status for x in after] == ["active", "expired"]
+
     def test_latest_correction_does_not_reconstruct_prior_history(
         self, claim: TemporalAssertion
     ) -> None:

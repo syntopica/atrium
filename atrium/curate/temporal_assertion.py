@@ -36,6 +36,10 @@ class TemporalAssertion:
         for digest in (self.record_id, self.revision_sha256):
             if not re.fullmatch("[0-9a-f]{64}", digest):
                 raise ValueError("expected an event record ID and revision digest")
+        if self.supersession is not None:
+            target = self.supersession.superseded_by
+            if target == self.record_id or not re.fullmatch("[0-9a-f]{64}", target):
+                raise ValueError("a correction must reference a different record ID")
         if not isinstance(self.span, tuple) or any(type(offset) is not int for offset in self.span):
             raise ValueError("expected an immutable pair of integer offsets")
         start, end = self.span

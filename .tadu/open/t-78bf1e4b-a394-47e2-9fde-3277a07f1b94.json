@@ -8,7 +8,12 @@
   "priority": "high",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
-    "On 28 real project questions the zero threshold suppressed nine of 21 complete answers, while all five negatives returned evidence after four scores. Freeze a disjoint calibration set with more near misses, measure risk versus coverage under multiple cutoffs and retain an explicit inconclusive state."
+    "On 28 real project questions the zero threshold suppressed nine of 21 complete answers, while all five negatives returned evidence after four scores. Freeze a disjoint calibration set with more near misses, measure risk versus coverage under multiple cutoffs and retain an explicit inconclusive state.",
+    "The reserved_digest preflight now binds prior questions and rejects overlap in project, time, revision and family. Prepare independently authored project rows and recover missing historical exclusions before calibration. No threshold change."
   ]
 }

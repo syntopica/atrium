@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-a4087bc0-3b62-460c-9950-cf647e320aec",
+  "title": "Bound the memory a hosted server uses while it embeds an upload",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "2026-12-28: a hosted server with MemoryMax=4G was killed by the OOM killer twice in two days, both times after a computer sent a large batch of new records (anonymous memory about 4.2 GB; about 2.4 GB after a fresh start). systemd restarted it in 5 seconds and no data was lost, but questions in that window fail. The operator raised the limit to 6 GB as a stopgap. Suspects, not measured: the ONNX Runtime arena growing with long texts in the embedding batch, the reranker session loaded at the same time, and the dense matrix built again while the old copy is still in use."
+  ],
+  "done_when": [
+    "The peak memory of a server that embeds a large upload while it answers questions is measured, stays under the limit that docs/server.md recommends, and a test or a documented setting keeps it there."
+  ]
+}

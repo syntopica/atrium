@@ -10,6 +10,7 @@ from atrium.context.context_policy import ContextPolicy
 from atrium.context.context_response import context_response
 from atrium.context.context_steps import context_steps
 from atrium.context.finalize_context import finalize_context
+from atrium.context.incomplete_retrieval import incomplete_retrieval
 from atrium.context.lazy_embedder import LazyEmbedder
 from atrium.context.linked_hits import linked_hits
 from atrium.context.ordered_candidates import ordered_candidates
@@ -72,7 +73,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
             ContextDeadlineError.check(deadline)
             if not ready_for_context(connection, response):
                 return finalize_context(response)
-            route_context_passes(connection, response, lane, workspace, dense_matrix)
+            dense = route_context_passes(connection, response, lane, workspace, dense_matrix)
             active_embedder = embedder if embedder is not None else LazyEmbedder()
             # The word lane's broad pass runs under a wall-clock budget, and an
             # exhausted budget returns nothing. Reported, that is "retrieval ran out
@@ -93,7 +94,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
                         curated=curated,
                         workspace=None if curated else workspace,
                         exhausted=exhausted,
-                        dense_matrix=dense_matrix,
+                        dense_matrix=dense,
                         deadline=deadline,
                     )
                 )
@@ -122,6 +123,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
                 and reranked["applied"]
                 and reranked["scored"]
                 and not exhausted
+                and not incomplete_retrieval(response)
                 and max(hit.score for hit in history + notes) < policy.minimum_peak
             ):
                 response["abstained"] = "weak_evidence"

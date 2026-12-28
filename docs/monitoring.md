@@ -39,6 +39,22 @@ If `--project` points outside a repository, `atrium context` reports an argument
 
 `reader.sourceAgeSeconds` in status and `freshness.source_age_seconds` in context remain `null` when the age of the applied source is unknown. A local refresh stamp, an evidence date and a server sync acknowledgment each measure a different event. `hosted_sync_stale` means the latest recorded sync was at least three hours ago. Even a recent sync cannot establish source age. Older servers leave that age unknown too.
 
+## Diagnose incomplete retrieval
+
+Look for the `rerank` entry in `steps`. Compare `scored` with `candidates` before interpreting a low score. The count includes `reused` records that share exact text with a scored record in the same request. The records retain separate identities and provenance. Older readers may omit these diagnostics.
+
+| `stop_reason` | Interpretation |
+| --- | --- |
+| `empty` | Neither population supplied a candidate. No model call was needed. |
+| `complete` | Every candidate has a score. |
+| `deadline` | The time budget ran out before all pairs could be scored. |
+| `model_error` | A model call failed. |
+| `invalid_score` | A call returned a malformed or non-finite score. |
+
+With partial scoring, unscored records retain their fused order behind the scored head. A warning identifies that tail. If scoring fails before the first result, check for `rerank_unavailable_fused_order`. An interrupted search cannot establish that the answer is absent. See [Find gaps](retrieval.md#find-gaps).
+
+Hosted context includes queue time in its deadline. Expired waiters leave the queue, and the server records a timeout if retrieval or response preparation finishes too late. A native inference already in progress can still finish after its budget. Measure actual end-to-end time separately from the rerank step.
+
 ## Read status files from a dashboard
 
 For frequent checks, read the files in `<state>/status/`. Doctor can cost minutes and substantial memory on large stores. The refresh job publishes its reports even after a failed stage when possible. Check `writtenAt` in case a writer could not finish.

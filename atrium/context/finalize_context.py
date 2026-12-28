@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from atrium.context.incomplete_retrieval import incomplete_retrieval
 from atrium.context.routine_warnings import ROUTINE_WARNINGS
 
 
@@ -16,6 +17,7 @@ def finalize_context(response: dict[str, Any]) -> dict[str, Any]:
         not response["evidence"]
         and response["index_status"] != "unavailable"
         and "abstained" not in response
+        and not incomplete_retrieval(response)
     ):
         response["warnings"].append("no_matches")
     response["degraded"] = any(warning not in ROUTINE_WARNINGS for warning in response["warnings"])

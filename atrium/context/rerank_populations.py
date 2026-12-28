@@ -29,11 +29,13 @@ def rerank_populations(
     """
     history, notes = populations
     started = time.monotonic()
+    details: dict[str, Any] = {}
     scores = score_until_deadline(
-        reranker, query, interleaved_hits(history, notes), started + budget_s
+        reranker, query, interleaved_hits(history, notes), started + budget_s, step=details
     )
     step = {
         "pass": "rerank",
+        **details,
         "candidates": len(history) + len(notes),
         "candidate_limit": depth * 2,
         "applied": len(scores) == len(history) + len(notes),

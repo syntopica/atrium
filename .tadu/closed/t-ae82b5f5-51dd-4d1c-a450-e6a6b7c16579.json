@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-ae82b5f5-51dd-4d1c-a450-e6a6b7c16579",
+  "title": "Reuse request-local dense scoring for history and curated passes",
+  "state": "done",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Each context pass recomputes role masks and a full matrix product. Verify identical winners, scoped validation and invalidation on a changed query vector."
+  ],
+  "closed": "2026-12-28",
+  "result": "Reuse request-local dense scoring for history and curated passes",
+  "evidence": [
+    "tests/test_dense_reuse.py verifies one matrix product for identical vectors and live validation on both passes. Forty paired observations preserved IDs and scores and reduced scoped dense p50 from 27.35 to 17.01 ms. See docs/evaluations/2026-12-28-retrieval-reliability.md."
+  ]
+}

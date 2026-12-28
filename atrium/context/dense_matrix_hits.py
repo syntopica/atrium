@@ -8,7 +8,7 @@ import numpy as np
 
 from atrium.context.context_scope import context_scope
 from atrium.context.dense_matrix import DenseMatrix
-from atrium.context.dense_matrix_scope import dense_matrix_scope
+from atrium.context.dense_request import DenseRequest
 from atrium.embed.semantic_roles import SEMANTIC_ROLES
 from atrium.retrieve.hit import Hit
 from atrium.sql.load_sql import load_sql
@@ -16,7 +16,7 @@ from atrium.sql.load_sql import load_sql
 
 def dense_matrix_hits(  # noqa: PLR0913 -- same contract as dense_hits plus the matrix
     connection: sqlite3.Connection,
-    matrix: DenseMatrix,
+    matrix: DenseMatrix | DenseRequest,
     vector: np.ndarray,
     limit: int,
     *,
@@ -35,12 +35,12 @@ def dense_matrix_hits(  # noqa: PLR0913 -- same contract as dense_hits plus the 
     several rows (an episode and each of its facts) is returned once, at its
     best row's score.
     """
-    rows = np.flatnonzero(dense_matrix_scope(matrix, curated=curated, workspace=workspace))
+    request = matrix if isinstance(matrix, DenseRequest) else DenseRequest(matrix)
+    matrix = request.matrix
+    rows = request.rows(curated=curated, workspace=workspace)
     if not len(rows):
         return []
-    # Every row is scored, in scope or not: copying the rows in scope first took
-    # 1.2 to 3 s a question on the memory server, scoring them all takes 10 ms.
-    scores = matrix.vectors @ np.asarray(vector, dtype=np.float32)
+    scores = request.scores(vector)
     if not np.isfinite(scores[rows]).all():
         raise ValueError("invalid context vector scores")
     order = rows[np.argsort(-scores[rows], kind="stable")]

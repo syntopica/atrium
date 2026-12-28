@@ -4,6 +4,7 @@ from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
+from atrium.context.incomplete_retrieval import incomplete_retrieval
 from atrium.gaps.best_score import best_score
 from atrium.gaps.is_gap import is_gap
 from atrium.gaps.normalized_question import normalized_question
@@ -20,8 +21,10 @@ def gap_report(events: Iterable[dict[str, Any]], top: int) -> dict[str, Any]:
     gaps: dict[str, dict[str, Any]] = {}
     served: Counter[str] = Counter()
     answered = 0
+    incomplete = 0
     for event in events:
         answered += 1
+        incomplete += int(incomplete_retrieval(event))
         for item in event.get("evidence") or []:
             if item.get("record_id"):
                 served[item["record_id"]] += 1
@@ -41,6 +44,7 @@ def gap_report(events: Iterable[dict[str, Any]], top: int) -> dict[str, Any]:
     ranked = sorted(gaps.values(), key=lambda gap: (-gap["asked"], gap.get("last_asked") or ""))
     return {
         "answers": answered,
+        "incomplete_retrievals": incomplete,
         "gaps": ranked[:top],
         "gap_count": len(ranked),
         "served": [{"record_id": rid, "times": n} for rid, n in served.most_common(top)],

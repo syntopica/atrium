@@ -81,7 +81,9 @@ CLI and local MCP context calls try to append a line to `<state>/synthesis/queri
 atrium gaps --days 14
 ```
 
-The report lists unanswered questions, most frequent first, and the records served most often. An empty answer or a best reranked score below zero can count as a gap. An unavailable index does not. Use repeated gaps to decide which note to write next.
+The report lists unanswered questions, most frequent first, and the records served most often. A completed search with no evidence or a best reranked score below zero can count as a gap. An unavailable index cannot. Use repeated gaps to decide which note to write next.
+
+Check `incomplete_retrievals` before drawing conclusions. A cut-off query, exhausted lexical budget, dropped stale vectors, lexical fallback or interrupted rerank can hide an answer. These requests still count toward records served but do not produce gaps. A full candidate list alone is routine. For details see [retrieval diagnostics](monitoring.md#diagnose-incomplete-retrieval).
 
 ## Why the rankings differ
 

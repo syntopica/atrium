@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from atrium.context.context_response import context_response
+from atrium.context.incomplete_retrieval import incomplete_retrieval
 from atrium.context.routine_warnings import ROUTINE_WARNINGS
 from atrium.hosted.call_hosted_tool import call_hosted_tool
 from atrium.hosted.hosted_connection import hosted_connection
@@ -12,6 +13,7 @@ from atrium.hosted.hosted_freshness import hosted_freshness
 from atrium.hosted.hosted_wait_s import hosted_wait_s
 from atrium.recall.project_workspace import project_workspace
 from atrium.sync.sync_error import SyncError
+from atrium.telemetry.compact_steps import compact_steps
 
 
 def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request envelope
@@ -58,12 +60,15 @@ def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request enve
     for field in ("evidence", "retired", "index_status", "requires_live_verification", "truncated"):
         if field in answer:
             response[field] = answer[field]
+    response["steps"] = compact_steps(answer)
     response["freshness"] = hosted_freshness()
     sent = len(arguments["query"])
     response["route"].update(query_chars_requested=len(query), query_chars_sent=sent)
     if sent < len(query):
         own.append("hosted_query_truncated")
     response["warnings"] = [*own, *answer["warnings"]]
+    if incomplete_retrieval(response):
+        response["warnings"] = [w for w in response["warnings"] if w != "no_matches"]
     response["degraded"] = any(w not in ROUTINE_WARNINGS for w in response["warnings"])
     response["text_chars"] = sum(len(item["text"]) for item in answer["evidence"])
     return response

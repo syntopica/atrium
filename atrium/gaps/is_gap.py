@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from atrium.context.incomplete_retrieval import incomplete_retrieval
 from atrium.gaps.best_score import best_score
 from atrium.gaps.gap_score_threshold import GAP_SCORE_THRESHOLD
 
@@ -13,6 +14,8 @@ def is_gap(event: dict[str, Any]) -> bool:
     about what the memory holds.
     """
     if event.get("index_status") not in ("ready", "empty"):
+        return False
+    if incomplete_retrieval(event):
         return False
     if not event.get("evidence"):
         return True

@@ -114,7 +114,10 @@ def test_context_reports_the_rerank_step_and_its_fallbacks(corpus):
         connection, "Server-a mail routing", project=project, lane="words", state=state,
         reranker=_ThenLate(1),
     )  # fmt: skip
-    assert partial["steps"][-1]["scored"] == 1
+    # The fixture has two identical history records separated by a note.
+    assert partial["steps"][-1]["scored"] == 2
+    assert partial["steps"][-1]["reused"] == 1
+    assert partial["steps"][-1]["stop_reason"] == "deadline"
     assert "rerank_partial_fused_tail" in partial["warnings"]
     late = retrieve_context(
         connection, "Server-a mail routing", project=project, lane="words", state=state,

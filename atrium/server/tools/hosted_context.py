@@ -6,8 +6,10 @@ from typing import Any, Literal
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+from atrium.context.context_deadline_error import ContextDeadlineError
 from atrium.context.context_from_index import context_from_index
 from atrium.hosted.hosted_wait_s import hosted_wait_s
 from atrium.serve.deadline_reranker import DeadlineReranker
@@ -55,12 +57,13 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
         check_limit("max_chars", max_chars, 40000)
         workspace = None if project is None else hosted_project(ctx, data, project)
         try:
-            with engine.lock:
+            with engine.lock.until(client_deadline):
                 matrix, warnings = (
                     (None, [])
                     if engine.holder is None
                     else engine.holder.current(live_dense_generation(engine.index))
                 )
+                ContextDeadlineError.check(client_deadline)
                 response = context_from_index(
                     engine.index,
                     query,
@@ -74,10 +77,16 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
                     reranker=None
                     if engine.reranker is None
                     else DeadlineReranker(engine.reranker, client_deadline),
+                    deadline=client_deadline,
                     rerank_budget_s=hosted_rerank_budget_s(lane),
                 )
+            ContextDeadlineError.check(client_deadline)
             response["warnings"].extend([*warnings, *sync_warnings(data)])
             answer = hosted_context_response(response)
+            ContextDeadlineError.check(client_deadline)
+        except ContextDeadlineError:
+            access_note(ctx)["status"] = 504
+            raise ToolError("the context request timed out") from None
         except Exception as error:
             raise tool_failure(ctx, "the context request failed", error) from None
         access_note(ctx)["records"] = [item["record_id"] for item in answer["evidence"]]

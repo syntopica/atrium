@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-fdec1a6e-09e7-4d93-9316-bee8a3e4ce1a",
+  "title": "Stop expired hosted context requests before acquiring the model",
+  "state": "done",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "The hosted lock waits past client_deadline and context_from_index does not receive it. Preserve FIFO for remaining callers and test expired queue entries."
+  ],
+  "closed": "2026-12-28",
+  "result": "Stop expired hosted context requests before acquiring the model",
+  "evidence": [
+    "tests/test_hosted_deadline.py covers expired admission, FIFO recovery, no model call while blocked, fallback and timeouts during matrix and sync checks. The hosted regression suite passed."
+  ]
+}

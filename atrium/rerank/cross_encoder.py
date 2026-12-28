@@ -77,12 +77,14 @@ class CrossEncoder:
                     assert self._query_tokenizer is not None
                     capped = cap_query_tokens(self._query_tokenizer, query, self._max_len // 2)
                     prepared = self._prepared.last = (deadline, query, capped)
-                scores.extend(self._forward(prepared[2], texts[start : start + _BATCH_SIZE]))
+                scores.extend(
+                    self._forward(prepared[2], texts[start : start + _BATCH_SIZE], deadline)
+                )
         if not all(np.isfinite(scores)):
             raise RuntimeError("reranker produced a non-finite score")
         return scores
 
-    def _forward(self, query: str, texts: list[str]) -> list[float]:
+    def _forward(self, query: str, texts: list[str], deadline: float) -> list[float]:
         assert self._tokenizer is not None
         assert self._query_tokenizer is not None
         assert self._session is not None
@@ -92,6 +94,8 @@ class CrossEncoder:
         feed = {"input_ids": input_ids, "attention_mask": attention_mask}
         if self._type_ids:
             feed["token_type_ids"] = np.asarray([e.type_ids for e in encodings], dtype=np.int64)
+        if time.monotonic() >= deadline:
+            raise TimeoutError("rerank deadline passed")
         (logits,) = self._session.run(None, feed)
         return [float(value) for value in np.asarray(logits).reshape(-1)]
 

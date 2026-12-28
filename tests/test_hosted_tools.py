@@ -58,7 +58,11 @@ def test_hosted_and_local_context_return_the_same_evidence(server, reranker):
         "degraded",
         "requires_live_verification",
         "truncated",
+        "steps",
     }
+    assert [step["pass"] for step in hosted["steps"]] == [step["pass"] for step in local["steps"]]
+    assert hosted["steps"][-1]["stop_reason"] == "complete"
+    assert hosted["steps"][-1]["scored"] == local["steps"][-1]["scored"]
     assert hosted["served_by"] == "hosted"
     assert hosted["freshness"]["source_age_seconds"] is None
     assert hosted["degraded"] is False, hosted["warnings"]

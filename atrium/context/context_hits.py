@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from atrium.context.curated_lexical_weight import CURATED_LEXICAL_WEIGHT
 from atrium.context.dense_hits import dense_hits
 from atrium.context.dense_matrix_hits import dense_matrix_hits
-from atrium.context.dense_matrix_scope import dense_matrix_scope
+from atrium.context.dense_request import DenseRequest
 from atrium.context.history_lexical_weight import HISTORY_LEXICAL_WEIGHT
 from atrium.context.lexical_hits import lexical_hits
 from atrium.context.vector_presence import vector_presence
@@ -31,7 +31,7 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
     workspace: str | None = None,
     exhausted: set[str] | None = None,
     deadline: float | None = None,
-    dense_matrix: "DenseMatrix | None" = None,
+    dense_matrix: "DenseMatrix | DenseRequest | None" = None,
 ) -> list[Hit]:
     """Fuse 50/50 for history and 30/70 for notes, at 60-candidate depth per population.
 
@@ -64,8 +64,10 @@ def context_hits(  # noqa: PLR0913 -- shared scope and lane contract
         if lane == "auto"
         else []
     )
+    if dense_matrix is not None and not isinstance(dense_matrix, DenseRequest):
+        dense_matrix = DenseRequest(dense_matrix)
     present = (
-        bool(dense_matrix_scope(dense_matrix, curated=curated, workspace=workspace).any())
+        bool(dense_matrix.rows(curated=curated, workspace=workspace).size)
         if dense_matrix is not None
         else vector_presence(connection, curated=curated, workspace=workspace)
     )

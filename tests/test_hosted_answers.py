@@ -88,6 +88,8 @@ def test_context_comes_from_the_server_in_the_local_contract(server, state, proj
     assert answer["index_status"] == "ready"
     assert "beta" in answer["evidence"][0]["text"]
     assert answer["scope"]["workspace"] == PROJECT
+    assert answer["steps"][-1]["stop_reason"] == "complete"
+    assert all("scope" not in step for step in answer["steps"])
     # The first is this home without an instance, the second the server's own.
     expected = {"configuration_legacy_default", "curated_semantic_layer_empty"}
     assert set(answer["warnings"]) <= expected

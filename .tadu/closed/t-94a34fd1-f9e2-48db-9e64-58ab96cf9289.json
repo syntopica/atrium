@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-94a34fd1-f9e2-48db-9e64-58ab96cf9289",
+  "title": "Distinguish no candidates, truncated retrieval and interrupted reranking across readers",
+  "state": "done",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Empty pools label the model unavailable, exhausted lexical searches can report no matches and hosted responses strip rerank diagnostics. Reproduce in local and hosted tests.",
+    "A rejected text reappears as an unscored duplicate after an unrelated timeout. Test the order A, B, A with a weak score then a timeout. Check expiration after tokenization and distinguish model failure from a deadline.",
+    "The gaps report treats incomplete retrieval as a knowledge gap. Count inconclusive attempts separately and preserve served counts."
+  ],
+  "closed": "2026-12-28",
+  "result": "Distinguish no candidates, truncated retrieval and interrupted reranking across readers",
+  "evidence": [
+    "52 targeted tests passed including hosted parity, empty pools, malformed scores, interrupted duplicates and legacy events. On the same 28 partial responses the previous rule flagged 22 gaps. All 28 now count as incomplete. See docs/evaluations/2026-12-28-retrieval-reliability.md."
+  ]
+}

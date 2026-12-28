@@ -91,6 +91,8 @@ The command records pull failures in `<state>/pull-refusals.json`, keyed by prov
 
 Review [the refresh script](../bin/atrium-refresh) before scheduling it. It requires `SYNTOPICA_DATA`, the checkout's `.venv/bin/atrium` and Scribe under `engines/scribe` or `SCRIBE_CHECKOUT`. It assumes the default archive and state paths. Check these against your configuration before using the script with custom paths.
 
+The job exports every client Scribe supports unless the instance names some. To choose, list them in `.config/refresh-sources` under the data directory, separated by commas, spaces or new lines, for example `claude-code,codex`. Lines starting with `#` are comments. A file that names no client fails the pass without exporting. The list limits new exports only, so conversations already in the archive stay there.
+
 The job exports a slice through Scribe and imports it into the full archive. It indexes that archive, indexes session summaries, refreshes configured pages with `--pull` and embeds missing vectors. It can read real transcripts through Scribe and contact Git remotes and model hosts. See [monitoring](monitoring.md) for partial failures.
 
 An import can copy gigabytes to `archive.jsonl.backup-<stamp>` beside the archive before replacing it. The default script keeps the newest backup there. To avoid a synced folder, set `ATRIUM_ARCHIVE_BACKUP_DIR` to an absolute directory in the refresh job's environment. This applies to the launchd job installed by the hub's `schedule` command or your own scheduler. Scribe creates the directory if needed and prunes older matching backups there. Protect backups like the archive itself.

@@ -83,7 +83,19 @@ log "refresh start"
 
 # --allow-partial: one unreadable transcript must not stop every other one.
 begin export
-(cd "$scribe" && pnpm conversations:export --output "$slice" --force --allow-partial)
+# The clients this instance chose, as `--source` takes them. No file: every one.
+selection="$SYNTOPICA_DATA/.config/refresh-sources"
+sources=""
+if [ -e "$selection" ]; then
+  sources=$(grep -v '^[[:space:]]*#' "$selection" | tr -s ' \t\r\n,' '\n' | paste -s -d, -)
+  # A selection that names nothing must not fall back to exporting everything.
+  if [ -z "$(printf '%s' "$sources" | tr -d ,)" ]; then
+    log "$selection selects no client; remove it to export every client"
+    exit 2
+  fi
+fi
+(cd "$scribe" && pnpm conversations:export --output "$slice" --force --allow-partial \
+  ${sources:+--source "$sources"})
 begin import
 if [ -n "$backup_dir" ]; then
   # scribe prunes older backups in that directory itself.

@@ -5,11 +5,12 @@
   "state": "pending",
   "category": "bugs",
   "type": "bug",
-  "priority": "low",
+  "priority": "high",
   "kind": "task",
   "created": "2026-12-28",
   "notes": [
-    "Measured on 2026-12-28 with synthetic values: MYSQL_PWD=, PGPASSWORD=, DB_PASSWORD= and mysql --password= keep a value of 4 to 7 characters, and PGPASSWORD=correct-horse stays because the rule asks for a digit. The minimum of eight is the rule shared with scribe, so decide it for both. The glued -p of a client already takes any length."
+    "Measured on 2026-12-28 with synthetic values: MYSQL_PWD=, PGPASSWORD=, DB_PASSWORD= and mysql --password= keep a value of 4 to 7 characters, and PGPASSWORD=correct-horse stays because the rule asks for a digit. The minimum of eight is the rule shared with scribe, so decide it for both. The glued -p of a client already takes any length.",
+    "2026-12-28 independent audit at f873085: redact_sensitive_text left a seven-character alphanumeric synthetic DB_PASSWORD value intact. Both nine-character controls were masked. Treat the explicit password field as high impact across output surfaces. No live secret inspected."
   ],
   "done_when": [
     "A test shows a short and a digitless password redacted after a password variable or --password, with the spared-value tests still passing"

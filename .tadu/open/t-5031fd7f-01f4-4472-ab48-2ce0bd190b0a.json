@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-5031fd7f-01f4-4472-ab48-2ce0bd190b0a",
+  "title": "Measure false positives on unanswerable context questions",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "A fabricated identifier returned zero words hits but eight automatic hits including six links without degradation. Add negative controls and compare abstention against paraphrase recall before changing thresholds."
+  ],
+  "done_when": [
+    "A blinded evaluation reports false positives and first relevant source at a fixed budget across lanes, including incomplete reranking."
+  ]
+}

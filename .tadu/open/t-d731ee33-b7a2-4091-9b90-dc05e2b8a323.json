@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-d731ee33-b7a2-4091-9b90-dc05e2b8a323",
+  "title": "Prove recovery of unique memory separately from rebuilding SQLite",
+  "state": "pending",
+  "category": "recovery",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "AGENTS describes layer two as replaceable. docs/operations.md:62 and docs/server.md:143,184 identify unique statements and unacknowledged hosted writes. Build a synthetic recovery inventory and distinguish a successful index rebuild from a complete restore."
+  ],
+  "done_when": [
+    "A disposable recovery drill verifies saved statements, decisions, aliases and hosted acknowledgements, and detects an omitted unique input."
+  ]
+}

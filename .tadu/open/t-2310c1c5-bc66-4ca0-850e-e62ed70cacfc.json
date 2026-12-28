@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-2310c1c5-bc66-4ca0-850e-e62ed70cacfc",
+  "title": "Expose hosted freshness and local fallback availability",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "At f873085 hosted context was ready with last_refresh null while status --json reported no index. Substring, limit 21 and max_chars 40001 each returned unavailable. Distinguish the active reader, its last applied source generation and the local fallback in diagnostics."
+  ],
+  "done_when": [
+    "A hosted-only fixture identifies the active source, unknown age and unsupported requests without suggesting local ingestion as the only remedy."
+  ]
+}

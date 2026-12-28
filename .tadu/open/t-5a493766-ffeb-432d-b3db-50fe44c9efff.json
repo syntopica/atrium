@@ -5,14 +5,15 @@
   "state": "pending",
   "category": "retrieval",
   "type": "perf",
-  "priority": "normal",
+  "priority": "high",
   "kind": "task",
   "created": "2026-12-27",
   "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
   "notes": [
     "2026-12-27: merge_by_score places all the links of a scored note right after it. On one labeled question a hub page and its links took the 8 slots and the scored conversation that answers it was left out, on a local index and on a hosted one.",
     "2026-12-27: Second occurrence, found while an agent asked the hosted server about this project: one topic page and more than five of the notes it links took most of the evidence slots.",
-    "Left open: done_when needs a ranking comparison on freshly labeled questions against a real index, and this session was barred from the live index."
+    "Left open: done_when needs a ranking comparison on freshly labeled questions against a real index, and this session was barred from the live index.",
+    "2026-12-28 audit: a hosted Spanish model question returned 6/8 links in dense and 4/8 in auto. A synthetic merge with scores 9 and 8 placed the scored conversation ninth after seven links. Compare a per-parent cap on fresh blind labels."
   ],
   "done_when": [
     "A ranking comparison on labeled questions that were not used to find this shows no lost answers and the hub case answered."

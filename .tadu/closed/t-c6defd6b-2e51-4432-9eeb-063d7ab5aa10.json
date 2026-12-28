@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
   "title": "Verify the hosted memory service before activating production sync",
-  "state": "in_progress",
+  "state": "done",
   "category": "infrastructure",
   "type": "feature",
   "priority": "high",
@@ -27,5 +27,10 @@
   ],
   "done_when": [
     "Complete the service plan checks A and B, scan a private export, compare real retrieval, confirm scheduled sync after a day and prove recovery."
+  ],
+  "closed": "2026-12-28",
+  "result": "Verify the hosted memory service before activating production sync",
+  "evidence": [
+    "2026-12-28: more than a day after the scheduled sync was installed, the server check reported the last sync under 20 minutes old, 0 unacknowledged records and no warnings, also after its index was compacted. Checks A and B, the full load, the retrieval comparison, the scan of the private export and the recovery proofs were done earlier. The strict time limit is not met and stays open in its own task about serving two questions at once."
   ]
 }

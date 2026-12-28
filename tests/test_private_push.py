@@ -1,6 +1,7 @@
 """Rehearse the publication check against local synthetic push ranges."""
 
 import os
+import struct
 import subprocess
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from hooks.private_names.check_push import check_push
         ("task.json", "clean", "hidden-123", "added lines"),
         ("task.json", "hidden-123", "clean", "messages"),
         ("hidden-123.json", "clean", "clean", "paths"),
-        ("shot.png", "clean", "hidden-123", ""),
+        ("shot.png", "clean", "hidden-123", "PNG"),
         ("hidden-123.png", "clean", "clean", "paths"),
         ("task.json", "clean", "clean", ""),
     ],
@@ -127,3 +128,40 @@ def test_an_annotated_tag_message_is_checked(
     for line in (new_tag("v2", "hidden-123", "HEAD"), new_tag("v3", "clean", "v2")):
         with pytest.raises(ValueError, match="tag messages"):
             check_push([line])
+
+
+def test_a_png_in_an_intermediate_commit_may_hold_pixels_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        monkeypatch.delenv(key, raising=False)
+    patterns = tmp_path / "patterns"
+    patterns.write_text(r"HIDDEN-\d+")
+    monkeypatch.setenv("SYNTOPICA_PERSONAL_DATA_PATTERNS", str(patterns))
+    git = ["git", "-c", "user.name=Tester", "-c", "user.email=test@example.invalid"]
+    git += ["-c", "core.hooksPath=" + os.devnull, "-c", "commit.gpgSign=false"]
+    subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+    subprocess.run([*git, "commit", "--allow-empty", "-qm", "base"], check=True)
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I4s", len(body), kind) + body + b"\0\0\0\0"
+
+    def added_and_removed(content: bytes) -> str:
+        old = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+        (tmp_path / "shot.PNG").write_bytes(content)
+        subprocess.run([*git, "add", "shot.PNG"], check=True)
+        subprocess.run([*git, "commit", "-qm", "add"], check=True)
+        subprocess.run([*git, "rm", "-q", "shot.PNG"], check=True)
+        subprocess.run([*git, "commit", "-qm", "remove"], check=True)
+        new = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+        return f"refs/heads/main {new} refs/heads/main {old}"
+
+    head = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", b"0" * 13)
+    check_push([added_and_removed(head + chunk(b"IEND", b""))])
+    for content in (
+        head + chunk(b"tEXt", b"note\0x") + chunk(b"IEND", b""),
+        head + chunk(b"IEND", b"") + b"trailing",
+    ):
+        with pytest.raises(ValueError, match="PNG"):
+            check_push([added_and_removed(content)])

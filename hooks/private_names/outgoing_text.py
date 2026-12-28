@@ -10,7 +10,7 @@ def outgoing_text(revisions: list[str]) -> Iterator[tuple[str, str]]:
     """Include intermediate commits and merge resolutions, independent of the checkout.
 
     PNG content is left out: a short pattern matches compressed pixels by chance.
-    Its path is still checked, and a test refuses text chunks in tracked images.
+    Its path is still checked, and ``check_push`` refuses anything but pixels in it.
     """
     for message in tag_messages(revisions[0].rpartition("..")[2]):
         yield "tag messages", message

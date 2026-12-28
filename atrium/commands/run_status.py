@@ -18,6 +18,7 @@ def run_status(  # noqa: PLR0913 -- the CLI surface: each argument is one flag
     coverage: bool = False,
     publish: Path | None = None,
     as_json: bool = False,
+    reader: dict[str, object] | None = None,
 ) -> int:
     """Show what the index holds -- and say loudly when it is answering stale.
 
@@ -28,7 +29,7 @@ def run_status(  # noqa: PLR0913 -- the CLI surface: each argument is one flag
 
     ``publish`` is the state directory to write ``status/refresh.json`` into,
     from the same open index, so the file and the printed lines agree.
-    ``as_json`` prints that same document instead of the text report.
+    ``as_json`` adds offline reader diagnostics unless printing a published receipt.
     """
     import time
 
@@ -83,8 +84,14 @@ def run_status(  # noqa: PLR0913 -- the CLI surface: each argument is one flag
     if as_json:
         import json
 
+        if publish is None and document is not None and reader is not None:
+            document["reader"] = reader
         print(json.dumps(document, sort_keys=True))
         return 0
+    if reader is not None:
+        print(
+            f"  configured reader: {reader['configured']}, local index present, source age unknown"
+        )
     print(f"  index: {index}")
     print(f"  built by: schema {build.get('schema')}, pipeline {build.get('pipeline')}")
     print(f"  records: {records:,}")

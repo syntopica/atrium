@@ -26,6 +26,10 @@ def verify_snapshot(directory, manifest):
         documents[row["record_id"]] = row["conversation_id"]
     if digest.hexdigest() != manifest["corpus_vector_sha256"]:
         raise ValueError("corpus or vector digest changed")
+    if "policies" in manifest.get("protocol", {}):
+        if len(documents) != len(vectors) or len(documents) != manifest["records"]:
+            raise ValueError("policy corpus parity failed")
+        return documents
     if not (
         len(documents)
         == len(vectors)

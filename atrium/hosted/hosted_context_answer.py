@@ -7,6 +7,8 @@ from atrium.context.context_response import context_response
 from atrium.context.routine_warnings import ROUTINE_WARNINGS
 from atrium.hosted.call_hosted_tool import call_hosted_tool
 from atrium.hosted.hosted_connection import hosted_connection
+from atrium.hosted.hosted_context_limit import hosted_context_limit
+from atrium.hosted.hosted_freshness import hosted_freshness
 from atrium.hosted.hosted_wait_s import hosted_wait_s
 from atrium.recall.project_workspace import project_workspace
 from atrium.sync.sync_error import SyncError
@@ -20,8 +22,7 @@ def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request enve
     Raises:
         SyncError: a server is configured and gave no usable answer.
     """
-    # The server has no substring lane, and its limits are lower than the local ones.
-    if lane == "substring" or limit > 20 or max_chars > 40000:  # noqa: PLR2004
+    if hosted_context_limit(lane, limit, max_chars):
         return None
     connection = hosted_connection(state)
     if connection is None:
@@ -39,13 +40,21 @@ def hosted_context_answer(  # noqa: PLR0913, PLR0917 -- mirrors the request enve
         arguments["project"] = workspace
     # The server counts the same seconds from its side; one more covers the way there and back.
     answer = call_hosted_tool(connection, "context", arguments, hosted_wait_s(lane) + 1.0)
-    if not isinstance(answer, dict) or not isinstance(answer.get("evidence"), list):
+    if (
+        not isinstance(answer, dict)
+        or not isinstance(answer.get("evidence"), list)
+        or not isinstance(answer.get("warnings"), list)
+    ):
         raise SyncError("the server's context answer has another shape")
     response = context_response(query, project, workspace, limit, max_chars, lane, state)
     # How fresh this computer's own index is says nothing about the server's.
     own = [w for w in response["warnings"] if not w.startswith("refresh_")]
     response.update(answer)
-    response["freshness"] = {"status": "hosted", "last_refresh": None, "source": None}
+    response["freshness"] = hosted_freshness()
+    sent = len(arguments["query"])
+    response["route"].update(query_chars_requested=len(query), query_chars_sent=sent)
+    if sent < len(query):
+        own.append("hosted_query_truncated")
     response["warnings"] = [*own, *answer["warnings"]]
     response["degraded"] = any(w not in ROUTINE_WARNINGS for w in response["warnings"])
     response["text_chars"] = sum(len(item["text"]) for item in answer["evidence"])

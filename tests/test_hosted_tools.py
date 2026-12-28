@@ -49,6 +49,8 @@ def test_hosted_and_local_context_return_the_same_evidence(server, reranker):
     assert ids(hosted["evidence"]) == ids(local["evidence"])
     assert [i["text"] for i in hosted["evidence"]] == [i["text"] for i in local["evidence"]]
     assert set(hosted) == {
+        "served_by",
+        "freshness",
         "evidence",
         "retired",
         "warnings",
@@ -57,6 +59,8 @@ def test_hosted_and_local_context_return_the_same_evidence(server, reranker):
         "requires_live_verification",
         "truncated",
     }
+    assert hosted["served_by"] == "hosted"
+    assert hosted["freshness"]["source_age_seconds"] is None
     assert hosted["degraded"] is False, hosted["warnings"]
     assert not [w for w in hosted["warnings"] if w.startswith(("refresh_", "configuration_"))]
 
@@ -132,6 +136,7 @@ def test_an_unreviewed_memory_is_searchable_but_not_evidence(server):
         ("context", {"query": "x" * 4001}, "4000"),
         ("context", {"query": "x", "lane": "substring"}, "lane"),
         ("search", {"query": "x", "limit": 21}, "limit"),
+        ("search", {"query": "x" * 4001}, "4000"),
         ("search", {"query": ""}, "query"),
         ("search", {"query": "x", "extra": 1}, "extra"),
         ("recall", {"project": "demo", "limit": 0}, "limit"),

@@ -4,7 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 
+from benchmarks.memory_compare.check_policies import check_policies
 from benchmarks.memory_compare.comparison_backends import COMPARISON_BACKENDS
+from benchmarks.memory_compare.policy_sources import policy_sources
+from benchmarks.memory_compare.trial_policies import TRIAL_POLICIES
 from benchmarks.memory_compare.verify_snapshot import verify_snapshot
 
 
@@ -17,6 +20,9 @@ def blind_inputs(directory: Path) -> tuple[dict, list[dict], dict]:
     for name in ("questions.json", "queries.npy", "results.jsonl", "question_hashes.json"):
         if hashlib.sha256((directory / name).read_bytes()).hexdigest() != manifest["hashes"][name]:
             raise ValueError("blind run inputs changed")
+    trial = "policies" in manifest["protocol"]
+    if trial:
+        check_policies(directory, manifest)
     hashes = json.loads((directory / "question_hashes.json").read_text())
     if hashes["blind"] != manifest["hashes"]["questions.json"]:
         raise ValueError("questions changed after freezing")
@@ -25,7 +31,8 @@ def blind_inputs(directory: Path) -> tuple[dict, list[dict], dict]:
     questions = {row["id"]: row["question"] for row in frozen}
     if not questions or len(questions) != len(frozen):
         raise ValueError("invalid question set")
-    pending = {(qid, name) for qid in questions for name in COMPARISON_BACKENDS}
+    names = tuple(TRIAL_POLICIES) if trial else COMPARISON_BACKENDS
+    pending = {(qid, name) for qid in questions for name in names}
     calls = []
     for line in (directory / "results.jsonl").read_text().splitlines():
         row = json.loads(line)
@@ -34,11 +41,11 @@ def blind_inputs(directory: Path) -> tuple[dict, list[dict], dict]:
             raise ValueError("unexpected, duplicated or pre-scored call")
         pending.remove(key)
         ids = row["record_ids"]
-        if not isinstance(ids, list) or any(rid not in documents for rid in ids):
+        if not isinstance(ids, list) or (not trial and any(rid not in documents for rid in ids)):
             raise ValueError("unknown passage in result journal")
         if row["error"] and ids:
             raise ValueError("a failed backend cannot earn credit")
         calls.append(row)
     if pending:
         raise ValueError("missing backend call")
-    return questions, calls, documents
+    return questions, calls, policy_sources(directory, calls, documents) if trial else documents

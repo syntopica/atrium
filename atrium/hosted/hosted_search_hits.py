@@ -1,5 +1,6 @@
 """The ranked passages of a search, from the memory server."""
 
+import sys
 from dataclasses import fields
 from pathlib import Path
 
@@ -21,7 +22,8 @@ def hosted_search_hits(
     connection = hosted_connection(state)
     if connection is None:
         return None
-    arguments = {"query": query[:4000], "limit": min(limit, 20)}
+    question = query[:4000]
+    arguments = {"query": question, "limit": min(limit, 20)}
     if workspace is not None:
         arguments["project"] = workspace
     items = hosted_list(call_hosted_tool(connection, "search", arguments, 20.0))
@@ -30,4 +32,11 @@ def hosted_search_hits(
         hits = [Hit(**{name: item[name] for name in names}) for item in items]
     except KeyError:
         raise SyncError("the server's search answer has another shape") from None
+    if len(question) < len(query):
+        print(
+            f"atrium: hosted_query_truncated: searched only the first {len(question)} of {len(query)} characters",
+            file=sys.stderr,
+        )
+    if arguments["limit"] != limit:
+        print(f"atrium: hosted search limited to {arguments['limit']} hits", file=sys.stderr)
     return hits, {item["record_id"]: item["hosts"] for item in items if "hosts" in item}

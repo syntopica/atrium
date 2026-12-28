@@ -6,13 +6,14 @@ from typing import TYPE_CHECKING, Any
 
 from atrium.context.context_deadline_error import ContextDeadlineError
 from atrium.context.context_hits import context_hits
-from atrium.context.context_indexes_ready import context_indexes_ready
+from atrium.context.context_policy import ContextPolicy
 from atrium.context.context_response import context_response
 from atrium.context.context_steps import context_steps
 from atrium.context.finalize_context import finalize_context
 from atrium.context.lazy_embedder import LazyEmbedder
 from atrium.context.linked_hits import linked_hits
 from atrium.context.ordered_candidates import ordered_candidates
+from atrium.context.ready_for_context import ready_for_context
 from atrium.context.record_pass import record_pass
 from atrium.context.rerank_budget_s import RERANK_BUDGET_S
 from atrium.context.rerank_populations import rerank_populations
@@ -22,9 +23,7 @@ from atrium.context.scoped_workspace import scoped_workspace
 from atrium.context.select_current_evidence import select_current_evidence
 from atrium.context.timed import timed
 from atrium.context.validate_request import validate_request
-from atrium.sql.load_sql import load_sql
 from atrium.store.read_snapshot import read_snapshot
-from atrium.store.verify_build_stamp import verify_build_stamp
 
 if TYPE_CHECKING:
     from atrium.context.context_embedder import ContextEmbedder
@@ -50,6 +49,7 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
     deadline: float | None = None,
     retirement_cache: "RetirementCache | None" = None,
     rerank_budget_s: float = RERANK_BUDGET_S,
+    policy: ContextPolicy | None = None,
 ) -> dict[str, Any]:
     """Combine scoped history with curated notes and bounded indexed links.
 
@@ -65,18 +65,13 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
     validate_request(query, limit, max_chars, lane)
     workspace = scoped_workspace(project, workspace)
     response = context_response(query, project, workspace, limit, max_chars, lane, state)
+    policy = policy or ContextPolicy()
     depth = limit * 4
     try:
         with read_snapshot(connection):
             ContextDeadlineError.check(deadline)
-            verify_build_stamp(connection, stamp_if_empty=False)
-            if not context_indexes_ready(connection):
-                response["warnings"].append("context_indexes_missing_run_prepare_context")
-                response["index_status"] = "unavailable"
+            if not ready_for_context(connection, response):
                 return finalize_context(response)
-            response["index_status"] = (
-                "ready" if connection.execute(load_sql("store/any_record")).fetchone() else "empty"
-            )
             route_context_passes(connection, response, lane, workspace, dense_matrix)
             active_embedder = embedder if embedder is not None else LazyEmbedder()
             # The word lane's broad pass runs under a wall-clock budget, and an
@@ -121,8 +116,18 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
                 response["warnings"].extend(rerank_warnings(reranked))
                 response["steps"].append(reranked)
                 ContextDeadlineError.check(deadline)
+            if (
+                policy.minimum_peak is not None
+                and reranked
+                and reranked["applied"]
+                and reranked["scored"]
+                and not exhausted
+                and max(hit.score for hit in history + notes) < policy.minimum_peak
+            ):
+                response["abstained"] = "weak_evidence"
+                return finalize_context(response)
             (links, warnings), links_ms = timed(
-                lambda: linked_hits(connection, notes[:limit], depth)
+                lambda: linked_hits(connection, notes[:limit], depth, diverse=policy.diverse_links)
             )
             response["warnings"].extend(sorted(exhausted) + warnings)
             response["steps"] = context_steps(
@@ -136,8 +141,17 @@ def retrieve_context(  # noqa: PLR0913 -- single shared public adapter contract
             if reranked is not None:
                 response["steps"].append(reranked)
             ContextDeadlineError.check(deadline)
-            candidates = ordered_candidates(history, notes, links, reranked)
-            select_current_evidence(connection, response, candidates, retirement_cache, deadline)
+            candidates = ordered_candidates(
+                history, notes, links, reranked, diverse=policy.diverse_links
+            )
+            select_current_evidence(
+                connection,
+                response,
+                candidates,
+                retirement_cache,
+                deadline,
+                link_chars=policy.link_chars,
+            )
     except ContextDeadlineError:
         response["index_status"] = "unavailable"
         response["warnings"].append("context_service_timeout")

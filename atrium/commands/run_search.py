@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from atrium.commands.search_field import search_field
+from atrium.hosted.hosted_configuration import hosted_configuration
 from atrium.hosted.hosted_search_hits import hosted_search_hits
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.store.open_admitted_store import open_admitted_store
@@ -24,12 +25,23 @@ def run_search(index: Path, query: str, limit: int, lane: str, project: Path | N
             print(f"  {project} is in no repository, so it names no project to search")
             return 1
     found = None
+    fallback = None
     exhausted: set[str] = set()
     if lane == "auto":  # the only lane the server's search has
         try:
             found = hosted_search_hits(index.parent, query, limit, workspace)
         except SyncError as error:
             print(f"  answering from this computer: {error}")
+            fallback = "hosted_unavailable"
+    elif hosted_configuration(index.parent) is not None:
+        fallback = "hosted_lane_unsupported"
+    print(
+        f"atrium: configured_reader={'hosted' if found is not None or fallback else 'local'} "
+        f"served_by={'hosted' if found is not None else 'in_process'} "
+        f"local_index_present={index.is_file()} source_age_seconds=unknown"
+        + (f" fallback_reason={fallback}" if fallback else ""),
+        file=sys.stderr,
+    )
     if found is None:
         if not index.exists():
             print(f"no index at {index}; run `atrium ingest` first", file=sys.stderr)

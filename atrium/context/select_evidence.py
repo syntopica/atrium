@@ -13,6 +13,8 @@ def select_evidence(
     candidates: list[tuple[Hit, str, str | None]],
     response: dict[str, Any],
     connection: sqlite3.Connection | None = None,
+    *,
+    link_chars: int | None = None,
 ) -> None:
     """Allocate a fair text share while respecting the total evidence count."""
     unique = []
@@ -33,9 +35,10 @@ def select_evidence(
     selected = unique[: min(response["limit"], response["max_chars"])]
     remaining = response["max_chars"]
     for position, (hit, via, parent) in enumerate(selected):
-        item = render_evidence(
-            hit, response["query"], remaining // (len(selected) - position), via, parent
-        )
+        budget = remaining // (len(selected) - position)
+        if via == "link" and link_chars is not None:
+            budget = min(budget, link_chars)
+        item = render_evidence(hit, response["query"], budget, via, parent)
         response["evidence"].append(item)
         remaining -= len(item["text"])
     response["text_chars"] = response["max_chars"] - remaining

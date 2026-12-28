@@ -81,6 +81,10 @@ def test_context_comes_from_the_server_in_the_local_contract(server, state, proj
     choose(server.url, server.key)
     answer, _ = ask(state, project, capsys, lane)
     assert answer["served_by"] == "hosted"
+    assert answer["route"]["configured_reader"] == "hosted"
+    assert answer["route"]["local_index_present"] is False
+    assert answer["route"]["fallback_reason"] is None
+    assert answer["freshness"]["source_age_seconds"] is None
     assert answer["index_status"] == "ready"
     assert "beta" in answer["evidence"][0]["text"]
     assert answer["scope"]["workspace"] == PROJECT
@@ -124,6 +128,8 @@ def test_a_server_that_cannot_answer_leaves_the_question_to_this_computer(
     choose(url, "not-a-key", "secret-output" if broken == "damaged" else None)
     answer, error = ask(state, project, capsys)
     assert answer["served_by"] == "service"
+    assert answer["route"]["configured_reader"] == "hosted"
+    assert answer["route"]["fallback_reason"] == "hosted_unavailable"
     assert "hosted_unavailable" in answer["warnings"]
     assert answer["degraded"] is True
     assert "answering from this computer" in error
@@ -136,14 +142,73 @@ def test_only_the_default_instance_of_this_machine_asks_the_server(
     server, state, project, capsys, monkeypatch, tmp_path
 ):
     waits = local_answer(monkeypatch)
-    ask(state, project, capsys)  # nothing chosen
+    local, _ = ask(state, project, capsys)  # nothing chosen
+    assert local["route"]["configured_reader"] == "local"
+    assert local["route"]["fallback_reason"] is None
     choose(server.url, server.key)
     ask(tmp_path / "another-instance", project, capsys)
     ask(state, project, capsys, "substring")
     monkeypatch.setenv("ATRIUM_STATE", str(state))
     answer, _ = ask(state, project, capsys)
     assert answer["served_by"] == "service"
+    assert answer["route"]["configured_reader"] == "local"
     assert waits == [module._SERVICE_TIMEOUT_S] * 4
+
+
+@pytest.mark.parametrize(
+    ("lane", "limit", "budget", "reason"),
+    [
+        ("substring", 8, 400, "hosted_lane_unsupported"),
+        ("auto", 21, 400, "hosted_limit_exceeded"),
+        ("auto", 8, 40001, "hosted_max_chars_exceeded"),
+    ],
+)
+def test_unsupported_request_reports_why_it_needs_the_missing_index(
+    state, capsys, lane, limit, budget, reason
+):
+    choose("http://127.0.0.1:1")
+    index = state / "index.sqlite3"
+    assert module.run_context_cli(index, QUESTION, None, limit, budget, lane, state) == 1
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["served_by"] == "in_process"
+    assert answer["route"]["configured_reader"] == "hosted"
+    assert answer["route"]["local_index_present"] is False
+    assert answer["route"]["fallback_reason"] == reason
+    assert answer["index_status"] == "unavailable"
+
+
+@pytest.mark.parametrize("size", [4000, 4001])
+def test_only_clipped_questions_warn_and_legacy_sync_is_not_source_age(
+    state, monkeypatch, capsys, size
+):
+    calls = []
+
+    def legacy(connection, name, arguments, timeout):
+        calls.append((name, arguments["query"]))
+        if name == "search":
+            return {"result": []}
+        return {"evidence": [], "warnings": ["hosted_sync_stale"], "index_status": "ready"}
+
+    for adapter in ("hosted_context_answer", "hosted_search_hits"):
+        monkeypatch.setattr(f"atrium.hosted.{adapter}.call_hosted_tool", legacy)
+    choose("http://127.0.0.1:1")
+    (state / "last-refresh").write_text("123456789")
+    index = state / "index.sqlite3"
+    query = "á" * (size - 9) + "exclude X"
+    assert module.run_context_cli(index, query, None, 4, 500, "words", state) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert run_search(index, query, 4, "auto") == 0
+    search = capsys.readouterr()
+    assert calls == [("context", query[:4000]), ("search", query[:4000])]
+    assert ("hosted_query_truncated" in answer["warnings"]) is (size > 4000)
+    assert ("hosted_query_truncated" in search.err) is (size > 4000)
+    assert answer["route"]["query_chars_sent"] == 4000
+    assert answer["route"]["query_chars_requested"] == size
+    assert answer["truncated"] is False
+    assert "hosted_sync_stale" in answer["warnings"]
+    assert answer["freshness"]["source_age_seconds"] is None
+    assert answer["freshness"]["last_refresh"] is None
+    assert "served_by=hosted" in search.err
 
 
 def test_recall_lists_the_servers_episodes_without_a_local_index(server, state, project, capsys):
@@ -177,6 +242,7 @@ def test_search_comes_from_the_server_then_from_this_computer(server, state, pro
 
     choose("http://127.0.0.1:1")
     assert run_search(index, QUESTION, 3, "auto", project) == 1
+    assert "fallback_reason=hosted_unavailable" in capsys.readouterr().err
     assert run_file_context_cli(index, project / "src" / "cache.py", 3) == 1
     open_store(index).close()
     capsys.readouterr()
@@ -184,6 +250,11 @@ def test_search_comes_from_the_server_then_from_this_computer(server, state, pro
     printed = capsys.readouterr().out
     assert "answering from this computer" in printed
     assert "no matches" in printed
+    assert run_search(index, QUESTION, 3, "words", project) == 0
+    report = capsys.readouterr().err
+    assert "served_by=in_process" in report
+    assert "local_index_present=True" in report
+    assert "fallback_reason=hosted_lane_unsupported" in report
 
 
 def test_file_context_comes_from_the_server_then_from_this_computer(server, state, project, capsys):

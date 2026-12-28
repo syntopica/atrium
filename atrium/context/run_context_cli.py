@@ -9,7 +9,9 @@ from pathlib import Path
 from atrium.context.context_from_index import context_from_index
 from atrium.context.sanitize_context_response import sanitize_context_response
 from atrium.context.stamp_serving import stamp_serving
+from atrium.hosted.hosted_configuration import hosted_configuration
 from atrium.hosted.hosted_context_answer import hosted_context_answer
+from atrium.hosted.hosted_context_limit import hosted_context_limit
 from atrium.rerank.cross_encoder import CrossEncoder
 from atrium.serve.context_socket_path import context_socket_path
 from atrium.serve.request_context_service import request_context_service
@@ -45,14 +47,18 @@ def run_context_cli(  # noqa: PLR0913, PLR0917 -- parser wiring
     warnings = []
     timeout = _SERVICE_TIMEOUT_S
     served_by = "hosted"
+    fallback = None
     try:
         result = hosted_context_answer(query, project, limit, max_chars, lane, state)
     except SyncError as error:
         print(f"atrium: answering from this computer: {error}", file=sys.stderr)
-        warnings, result = ["hosted_unavailable"], None
+        fallback = "hosted_unavailable"
+        warnings, result = [fallback], None
         if lane == "dense":  # the prompt hook's 10 s cover both attempts
             timeout = max(2.0, _SERVICE_TIMEOUT_S - (time.perf_counter() - started))
     if result is None:
+        if fallback is None and hosted_configuration(state) is not None:
+            fallback = hosted_context_limit(lane, limit, max_chars) or "hosted_project_unsupported"
         request = {
             "request_id": request_id,
             "index": str(index),
@@ -87,6 +93,12 @@ def run_context_cli(  # noqa: PLR0913, PLR0917 -- parser wiring
     if warnings:
         result["warnings"] = [*result.get("warnings", []), *warnings]
         result["degraded"] = True
+    result.setdefault("route", {}).update(
+        configured_reader="hosted" if served_by == "hosted" or fallback else "local",
+        local_index_present=index.is_file(),
+        fallback_reason=fallback,
+    )
+    result.setdefault("freshness", {}).setdefault("source_age_seconds", None)
     result = sanitize_context_response(result)
     stamp_serving(result, served_by, started, request_id)
     append_query_event(state, result, "cli.context")

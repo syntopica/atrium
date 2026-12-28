@@ -3,6 +3,7 @@
 from typing import Any
 
 from atrium.context.routine_warnings import ROUTINE_WARNINGS
+from atrium.hosted.hosted_freshness import hosted_freshness
 
 
 def hosted_context_response(response: dict[str, Any]) -> dict[str, Any]:
@@ -41,6 +42,8 @@ def hosted_context_response(response: dict[str, Any]) -> dict[str, Any]:
         if not warning.startswith(("refresh_", "configuration_"))
     ]
     return {
+        "served_by": "hosted",
+        "freshness": hosted_freshness(),
         "evidence": [{k: item[k] for k in evidence if k in item} for item in response["evidence"]],
         "retired": [{k: item[k] for k in retired if k in item} for item in response["retired"]],
         "warnings": warnings,

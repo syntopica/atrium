@@ -18,12 +18,14 @@ if TYPE_CHECKING:
     from atrium.context.retirement_cache import RetirementCache
 
 
-def select_current_evidence(
+def select_current_evidence(  # noqa: PLR0913 -- link budget is independent of request size
     connection: sqlite3.Connection,
     response: dict[str, Any],
     candidates: list[tuple[Hit, str, str | None]],
     retirement_cache: "RetirementCache | None",
     deadline: float | None,
+    *,
+    link_chars: int | None = None,
 ) -> None:
     """Use one retirement snapshot for candidate ordering and annotations."""
     query = response["query"]
@@ -34,7 +36,12 @@ def select_current_evidence(
     )
     ContextDeadlineError.check(deadline)
     mentions = retired_mentions(candidates, retirements)
-    select(current_first(connection, candidates, mentions, query), response, connection)
+    select(
+        current_first(connection, candidates, mentions, query),
+        response,
+        connection,
+        link_chars=link_chars,
+    )
     annotate_superseded(connection, response)
     annotate_retired(
         response, mentions, retirements, lambda: forgotten_by_term(forget_ledger_file())

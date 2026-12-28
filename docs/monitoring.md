@@ -18,6 +18,26 @@ Status shows record counts by source, the age of the archive and latest content,
 | Summaries are missing | Compare the intended and indexed counts. Inspect the active recipe and exclusions before repeating a synthesis pass. |
 | Context returns `erasure_unfinished` | [Finish the erasure](operations.md#apply-an-erasure) or rebuild a restored index before serving it. |
 
+## Identify the reader
+
+Run `atrium status --json` to check the selected instance without fetching credentials or contacting the server. `reader.configured` is `hosted` or `local`. An explicit `ATRIUM_STATE` selects local retrieval. `reader.localIndexPresent` tells you whether a local index file exists. A present file still has to pass the normal checks before it can answer.
+
+Without a local index the JSON contains only `reader`. Exit 0 means a hosted reader is configured. Exit 1 means the selected reader requires a missing local index. To check whether the server answers, run plain `atrium status` on a hosted-only computer or use `atrium doctor --json`. The refresh job still requires a local index. `status --publish --json` prints exactly the published document.
+
+For a specific `atrium context` request, compare `route.configured_reader` with `served_by` (`hosted`, `service`, `in_process` or `service_timeout`). Check `index_status` to see whether retrieval succeeded. `route.local_index_present` shows whether this computer has a fallback file. `route.fallback_reason` explains a switch from hosted to local retrieval.
+
+| Reason | What happened |
+| --- | --- |
+| `hosted_lane_unsupported` | Context needs the local substring lane. Hosted search supports only the automatic lane. |
+| `hosted_limit_exceeded` | Context requested more than 20 results. |
+| `hosted_max_chars_exceeded` | Context requested more than 40,000 evidence characters. |
+| `hosted_project_unsupported` | The project path could not be mapped to a repository. |
+| `hosted_unavailable` | The configured server or its credentials could not supply a usable answer. |
+
+`atrium search` reports its route and any warnings on standard error. Hosted search caps results at 20. Both hosted clients send at most 4,000 query characters. A `hosted_query_truncated` warning means the final part of the question was omitted. Move essential terms earlier or shorten the question and retry. Hosted context includes `route.query_chars_requested` and `route.query_chars_sent`. The separate `truncated` flag describes evidence.
+
+`reader.sourceAgeSeconds` in status and `freshness.source_age_seconds` in context remain `null` when the age of the applied source is unknown. A local refresh stamp, an evidence date and a server sync acknowledgment each measure a different event. `hosted_sync_stale` means the latest recorded sync was at least three hours ago. Even a recent sync cannot establish source age. Older servers leave that age unknown too.
+
 ## Read status files from a dashboard
 
 For frequent checks, read the files in `<state>/status/`. Doctor can cost minutes and substantial memory on large stores. The refresh job publishes its reports even after a failed stage when possible. Check `writtenAt` in case a writer could not finish.

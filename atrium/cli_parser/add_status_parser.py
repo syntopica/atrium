@@ -33,6 +33,6 @@ def add_status_parser(subcommands: SubParsers, archive: Path, refresh_stamp: Pat
     status.add_argument(
         "--json",
         action="store_true",
-        help="Print the same redacted document --publish writes (counts, ages, "
-        "populations) instead of the text report",
+        help="Print offline reader diagnostics and available local metrics. "
+        "With --publish print exactly the published refresh document",
     )

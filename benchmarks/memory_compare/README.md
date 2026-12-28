@@ -31,3 +31,18 @@ python -m benchmarks.memory_compare.blind verify "$RUN" "$MARKED_COPY"
 ```
 
 `blind_summary.json` reports passage rank within eight returned records and, separately, distinct-source rank when any pooled passage from that source answered. The latter can reward returning a related passage from a good source. The answerable subset includes only questions with a positive pooled judgment. It measures pool coverage, not answer availability across the full corpus. Both views include Hit@8, MRR, latency, failures and paired bootstrap differences. Verification recomputes them without rerunning retrieval.
+
+## Compare retrieval policies inside Atrium
+
+Use the same independent questions and historical exclusions as above. Before retrieving anything, prepare a second private JSON array in question order. Give every row a `workspace` matching an indexed project (null explicitly searches all history) and a boolean `negative`. Only mark a negative when an independent inventory establishes that the corpus cannot answer the question. Include both positive and negative questions. Keep both controls and question authorship records away from the judge. Reserve whole projects and include both languages, changed decisions, paraphrases and questions that depend on a second linked page.
+
+```sh
+python -m benchmarks.memory_compare.run --index "$INDEX" --evaluations "$EVALUATIONS" --fresh-questions "$QUESTIONS" --policy-controls "$CONTROLS" --policy-lane auto --output "$RUN"
+python -m benchmarks.memory_compare.blind pool "$RUN"
+python -m benchmarks.memory_compare.blind score "$RUN" "$MARKED_COPY"
+python -m benchmarks.memory_compare.blind verify "$RUN" "$MARKED_COPY"
+```
+
+Use a new private directory per lane (`auto`, `words`, `dense`). This mode uses only Atrium. Five interleaved arms share the same frozen semantic corpus, scope, query, eight slots, 16,000 evidence characters and reranking time budget. Retrieval timing excludes the shared query embedding. Word mode needs only the cached reranker. The control applies production ranking. Diversity shares link traversal across roots and defers siblings after the first child. Abstention requires a completed rerank with a peak logit below zero. Budget caps each linked excerpt at 400 characters. Combined applies all three. These constants are experimental.
+
+Review only the shuffled sheet. A shorter excerpt is judged separately. The summary distinguishes known-negative false positives, errors, incomplete reranks, intentional abstentions and evidence characters. An answer-bearing judgment on a known negative invalidates the run. Inspect paired passage losses, bootstrap intervals and p95 alongside the counts. No automatic rollout follows a score. Require the displaced answer to return without losing known answers on the fresh link set. Keep timeouts separate from abstentions. Use a held-out real workload before interpreting synthetic cases or changing production settings.

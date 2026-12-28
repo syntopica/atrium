@@ -7,6 +7,7 @@ from pathlib import Path
 from benchmarks.memory_compare.blind_inputs import blind_inputs
 from benchmarks.memory_compare.judged_passages import judged_passages
 from benchmarks.memory_compare.paired_differences import paired_differences
+from benchmarks.memory_compare.score_controls import score_controls
 from benchmarks.memory_compare.source_identity import source_identity
 from benchmarks.memory_compare.summarize import summarize
 
@@ -34,6 +35,8 @@ def score_blind(directory: Path, judgments: Path, *, verify: bool = False) -> di
         "paired_passage": paired_differences(passages),
         "paired_source": paired_differences(sources),
     }
+    if "excerpts" in calls[0]:
+        result["controls"] = score_controls(directory, len(questions), passages, good)
     target = directory / "blind_summary.json"
     if verify:
         if result != json.loads(target.read_text()):

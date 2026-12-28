@@ -14,7 +14,7 @@ def blind_pool(directory: Path) -> int:
     """Pool all top-eight passages by source and shuffle away retrieval order."""
     questions, calls, documents = blind_inputs(directory)
     wanted = {rid for row in calls for rid in row["record_ids"][:8]}
-    texts = {}
+    texts = {key: pair[1] for row in calls for key, pair in row.get("excerpts", {}).items()}
     with (directory / "corpus.jsonl").open() as handle:
         for line in handle:
             record = json.loads(line)

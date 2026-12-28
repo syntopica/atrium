@@ -12,7 +12,11 @@ def finalize_context(response: dict[str, Any]) -> dict[str, Any]:
         response["warnings"].append("retrieval_candidate_limit_reached")
     if response["index_status"] == "empty":
         response["warnings"].append("index_empty")
-    if not response["evidence"] and response["index_status"] != "unavailable":
+    if (
+        not response["evidence"]
+        and response["index_status"] != "unavailable"
+        and "abstained" not in response
+    ):
         response["warnings"].append("no_matches")
     response["degraded"] = any(warning not in ROUTINE_WARNINGS for warning in response["warnings"])
     return response

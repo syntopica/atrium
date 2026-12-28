@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from atrium.context.defer_extra_links import defer_extra_links
 from atrium.context.interleave_candidates import interleave_candidates
 from atrium.context.merge_by_score import merge_by_score
 from atrium.retrieve.hit import Hit
@@ -12,6 +13,8 @@ def ordered_candidates(
     notes: list[Hit],
     links: list[tuple[Hit, str]],
     reranked: dict[str, Any] | None,
+    *,
+    diverse: bool = False,
 ) -> list[tuple[Hit, str, str | None]]:
     """Merge the reranked hits by logit, then alternate the ones left in fused order.
 
@@ -21,7 +24,8 @@ def ordered_candidates(
     alternation is the whole order.
     """
     if reranked is None or not reranked.get("scored"):
-        return interleave_candidates(history, notes, links)
+        order = interleave_candidates(history, notes, links)
+        return defer_extra_links(order) if diverse else order
     head = merge_by_score(
         [hit for hit in history if hit.lane == "reranked"],
         [hit for hit in notes if hit.lane == "reranked"],
@@ -32,4 +36,4 @@ def ordered_candidates(
         [hit for hit in notes if hit.lane != "reranked"],
         links,
     )
-    return head + tail
+    return defer_extra_links(head + tail) if diverse else head + tail

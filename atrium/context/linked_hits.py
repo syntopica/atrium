@@ -2,48 +2,27 @@
 
 import sqlite3
 
-from atrium.context.link_targets import link_targets
-from atrium.context.note_path import note_path
+from atrium.context.root_links import root_links
 from atrium.retrieve.hit import Hit
-from atrium.sql.load_sql import load_sql
 
 
 def linked_hits(
-    connection: sqlite3.Connection, roots: list[Hit], limit: int
+    connection: sqlite3.Connection, roots: list[Hit], limit: int, *, diverse: bool = False
 ) -> tuple[list[tuple[Hit, str]], list[str]]:
     """Follow direct roots only; cycles never enqueue another expansion."""
     found: list[tuple[Hit, str]] = []
     warnings: set[str] = set()
     seen = {hit.record_id for hit in roots}
-    for root in roots:
-        path = note_path(root.conversation_id)
-        if path is None:
-            warnings.add("invalid_note_path")
-            continue
-        for candidates in link_targets(root.text, path):
-            if not candidates:
-                warnings.add("unsafe_link_ignored")
-                continue
-            rows = []
-            for candidate in candidates:
-                rows = connection.execute(
-                    load_sql("context/linked_notes"),
-                    (root.provider, candidate, limit),
-                ).fetchall()
-                if rows:
-                    break
-            if not rows:
-                warnings.add("unresolved_indexed_link")
-            for row in rows:
-                if row[0] in seen:
-                    continue
-                seen.add(row[0])
-                found.append(
-                    (
-                        Hit(row[0], row[1], 0.0, "linked", row[2], row[3], row[4], row[5], row[6]),
-                        root.record_id,
-                    )
-                )
+    streams = [root_links(connection, root, limit, seen, warnings) for root in roots]
+    while streams:
+        active = []
+        for stream in streams:
+            for item in stream:
+                found.append(item)
                 if len(found) >= limit:
                     return found, sorted(warnings)
+                if diverse:
+                    active.append(stream)
+                    break
+        streams = active
     return found, sorted(warnings)

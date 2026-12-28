@@ -1,11 +1,10 @@
 """The server this computer's agents ask, when the person chose one."""
 
 import json
-import os
 import subprocess
 from pathlib import Path
 
-from atrium.state.state_directory import state_directory
+from atrium.hosted.hosted_configuration import hosted_configuration
 from atrium.sync.check_server_url import check_server_url
 from atrium.sync.connection import Connection
 from atrium.sync.sync_error import SyncError
@@ -22,10 +21,8 @@ def hosted_connection(state: Path) -> Connection | None:
     Raises:
         SyncError: the file is damaged, or its command gives no key.
     """
-    path = Path.home() / ".config" / "atrium" / "hosted.json"
-    if os.environ.get("ATRIUM_STATE") or not path.is_file():
-        return None
-    if state.resolve() != state_directory({}, Path("/")).resolve():
+    path = hosted_configuration(state)
+    if path is None:
         return None
     try:
         document = json.loads(path.read_text(encoding="utf-8"))

@@ -12,7 +12,7 @@ Status shows record counts by source, the age of the archive and latest content,
 | Symptom | What to check |
 | --- | --- |
 | A note appears but a chat does not | Check the selected archive and the project filter. A notes import updates the refresh stamp even when the archive is missing. |
-| `instance_unresolved` | Check the machine's default pointer. A context that selects an instance without a valid default can turn this warning into a broken check. |
+| `instance_unresolved` | Check the machine's default pointer. The warning becomes a broken check when the pointer file leads to no instance, or when an instance is selected while an older index in `~/.atrium` would answer other callers. |
 | `refresh_stale` or `refresh_dead` | The refresh stamp is more than two or six hours old, respectively. Check the pipeline receipt and job log. |
 | A shared page looks old | Check `refusedPulls`. A fast-forward failure can leave the last local version indexed. |
 | Summaries are missing | Compare the intended and indexed counts. Inspect the active recipe and exclusions before repeating a synthesis pass. |

@@ -11,16 +11,20 @@ def instance_resolution() -> Finding:
     """Check the file directly so local discovery cannot mask a missing default."""
     default = read_default_instance()
     selected = instance_directory()
+    legacy = (Path.home() / ".atrium" / "index.sqlite3").is_file()
     if default is None:
+        # Broken only when something is wrong already: a pointer that resolves to
+        # nothing, or an older index that answers instead of the selected instance.
+        pointer = Path.home() / ".config" / "atrium" / "instance"
         return Finding(
             "instance",
-            "broken" if selected else "warn",
+            "broken" if pointer.exists() or (selected and legacy) else "warn",
             "No valid default instance. Set the directory containing syntopica.config.json "
             "in ~/.config/atrium/instance.",
             {},
             "instance_unresolved",
         )
-    if (Path.home() / ".atrium" / "index.sqlite3").is_file():
+    if legacy:
         return Finding(
             "instance",
             "warn",

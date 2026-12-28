@@ -2,6 +2,8 @@
 
 Revision reviewed: f873085. Keep the independent archive and the hybrid reader. Prioritize recoverability, output protection and the reader's ability to decline a weak match. A better embedding model would still leave the first two risks and the observed link ordering intact.
 
+**Follow-up.** The findings below describe the audited revision. The [implementation record](../superpowers/plans/2026-12-28-memory-quality.md) covers subsequent changes to capture, retrieval, recovery checks, diagnostics and claim inspection. The [blind pilot](../evaluations/2026-12-28-context-policies.md) kept ranking defaults unchanged. With complete reranking, abstention removed one of three false positives on a synthetic corpus. With partial reranking it removed none.
+
 ## From capture to recall
 
 | Step | What crosses the boundary | How to tell what failed |

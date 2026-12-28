@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-b49bcb58-acd5-4c7e-8ca9-0f722d1d6255",
+  "title": "Show claim evidence and dated corrections in the review workflow",
+  "state": "done",
+  "category": "provenance",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "The audit requested claim-level citations and explicit validity. Verify revisions and literal spans in the selected index. Keep unknown support visible."
+  ],
+  "done_when": [
+    "Reviewers can inspect dated source evidence, changed revisions and missing support without editing curated pages."
+  ],
+  "closed": "2026-12-28",
+  "result": "Show claim evidence and dated corrections in the review workflow",
+  "evidence": [
+    "uv run --no-sync pytest -n0 -q tests/test_claim_evidence.py tests/test_curate*.py passed 104 tests. curate-evidence verifies the registry fingerprint, cited event, revision, offsets and latest explicit replacement at an aware timestamp."
+  ]
+}

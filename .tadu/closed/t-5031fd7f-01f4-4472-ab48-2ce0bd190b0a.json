@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-5031fd7f-01f4-4472-ab48-2ce0bd190b0a",
+  "title": "Measure false positives on unanswerable context questions",
+  "state": "done",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-28",
+  "notes": [
+    "A fabricated identifier returned zero words hits but eight automatic hits including six links without degradation. Add negative controls and compare abstention against paraphrase recall before changing thresholds.",
+    "An offline words-only synthetic test used 8 new bilingual questions, 3 known negatives, 22 independently judged excerpts and the cached cross-encoder. One intentional abstention reduced false positives from three to two. All five answers retained. The blind score was recomputed. See benchmarks/memory_compare/README.md."
+  ],
+  "done_when": [
+    "A blinded evaluation reports false positives and first relevant source at a fixed budget across lanes, including incomplete reranking."
+  ],
+  "closed": "2026-12-28",
+  "result": "Measure false positives on unanswerable context questions",
+  "evidence": [
+    "docs/evaluations/2026-12-28-context-policies.md records 240 blinded synthetic calls at a fixed budget in three lanes. All five positives ranked first. Negatives with evidence fell from three to two only with complete reranking and abstention. With incomplete reranking every policy returned evidence for all three negatives. Independent real-corpus evaluation is still required before activation."
+  ]
+}

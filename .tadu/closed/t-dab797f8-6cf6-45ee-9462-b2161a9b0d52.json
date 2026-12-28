@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-dab797f8-6cf6-45ee-9462-b2161a9b0d52",
   "title": "Disclose the query prefix used by hosted context",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "hosted_context_answer.py:33 sends only 4000 characters. A 4010 character words request echoed all 4010 with no query truncation warning. Reject or disclose the effective range before retrieval."
   ],
   "done_when": [
     "A suffix-only discriminator at character 4001 triggers an explicit refusal or a query-specific warning in every hosted client."
+  ],
+  "closed": "2026-12-28",
+  "result": "Disclose the query prefix used by hosted context",
+  "evidence": [
+    "tests/test_hosted_answers.py and tests/test_hosted_tools.py cover request lengths at 4000/4001, transmitted prefixes and distinct warnings on search and context. Direct hosted calls refuse overflow."
   ]
 }

@@ -2,18 +2,22 @@
   "tadu": 2,
   "id": "t-5a493766-ffeb-432d-b3db-50fe44c9efff",
   "title": "Stop a hub note's links from filling the evidence slots and pushing out scored conversations",
-  "state": "pending",
+  "state": "blocked",
   "category": "retrieval",
   "type": "perf",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-27",
+  "started": "2026-12-28",
   "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "blocker": "Fresh blinded real-corpus questions and independent judgments remain required to establish no lost answers.",
   "notes": [
     "2026-12-27: merge_by_score places all the links of a scored note right after it. On one labeled question a hub page and its links took the 8 slots and the scored conversation that answers it was left out, on a local index and on a hosted one.",
     "2026-12-27: Second occurrence, found while an agent asked the hosted server about this project: one topic page and more than five of the notes it links took most of the evidence slots.",
     "Left open: done_when needs a ranking comparison on freshly labeled questions against a real index, and this session was barred from the live index.",
-    "2026-12-28 audit: a hosted Spanish model question returned 6/8 links in dense and 4/8 in auto. A synthetic merge with scores 9 and 8 placed the scored conversation ninth after seven links. Compare a per-parent cap on fresh blind labels."
+    "2026-12-28 audit: a hosted Spanish model question returned 6/8 links in dense and 4/8 in auto. A synthetic merge with scores 9 and 8 placed the scored conversation ninth after seven links. Compare a per-parent cap on fresh blind labels.",
+    "An opt-in two-stage link policy now shares traversal and defers siblings. tests/test_context_policy.py recovers the scored answer in slot three and reaches the second root. Default unchanged. Use the policy-controls protocol in benchmarks/memory_compare/README.md.",
+    "The blind synthetic pilot preserved five first-ranked answers across all policies in both reranking conditions. It contains only ten notes and no history. Next use fresh independently labeled real questions requiring both links and history. See docs/evaluations/2026-12-28-context-policies.md."
   ],
   "done_when": [
     "A ranking comparison on labeled questions that were not used to find this shows no lost answers and the hub case answered."

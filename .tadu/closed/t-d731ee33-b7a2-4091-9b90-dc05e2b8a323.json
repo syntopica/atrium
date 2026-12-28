@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-d731ee33-b7a2-4091-9b90-dc05e2b8a323",
   "title": "Prove recovery of unique memory separately from rebuilding SQLite",
-  "state": "pending",
+  "state": "done",
   "category": "recovery",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "AGENTS describes layer two as replaceable. docs/operations.md:62 and docs/server.md:143,184 identify unique statements and unacknowledged hosted writes. Build a synthetic recovery inventory and distinguish a successful index rebuild from a complete restore."
   ],
   "done_when": [
     "A disposable recovery drill verifies saved statements, decisions, aliases and hosted acknowledgements, and detects an omitted unique input."
+  ],
+  "closed": "2026-12-28",
+  "result": "Prove recovery of unique memory separately from rebuilding SQLite",
+  "evidence": [
+    "0eda02c: uv run --no-sync pytest -q tests/test_memory_recovery.py tests/test_hosted_durability.py tests/test_server_rebuild.py passed 20 tests. Synthetic restore compares 33 inputs, dropped withdrawal, missing files, before/after receipt failures and pending hosted delivery."
   ]
 }

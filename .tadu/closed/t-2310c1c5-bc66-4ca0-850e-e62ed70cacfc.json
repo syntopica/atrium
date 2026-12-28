@@ -2,16 +2,26 @@
   "tadu": 2,
   "id": "t-2310c1c5-bc66-4ca0-850e-e62ed70cacfc",
   "title": "Expose hosted freshness and local fallback availability",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-28",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "At f873085 hosted context was ready with last_refresh null while status --json reported no index. Substring, limit 21 and max_chars 40001 each returned unavailable. Distinguish the active reader, its last applied source generation and the local fallback in diagnostics."
   ],
   "done_when": [
     "A hosted-only fixture identifies the active source, unknown age and unsupported requests without suggesting local ingestion as the only remedy."
+  ],
+  "closed": "2026-12-28",
+  "result": "Expose hosted freshness and local fallback availability",
+  "evidence": [
+    "Offline status identifies the hosted reader with no local index and unknown source age. Context reports the unsupported option. Synthetic routing and fallback tests passed, including unavailable fallback on stderr.",
+    "tests/test_search_incompatible_index.py failed on all three incompatible local builds during a hosted outage. The focused run now passes all four cases, including propagation of unrelated errors. The expanded run passed 64 tests including these cases."
   ]
 }

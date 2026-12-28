@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-68b91383-6870-4cdd-82df-96d6f937aa53",
+  "title": "Check the content of outgoing PNG blobs in the private-name push hook",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "created_by": "agent:claude",
+  "notes": [
+    "2026-12-28: since 1b33e4c outgoing_text skips the content of every *.png path. test_png_has_no_text only reads images tracked in the checkout, so a text file named .png, or an image with a text chunk, that is added and removed between two outgoing commits is not refused. The three images published so far pass the test. Smallest next step: read each outgoing *.png blob with git cat-file and refuse any that is not a PNG made only of IHDR, PLTE, tRNS, IDAT and IEND, sharing the parser with the test."
+  ],
+  "done_when": [
+    "check_push refuses a non-PNG blob named .png and a PNG with a text chunk in an intermediate commit, covered by a test."
+  ]
+}

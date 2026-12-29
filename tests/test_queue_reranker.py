@@ -77,3 +77,41 @@ class TestQueueReranker:
         with pytest.raises(TimeoutError):
             wrapper.score("query", ["b"], 18.0)
         model.score.assert_called_once_with("query", ["a"], 18.0)
+
+    def test_protected_depth_ignores_waiters_until_reached(self, monkeypatch) -> None:
+        monkeypatch.setattr("benchmarks.memory_compare.queue_reranker.monotonic", lambda: 10.0)
+        model = Mock()
+        model.score.return_value = [1.0]
+        wrapper = QueueReranker(model, 15.0, lambda: (15.0, 15.0), protected=2)
+        for text in "abc":
+            wrapper.score("query", [text], 13.0)
+        assert [call.args[2] for call in model.score.call_args_list] == [13.0, 13.0, 11.5]
+
+    def test_protected_depth_never_extends_the_original_deadline(self, monkeypatch) -> None:
+        now = [10.0]
+        monkeypatch.setattr("benchmarks.memory_compare.queue_reranker.monotonic", lambda: now[0])
+        model = Mock()
+        model.score.return_value = [1.0]
+        wrapper = QueueReranker(model, 13.0, lambda: (15.0,), protected=20)
+        wrapper.score("query", ["a"], 14.0)
+        assert model.score.call_args.args[2] == 12.5
+        now[0] = 12.5
+        with pytest.raises(TimeoutError):
+            wrapper.score("query", ["b"], 14.0)
+
+    @pytest.mark.parametrize(("rank", "kept"), [(10, True), (20, True), (21, False)])
+    def test_protecting_twenty_keeps_support_only_down_to_rank_twenty(
+        self, monkeypatch, rank: int, kept: bool
+    ) -> None:
+        hits = [
+            Hit(str(i), str(i), 1.0, "fused", "c", "a" * 64, None, "p", "assistant")
+            for i in range(1, 33)
+        ]
+        clock = Mock(side_effect=[10.0] + [10 + i / 10 for i in range(32)])
+        monkeypatch.setattr("benchmarks.memory_compare.queue_reranker.monotonic", clock)
+        model = Mock()
+        model.score.side_effect = [[float(i == rank)] for i in range(1, 33)]
+        wrapper = QueueReranker(model, 13.5, lambda: (15.0, 15.0), protected=20)
+        scores = score_until_deadline(wrapper, "query", hits, float("inf"))
+        assert len(scores) == 20
+        assert (str(rank) in [hit.record_id for hit in reorder_scored(hits, scores)[:8]]) == kept

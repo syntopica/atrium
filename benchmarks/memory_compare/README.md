@@ -86,4 +86,6 @@ scores = worker.score(query, [passage], original_rerank_deadline)
 
 The existing scoring loop calls the wrapper for each passage. The first call anchors the start time. A waiter at position three gets a chance to run if the first two turns each use at most a third of the remaining window before that waiter's response margin. Apply this bound for every waiting position and take the earliest deadline, including the active request's own limits. This estimate omits embedding, handoff and native call overruns. It cannot guarantee that every request gets a score.
 
+Pass `protected=20` to ignore the waiters until that many pairs are scored. The request's own deadlines still apply. The trial of this option protects only a request that found the worker free. A request that waited shares at once. [The trial](../../docs/evaluations/2026-12-29-protected-depth.md) rejected it for losing supported answers.
+
 Run the deterministic checks with `uv run --extra server pytest -n0 -q tests/test_queue_budget.py tests/test_queue_reranker.py`. The late supporting passage illustrates why equal time alone cannot guarantee the same answers.

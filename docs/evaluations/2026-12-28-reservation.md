@@ -32,3 +32,26 @@ manifest   5fae4c8fb6b3084e24740b43960f3962abec984b010937d12be0d6ef10e15518
 review 1   a9b19d57bc40bd149d433af5d0b3b2da4f4fa46160fedb5ed9406259c6c40110
 review 2   d33c7c26e1ca852900a5e927e5d8fc299d0072448946a00061dc5abcf9ac1deb
 ```
+
+## Addendum, 2026-12-29: both historical inventories checked
+
+The two missing inventories were on the computer where they were created. Private copies now sit beside the study. Their digests match the originals.
+
+```text
+85 questions   087280809a49917b6d89445900a3d071d1865806f982d637f6e4102007e204c9
+88 questions   5b3257ed04f37c6a670bb7466f8e26a78d1ed2126fceda9814d7eb93af5611ef
+manifest 2     774f4a813e38a268551f059bb31c6d5d637c983e48dd8adc0381c4378175039d
+```
+
+The original reservation digest was reproduced first. The preflight then accepted the same 200 questions against 201 earlier ones (28, 85 and 88). The second manifest binds that result and leaves the first unchanged.
+
+| Check against the 173 historical questions | Result |
+| --- | ---: |
+| Exact normalized repeats | 0 |
+| Highest difflib ratio | 0.547 |
+| Highest embedding cosine, across languages | 0.758 |
+| Median of each question's closest cosine | 0.649 |
+
+One reviewer read the 25 closest pairs by embedding and found no translation or paraphrase. None of the curated pages recorded as historical answers is one of the four manuals. Historical answers that point to conversations were not traced to the manuals' revisions, so shared ancestry there remains unreviewed.
+
+That review showed the reviewer some question texts from both arms. No system has been scored on them and no threshold has been chosen. Whoever sets the thresholds should work only from the calibration projects and should not have read the validation questions. Support sets and passage boundaries still need to be fixed before calibration.

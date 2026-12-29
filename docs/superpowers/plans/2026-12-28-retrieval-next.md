@@ -77,3 +77,10 @@ The 28-question inventory and all older studies are regression material. Earlier
 - [x] Compare FIFO with [offline time sharing](../../evaluations/2026-12-28-queue.md) in both languages. Keep production unchanged. Sharing avoided timeouts but reduced first-turn scoring depth and worsened third-position p95.
 - [x] Simulate protecting the first 16, 20 and 24 scores across 27 cost triples. Protecting 20 rescues the rank-20 example but misses other placements.
 - [ ] Replay protected depth on the isolated server with variable costs and difficult, rank-controlled passages. Measure earlier losses and later gains under the same arrival schedule. The reserved project inventory remains sealed pending historical checks.
+
+## Checkpoint after the protected-depth trial
+
+- [x] Replay [protected depth on the isolated server](../../evaluations/2026-12-29-protected-depth.md) with 36 matched blocks. Protecting 20 lost twelve supported answers and gained seven. Reject it and keep FIFO.
+- [x] Check the reserved questions against both historical inventories. See the [addendum](../../evaluations/2026-12-28-reservation.md#addendum-2026-12-29-both-historical-inventories-checked). No repeat or paraphrase was found. Revision ancestry of conversation answers remains unreviewed.
+- [ ] Fix support sets and passage boundaries on the two calibration projects, then record the initial rank of support there. Use someone who has not read the validation questions.
+- [ ] Test a cheaper pair or fewer candidates against the current 32 at the same deadline. Do not tune queue sharing further without real rank data.

@@ -9,6 +9,7 @@ import numpy as np
 from atrium.embed.disable_runtime_telemetry import disable_runtime_telemetry
 from atrium.embed.onnx_errors import onnx_errors
 from atrium.rerank.cap_query_tokens import cap_query_tokens
+from atrium.rerank.encode_pairs import encode_pairs
 from atrium.rerank.reranker_repo import RERANKER_REPO
 
 if TYPE_CHECKING:
@@ -88,7 +89,7 @@ class CrossEncoder:
         assert self._tokenizer is not None
         assert self._query_tokenizer is not None
         assert self._session is not None
-        encodings = self._tokenizer.encode_batch([(query, text) for text in texts])
+        encodings = encode_pairs(self._tokenizer, query, texts, self._max_len)
         input_ids = np.asarray([e.ids for e in encodings], dtype=np.int64)
         attention_mask = np.asarray([e.attention_mask for e in encodings], dtype=np.int64)
         feed = {"input_ids": input_ids, "attention_mask": attention_mask}

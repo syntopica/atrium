@@ -11,6 +11,7 @@ from atrium.sql.load_sql import load_sql
 
 if TYPE_CHECKING:
     from atrium.context.context_embedder import ContextEmbedder
+    from atrium.context.dense_matrix import DenseMatrix
 
 # Each lane contributes this many candidates to fusion regardless of the
 # requested output size. Reusing `limit` as the candidate depth returns wrong
@@ -19,12 +20,13 @@ if TYPE_CHECKING:
 _FUSION_DEPTH = 60
 
 
-def search_hybrid(
+def search_hybrid(  # noqa: PLR0913, PLR0917 -- the lane's inputs plus the resident vectors
     connection: sqlite3.Connection,
     embedder: "ContextEmbedder",
     query: str,
     limit: int = 20,
     workspace: str | None = None,
+    matrix: "DenseMatrix | None" = None,
 ) -> list[Hit]:
     """Route between lanes by what the query gives each one to work with.
 
@@ -39,7 +41,7 @@ def search_hybrid(
     lexical = search_words(connection, query, depth, workspace)
     if not connection.execute(load_sql("retrieve/any_vector")).fetchone():
         return lexical[:limit]
-    dense = search_dense(connection, embedder.embed([query])[0], depth, workspace)
+    dense = search_dense(connection, embedder.embed([query])[0], depth, workspace, matrix)
     if not dense:
         return lexical[:limit]
     if not lexical:

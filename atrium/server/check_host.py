@@ -6,9 +6,11 @@ from typing import Any
 from huggingface_hub import try_to_load_from_cache
 
 from atrium.embed.model_is_cached import model_is_cached
+from atrium.rerank.reranker_files import RERANKER_FILES
 from atrium.rerank.reranker_repo import RERANKER_REPO
 from atrium.server.measure_reranking import measure_reranking
 from atrium.server.memory_limit import memory_limit
+from atrium.server.model_file_warnings import model_file_warnings
 from atrium.server.server_settings import ServerSettings
 from atrium.server.supports_trigram import supports_trigram
 from atrium.server.sync_progress import sync_progress
@@ -30,13 +32,20 @@ def check_host(data: Path) -> dict[str, Any]:
     if memory is not None and memory < minimum:
         warnings.append("Low memory for models and matrix. Consider --words-only.")
     cached = model_is_cached() and all(
-        isinstance(try_to_load_from_cache(RERANKER_REPO, name), str)
-        for name in ("onnx/model_quantized.onnx", "tokenizer.json")
+        isinstance(try_to_load_from_cache(RERANKER_REPO, name), str) for name in RERANKER_FILES
     )
     if not cached:
         warnings.append("Missing model files. Cache them or use --words-only.")
+    words_only = False
+    if (data / "server.json").is_file():
+        try:
+            words_only = ServerSettings.read(data).words_only
+        except (OSError, TypeError, ValueError) as error:
+            warnings.append(f"server.json cannot be used ({type(error).__name__}).")
+    if not words_only:
+        warnings.extend(model_file_warnings())
     candidates = None
-    if not warnings and not ServerSettings.read(data).words_only:
+    if not warnings and not words_only:
         try:
             candidates = measure_reranking()
         except Exception:

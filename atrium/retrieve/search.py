@@ -10,6 +10,7 @@ from atrium.store.read_snapshot import read_snapshot
 
 if TYPE_CHECKING:
     from atrium.context.context_embedder import ContextEmbedder
+    from atrium.context.dense_matrix import DenseMatrix
 
 LANES = ("auto", "words", "substring", "dense")
 
@@ -23,6 +24,7 @@ def search(  # noqa: PLR0913 -- the one shared retrieval surface; every knob is 
     embedder: "ContextEmbedder | None" = None,
     workspace: str | None = None,
     exhausted: set[str] | None = None,
+    matrix: "DenseMatrix | None" = None,
 ) -> list[Hit]:
     """Return whole hits for ``query`` on ``lane``.
 
@@ -42,6 +44,8 @@ def search(  # noqa: PLR0913 -- the one shared retrieval surface; every knob is 
     whatever survives filtering the global top N. Unscoped is the default: a
     question is often about work done elsewhere.
 
+    ``matrix`` is a server's resident copy of the vectors; see ``search_dense``.
+
     Every index read of one search comes from a single snapshot.
     """
     if lane not in LANES:
@@ -60,8 +64,8 @@ def search(  # noqa: PLR0913 -- the one shared retrieval surface; every knob is 
         if lane == "dense":
             from atrium.retrieve.search_dense import search_dense
 
-            return search_dense(connection, embedder.embed([query])[0], limit, workspace)
+            return search_dense(connection, embedder.embed([query])[0], limit, workspace, matrix)
 
         from atrium.retrieve.search_hybrid import search_hybrid
 
-        return search_hybrid(connection, embedder, query, limit, workspace)
+        return search_hybrid(connection, embedder, query, limit, workspace, matrix)

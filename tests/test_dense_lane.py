@@ -200,7 +200,7 @@ def test_equal_scores_rank_identically_whatever_the_insertion_order(tmp_path):
 
 
 def test_the_scan_ranks_across_blocks_and_reads_no_text(tmp_path, monkeypatch):
-    monkeypatch.setattr("atrium.retrieve.search_dense._BLOCK_ROWS", 2)
+    monkeypatch.setattr("atrium.retrieve.table_dense_scores._BLOCK_ROWS", 2)
     connection = _store_with_vectors(
         tmp_path,
         {"e": [0.6, 0.8], "a": [0.0, 1.0], "d": [1.0, 0.0], "c": [0.6, 0.8], "b": [0.8, 0.6]},

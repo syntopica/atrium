@@ -28,7 +28,7 @@ atrium server init --data /srv/atrium/data --url https://memory.example.com \
   --socket /srv/atrium/socket/memory.sock --threads 4 | store-key source
 ```
 
-For lexical retrieval alone, add `--words-only` to `init` before the pipe. Otherwise cache the models once as the same user, with network access. The service below uses the offline cache. The first load writes to that cache, because it replaces the model files' symbolic links with hard links. Start the server once as a user who can write there before you make the cache read-only for the service. The check below does not open the embedding model, so it does not reveal this problem.
+For lexical retrieval alone, add `--words-only` to `init` before the pipe. Otherwise cache the models once as the same user, with network access. The service below uses the offline cache. The first load writes to that cache, because it replaces the model files' symbolic links with hard links and writes `onnx/model_quantized.lookup.onnx` for the embedder. Start the server once as a user who can write there before you make the cache read-only for the service. The check below warns when a model file cannot be read, or is still a symbolic link in a folder that cannot be written, without changing the cache. It answers for the user and the filesystem view it runs in, so run it as the service user. A sandbox that makes the cache read-only for the service alone is not visible to it.
 
 ```sh
 hf download onnx-community/embeddinggemma-300m-ONNX tokenizer.json onnx/model_quantized.onnx onnx/model_quantized.onnx_data
@@ -160,6 +160,8 @@ codex mcp add atrium-hosted --url https://memory.example.com/mcp --bearer-token-
 
 Test with invented data first. Confirm the tools `context`, `search`, `recall`, `file_context` and `remember`. A newly saved statement appears as unreviewed in explicit search. It has no vector and stays out of automatic retrieval until reviewed. On the source computer, sync and inspect pending statements. Substitute a real record id from your own review list for `ID`.
 
+Hosted `search` ranks meaning from the vectors the server keeps in memory, in the same order as a read of the index. While that copy is missing or older than the index, it reads the index, which takes longer: about 2.5 seconds over 136,000 vectors.
+
 ```sh
 atrium sync
 atrium review
@@ -181,6 +183,6 @@ atrium server rebuild --data /srv/atrium/data
 
 Revocation stops future access. Replacing the source key requires revoking the old one first, then creating a fresh name with `--allow sync --source`. A rebuild reads the server's own files. Invalid record files get a `.damaged` suffix and a nonzero result. Keep them for inspection and run a full sync from a computer with a good copy. An unreadable file stops the rebuild. Resolve permissions before retrying.
 
-For an upgrade, stop the user service, preserve the private data directory, install the new reviewed checkout into a fresh environment and run the check before switching the service's executable. Keep the previous environment for rollback. After restoring an older server backup, run `atrium sync --full` on every computer. For a lost server, initialize a new empty directory, issue new keys, reconnect and sync the source first, then each other computer. Only the source can send hosted memories back to a rebuilt server. Memories that had not reached it may be lost.
+For an upgrade, stop the user service, preserve the private data directory, install the new reviewed checkout into a fresh environment and run the check before switching the service's executable. If the service reads the model cache without write access, load the embedder once as a user who can write there, so that the new version can add `onnx/model_quantized.lookup.onnx`; without it the server works but logs a warning and uses about 768 MB more memory for each question. Keep the previous environment for rollback. After restoring an older server backup, run `atrium sync --full` on every computer. For a lost server, initialize a new empty directory, issue new keys, reconnect and sync the source first, then each other computer. Only the source can send hosted memories back to a rebuilt server. Memories that had not reached it may be lost.
 
 To return to local operation, sync pending memories to the source if possible, stop the scheduled syncs, disable the service with `systemctl --user disable --now atrium.service` and have the administrator remove the proxy. The computers keep their local indexes.

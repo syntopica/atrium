@@ -5,13 +5,14 @@ import sqlite3
 
 import numpy as np
 
+from atrium.context.dense_matrix import DenseMatrix
+from atrium.context.read_dense_generation import read_dense_generation
 from atrium.embed.semantic_roles import SEMANTIC_ROLES
 from atrium.retrieve.hit import Hit
-from atrium.retrieve.workspace_clause import workspace_clause
+from atrium.retrieve.matrix_dense_scores import matrix_dense_scores
+from atrium.retrieve.table_dense_scores import table_dense_scores
 from atrium.sql.load_sql import load_sql
 from atrium.store.read_snapshot import read_snapshot
-
-_BLOCK_ROWS = 4096
 
 
 def search_dense(
@@ -19,6 +20,7 @@ def search_dense(
     query_vector: np.ndarray,
     limit: int = 20,
     workspace: str | None = None,
+    matrix: DenseMatrix | None = None,
 ) -> list[Hit]:
     """Return the records whose vectors are nearest to ``query_vector``.
 
@@ -26,33 +28,32 @@ def search_dense(
     index would reintroduce the corruption class the previous system paid for
     (HNSW compaction failures, index divergence).
 
-    The vectors are read in blocks, and only the winners bring their text. With
-    every vector and text held at once, one call peaked at 905 MB over 136k
-    vectors against 70 MB in blocks, and four calls together ended a memory
-    server limited to 4 GB (2026-12-26).
+    Only the winners bring their text. ``matrix`` ranks a resident copy of the
+    vectors instead of reading the table, and only while its generation is the
+    one of this snapshot; a stale one leaves the table to answer.
     """
-    scope, scope_parameters = workspace_clause(workspace)
     roles = json.dumps(SEMANTIC_ROLES)
     query = np.asarray(query_vector, dtype=np.float32)
-    ids: list[str] = []
-    blocks: list[np.ndarray] = []
+    ids: list[str] | np.ndarray
     with read_snapshot(connection):
-        cursor = connection.execute(
-            load_sql("retrieve/search_dense").format(scope=scope), (roles, *scope_parameters)
-        )
-        while rows := cursor.fetchmany(_BLOCK_ROWS):
-            vectors = np.frombuffer(b"".join(row[1] for row in rows), dtype=np.float32)
-            blocks.append(vectors.reshape(len(rows), -1) @ query)
-            ids.extend(row[0] for row in rows)
-        if not ids:
+        # The matrix stores a missing workspace as "", which only the table tells apart.
+        if (
+            matrix is not None
+            and workspace != ""
+            and matrix.generation is not None
+            and matrix.generation == read_dense_generation(connection)
+        ):
+            ids, scores = matrix_dense_scores(matrix, query, workspace)
+        else:
+            ids, scores = table_dense_scores(connection, query, workspace)
+        if not len(ids):
             return []
-        scores = np.concatenate(blocks)
         # Ties break on record_id, never on physical row order: a fresh build and
         # a reconciled build store identical rows in different order, and
         # equal-score results must still rank identically on every machine.
         order = np.lexsort((np.asarray(ids), -scores))[:limit]
         winner = load_sql("context/records_by_ids").format(placeholders="?", scope="")
-        found = [connection.execute(winner, (ids[i], roles)).fetchone() for i in order]
+        found = [connection.execute(winner, (str(ids[i]), roles)).fetchone() for i in order]
     return [
         Hit(
             record_id=row[0],

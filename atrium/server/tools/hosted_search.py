@@ -11,6 +11,7 @@ from mcp.types import ToolAnnotations
 
 from atrium.adapters.rendered_hits import rendered_hits
 from atrium.retrieve.search import search
+from atrium.serve.live_dense_generation import live_dense_generation
 from atrium.server.engine import Engine
 from atrium.server.locked_embedder import LockedEmbedder
 from atrium.server.tools.access_note import access_note
@@ -52,6 +53,11 @@ def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
                     if engine.embedder is not None:
                         embedder = LockedEmbedder(engine.embedder, engine.lock)
                         try:
+                            matrix = None
+                            if engine.holder is not None:
+                                # Also starts the rebuild of a matrix the index moved past.
+                                live = live_dense_generation(engine.index)
+                                matrix = engine.holder.current(live)[0]
                             hits = search(
                                 connection,
                                 query,
@@ -59,6 +65,7 @@ def hosted_search(app: MCPServer, data: Path, engine: Engine) -> None:
                                 "auto",
                                 embedder=embedder,
                                 workspace=workspace,
+                                matrix=matrix,
                             )
                         except sqlite3.Error:
                             raise

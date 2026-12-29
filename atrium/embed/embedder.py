@@ -101,6 +101,7 @@ class Embedder:
             from atrium.embed.batch_session_options import batch_session_options
             from atrium.embed.cached_model_file import cached_model_file
             from atrium.embed.cpu_session_options import cpu_session_options
+            from atrium.embed.lookup_model_file import lookup_model_file
             from atrium.embed.materialized_model_file import materialized_model_file
 
             model_path = materialized_model_file(
@@ -112,7 +113,7 @@ class Embedder:
             tokenizer_path = cached_model_file(MODEL_REPO, "tokenizer.json")
 
             session = onnxruntime.InferenceSession(
-                model_path,
+                lookup_model_file(model_path),
                 batch_session_options() if self._batch else cpu_session_options(),
                 providers=["CPUExecutionProvider"],
             )

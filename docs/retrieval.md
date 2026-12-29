@@ -22,7 +22,7 @@ Output shows the provider, date when known, score and search mode. Text previews
 
 The two text modes work without models. The `embed` command adds missing vectors in batches. Rerunning it keeps completed batches. Only curated notes and synthesis records, including saved decisions, qualify. Raw messages and third-party material stay in the text index. Default search can load the embedding model even on an index without vectors.
 
-Atrium downloads missing model files from Hugging Face and runs inference locally. The embedder uses the quantized ONNX version of `embeddinggemma-300m`, 384 dimensions and CPU execution. The dense search scans vectors directly. There is no separate approximate vector index. The design targeted tens of thousands of vectors. As the collection grows, the scan costs more.
+Atrium downloads missing model files from Hugging Face and runs inference locally. The embedder uses the quantized ONNX version of `embeddinggemma-300m`, 384 dimensions and CPU execution. On first load it writes `model_quantized.lookup.onnx` beside the cached model: the same weights and the same vectors, but only the token rows a text uses are dequantized. The download is not changed, and the file is rebuilt if you delete it. If the cache is read-only and the file is missing, the download loads as it is and each run uses about 768 MB more memory. The dense search scans vectors directly. There is no separate approximate vector index. The design targeted tens of thousands of vectors. As the collection grows, the scan costs more.
 
 ## Get evidence for a project
 

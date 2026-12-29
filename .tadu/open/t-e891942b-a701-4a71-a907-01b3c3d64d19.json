@@ -3,7 +3,7 @@
   "id": "t-e891942b-a701-4a71-a907-01b3c3d64d19",
   "title": "Find the test that fails in the push gate under heavy machine load",
   "state": "pending",
-  "category": "quality",
+  "category": "test-reliability",
   "type": "bug",
   "priority": "low",
   "kind": "task",

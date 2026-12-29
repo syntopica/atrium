@@ -1,6 +1,5 @@
 """What the word lane ranks first, and how it behaves when its budget runs out."""
 
-import time
 from types import SimpleNamespace
 
 import pytest
@@ -80,7 +79,7 @@ def test_the_broad_pass_still_answers_when_no_record_holds_every_term(tmp_path):
     assert sorted(hit.record_id for hit in hits) == ["one", "two"]
 
 
-def test_an_exhausted_budget_keeps_what_it_read_and_says_so(tmp_path):
+def test_an_exhausted_budget_keeps_what_it_read_and_says_so(tmp_path, monkeypatch):
     """The budget used to interrupt a statement that sorts before it returns a
     single row, so an expired deadline meant an empty answer indistinguishable
     from "nothing indexed". A streaming read keeps its hits and reports the
@@ -90,13 +89,16 @@ def test_an_exhausted_budget_keeps_what_it_read_and_says_so(tmp_path):
     connection = _store(tmp_path, [_record(f"r-{number}", "a stop hook") for number in range(400)])
     statement = load_test_sql("lexical_lanes/rank_words")
     exhausted: set[str] = set()
-    slow = []
+    clock = {"now": 0.0}
+    monkeypatch.setattr(
+        "atrium.retrieve.ranked_hits.time",
+        SimpleNamespace(thread_time=lambda: clock["now"], monotonic=lambda: clock["now"]),
+    )
 
     def accept(hit):
         # Spend the deadline inside the read rather than inside SQLite, which is
         # what a verifier or a large row does on the live index.
-        time.sleep(0.002)
-        slow.append(hit)
+        clock["now"] += 0.002
         return True
 
     hits = ranked_hits(connection, statement, ('"hook"',), 400, 10, accept, exhausted)

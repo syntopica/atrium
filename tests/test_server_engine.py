@@ -1,6 +1,5 @@
 import stat
 import threading
-import time
 from dataclasses import replace
 
 import pytest
@@ -130,7 +129,7 @@ def test_a_waiting_question_gets_the_turn_before_the_next_batch():
         order.append("batch")
         waiting = threading.Thread(target=question)
         waiting.start()
-        time.sleep(0.05)
+        waited(lambda: lock._taken - lock._serving == 2)
     with lock:
         order.append("batch")
     waiting.join(5)
@@ -168,16 +167,21 @@ def test_a_stopped_engine_ends_its_model_run_and_starts_no_other(tmp_path):
     engine = Engine(filled(tmp_path / "data"), replace(SETTINGS, words_only=True))
     ran = []
 
-    def run(name, seconds):
+    inside = threading.Event()
+
+    def run(name):
         with engine.lock:
-            time.sleep(seconds)
+            if name == "first":
+                inside.set()
+                # Still running when the stop arrives and queues for the lock.
+                waited(lambda: engine.lock._taken - engine.lock._serving == 2)
             ran.append(name)
 
-    threading.Thread(target=run, args=("first", 0.2), daemon=True).start()
-    time.sleep(0.05)
+    threading.Thread(target=run, args=("first",), daemon=True).start()
+    assert inside.wait(10)
     engine.stop()
     assert ran == ["first"]
-    late = threading.Thread(target=run, args=("late", 0), daemon=True)
+    late = threading.Thread(target=run, args=("late",), daemon=True)
     late.start()
     late.join(0.2)
     assert ran == ["first"]

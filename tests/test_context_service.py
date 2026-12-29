@@ -14,6 +14,7 @@ from load_test_sql import load_test_sql
 
 from atrium.context.finish_margin_s import FINISH_MARGIN_S
 from atrium.context.read_dense_generation import read_dense_generation
+from atrium.context.rerank_budget_s import RERANK_BUDGET_S
 from atrium.context.retrieve_context import retrieve_context
 from atrium.serve.context_server import ContextServer
 from atrium.serve.deadline_reranker import DeadlineReranker
@@ -129,19 +130,6 @@ def test_a_stale_matrix_is_reported_and_rebuilt(served):
     assert "dense_matrix_stale_rebuilding" not in reply["warnings"]
 
 
-class _NeverFinishes:
-    """A reranker as slow as a loaded machine: it works until its deadline."""
-
-    def __init__(self):
-        self.deadlines = []
-
-    def score(self, query, texts, deadline):
-        self.deadlines.append(deadline)
-        while time.monotonic() <= deadline:
-            time.sleep(0.05)
-        raise TimeoutError("rerank deadline passed")
-
-
 class _Instant:
     def __init__(self):
         self.deadlines = []
@@ -149,6 +137,14 @@ class _Instant:
     def score(self, query, texts, deadline):
         self.deadlines.append((deadline, time.monotonic()))
         return [0.0 for _ in texts]
+
+
+class _RunsOutOfTime(_Instant):
+    """A reranker as slow as a loaded machine, without spending the time."""
+
+    def score(self, query, texts, deadline):
+        super().score(query, texts, deadline)
+        raise TimeoutError("rerank deadline passed")
 
 
 def _serve_with(index, holder, reranker):
@@ -160,29 +156,29 @@ def _serve_with(index, holder, reranker):
 
 def test_a_slow_rerank_stops_in_time_for_the_client_that_waits(served):
     _, project, state, index, _, holder = served
-    reranker = _NeverFinishes()
+    reranker = _RunsOutOfTime()
     server, short = _serve_with(index, holder, reranker)
-    request = {**_request(index, project, state), "timeout_s": 1.5}
-    started = time.monotonic()
+    # Shorter than the rerank budget once the finish margin is taken off it.
+    request = {**_request(index, project, state), "timeout_s": 3.0}
     try:
-        reply = request_context_service(short / "context.sock", request, timeout=1.5)
-        elapsed = time.monotonic() - started
+        reply = request_context_service(short / "context.sock", request, timeout=10)
     finally:
         server.shutdown()
         server.server_close()
         shutil.rmtree(short)
-    # Without the client's deadline the rerank would spend its whole 3 s budget
-    # and the client, waiting 1.5 s, would get nothing.
-    assert elapsed < 1.5
+    # Without the client's deadline the rerank would get its whole 3 s budget
+    # and leave no time to finish the answer the client waits for.
+    deadline, called = reranker.deadlines[0]
+    assert deadline - called <= 3.0 - FINISH_MARGIN_S
     assert "rerank_unavailable_fused_order" in reply["warnings"]
     assert reply["evidence"]
-    assert reranker.deadlines
 
 
 def test_a_request_without_a_deadline_keeps_the_whole_rerank_budget(served):
     _, project, state, index, _, holder = served
     reranker = _Instant()
     server, short = _serve_with(index, holder, reranker)
+    before = time.monotonic()
     try:
         reply = request_context_service(
             short / "context.sock", _request(index, project, state), timeout=10
@@ -193,7 +189,7 @@ def test_a_request_without_a_deadline_keeps_the_whole_rerank_budget(served):
         shutil.rmtree(short)
     assert "rerank_unavailable_fused_order" not in reply["warnings"]
     deadline, called = reranker.deadlines[0]
-    assert 2.5 < deadline - called <= 3.0
+    assert before + RERANK_BUDGET_S <= deadline <= called + RERANK_BUDGET_S
 
 
 def test_the_client_deadline_only_ever_shortens_the_rerank():

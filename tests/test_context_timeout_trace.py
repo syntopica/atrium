@@ -27,18 +27,19 @@ def test_timeout_keeps_the_stalled_pass_and_skips_later_passes(served, monkeypat
 
     def slow(*args, **kwargs):
         called.append(kwargs["curated"])
-        time.sleep(0.2)
+        # Outlive the client's deadline, however long it took to get here.
+        time.sleep(max(0.0, kwargs["deadline"] - time.monotonic()) + 0.2)
         return context_hits(*args, **kwargs)
 
     monkeypatch.setattr("atrium.context.retrieve_context.context_hits", slow)
     monkeypatch.setattr("atrium.context.run_context_cli.context_socket_path", lambda _: path)
-    monkeypatch.setattr("atrium.context.run_context_cli._SERVICE_TIMEOUT_S", 0.1)
+    monkeypatch.setattr("atrium.context.run_context_cli._SERVICE_TIMEOUT_S", 2.0)
     assert run_context_cli(index, "Server-a sentinel", project, 4, 1500, "words", state) == 1
     answer = json.loads(capsys.readouterr().out)
     assert answer["served_by"] == "service_timeout"
     (query_log,) = (state / "synthesis" / "queries").glob("*.jsonl")
     logged = json.loads(query_log.read_text())
-    deadline = time.monotonic() + 2
+    deadline = time.monotonic() + 10
     while len(_events(state)) < 2 and time.monotonic() < deadline:
         time.sleep(0.01)
     start, end = _events(state)
@@ -49,7 +50,7 @@ def test_timeout_keeps_the_stalled_pass_and_skips_later_passes(served, monkeypat
     assert end["steps"][0]["ms"] >= 150
     assert called == [True]
     assert "sentinel" not in json.dumps([start, end])
-    assert logged["elapsed_ms"] >= 80 and logged["steps"] == []
+    assert logged["elapsed_ms"] >= 1600 and logged["steps"] == []
 
 
 def test_malformed_or_foreign_state_cannot_direct_service_writes(served, tmp_path):

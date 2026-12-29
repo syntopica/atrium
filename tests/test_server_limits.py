@@ -132,10 +132,17 @@ def test_a_body_that_does_not_arrive_in_time_gets_408_and_frees_the_slot(data, p
 
 
 def test_the_answer_itself_is_not_timed(data, reranker):
-    server = EngineServer(data, body_seconds=0.2)
+    server = EngineServer(data, body_seconds=2.0)
     try:
         reranker.gate.clear()
-        threading.Timer(0.6, reranker.gate.set).start()
+
+        def answer_late():
+            # Only once the body is in: the answer then outlasts the body's time.
+            waited(lambda: reranker.inside == 1)
+            time.sleep(2.5)
+            reranker.gate.set()
+
+        threading.Thread(target=answer_late, daemon=True).start()
         assert not server.call("context", query="beta")[0]
     finally:
         server.stop()

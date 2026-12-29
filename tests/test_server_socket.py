@@ -45,8 +45,8 @@ def _settings(path):
     )
 
 
-def _serve(data):
-    code = "import sys; from atrium.cli import main; sys.exit(main(sys.argv[1:]))"
+def _serve(data, prelude=""):
+    code = prelude + "import sys; from atrium.cli import main; sys.exit(main(sys.argv[1:]))"
     return subprocess.Popen(
         [sys.executable, "-c", code, "server", "start", "--data", str(data)],
         stdout=subprocess.PIPE,
@@ -194,16 +194,26 @@ def test_a_subscription_is_refused_at_once(folder):
     assert b"-32601" in answer, answer
 
 
+# The server drains for 10 s; a second one may take longer than that to start on a
+# slow machine, and would then find the socket free.
+_LONG_DRAIN = (
+    "import uvicorn; init = uvicorn.Config.__init__; "
+    "uvicorn.Config.__init__ = lambda self, *a, **k: "
+    "init(self, *a, **{**k, 'timeout_graceful_shutdown': 60}); "
+)
+
+
 def test_a_draining_server_keeps_its_socket_to_itself(folder):
     path = folder / "a.sock"
     key = init_server(folder / "data", _settings(path))
-    first = _serve(folder / "data")
+    first = _serve(folder / "data", _LONG_DRAIN)
     second = third = None
     try:
         _wait_until_served(first, path)
         # Half a body: the server waits for the rest while it drains.
-        with _send(path, _post(key, "{", 100)):
-            time.sleep(0.5)
+        with _send(path, _post(key, "{", 100, "Expect: 100-continue\r\n")) as client:
+            # Sent when the server starts to read the body: the request is in.
+            assert client.recv(100).startswith(b"HTTP/1.1 100")
             first.send_signal(signal.SIGTERM)
             deadline = time.monotonic() + 10
             while True:
@@ -215,7 +225,7 @@ def test_a_draining_server_keeps_its_socket_to_itself(folder):
                 time.sleep(0.05)
             assert first.poll() is None
             second = _serve(folder / "data")
-            _, errors = second.communicate(timeout=8)
+            _, errors = second.communicate(timeout=30)
             assert second.returncode == 1
             assert errors.startswith("refused:") and errors.count("\n") == 1
             assert "already served" in errors

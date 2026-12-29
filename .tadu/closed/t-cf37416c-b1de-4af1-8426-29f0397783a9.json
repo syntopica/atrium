@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-cf37416c-b1de-4af1-8426-29f0397783a9",
   "title": "Compact the Mac mini index while that computer is idle",
-  "state": "pending",
+  "state": "done",
   "category": "recovery",
   "type": "chore",
   "priority": "normal",
@@ -15,5 +15,10 @@
   ],
   "done_when": [
     "atrium compact --apply finishes on the Mac mini, the file is close in size to the laptop's and atrium doctor reports no failing check."
+  ],
+  "closed": "2026-12-29",
+  "result": "Compact the Mac mini index while that computer is idle",
+  "evidence": [
+    "Read-only check on the Mac mini on 2026-12-29: the index is 8.6 GB (2,099,555 pages, 14,255 free) for 982,598 records, against 24.5 GB on 2026-12-26, and atrium doctor reports twelve checks, all ok. No log names the run that rebuilt it."
   ]
 }

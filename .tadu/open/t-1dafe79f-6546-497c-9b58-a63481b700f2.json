@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-1dafe79f-6546-497c-9b58-a63481b700f2",
+  "title": "Decide whether a passage answers the question by reading both, since no reranker score can",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "research",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-29",
+  "discovered_from": "t-78bf1e4b-a394-47e2-9fde-3277a07f1b94",
+  "notes": [
+    "2026-12-29: on 100 calibration questions the best score, its lead, the number of passages above zero and agreement with retrieval all failed to separate unanswerable questions. A check that reads the claim against the passage is a new mechanism with its own cost and latency. Fix its acceptance bar before computing it, and keep the validation projects sealed until then. See docs/evaluations/2026-12-29-support-and-abstention.md."
+  ],
+  "done_when": [
+    "A reading check is measured on the calibration projects against a bar fixed beforehand, and adopted or rejected on the sealed validation projects."
+  ]
+}

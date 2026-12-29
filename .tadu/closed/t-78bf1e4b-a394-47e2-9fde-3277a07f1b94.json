@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-78bf1e4b-a394-47e2-9fde-3277a07f1b94",
   "title": "Calibrate abstention on reserved projects with incomplete reranking",
-  "state": "in_progress",
+  "state": "done",
   "category": "retrieval",
   "type": "test",
   "priority": "high",
@@ -19,5 +19,10 @@
     "The private four-project inventory has 200 questions and two independent line reviews. Verify hashes in docs/evaluations/2026-12-28-reservation.md. Both historical files were missing at their recorded locations. Retrieve those exclusions and review overlap before calibration. Keep validation sealed.",
     "2026-12-29: both historical inventories were recovered and checked. No exact repeats against 173 questions, highest cosine 0.758, 25 closest pairs read without a paraphrase. The preflight accepts the 200 questions against 201 earlier ones. See the addendum in docs/evaluations/2026-12-28-reservation.md. Next: fix support sets and passage boundaries on the calibration projects, using someone who has not read the validation questions.",
     "2026-12-29: support sets fixed on the two calibration projects by two reviewers who agreed on all 100 questions. No reranker score cutoff separates questions without an answer (AUC 0.68 and 0.71), so the floor stays at -0.8 and abstention needs another signal than the top score. See docs/evaluations/2026-12-29-support-and-abstention.md. Validation projects remain sealed. Next: choose a second signal (score gap, agreement between lanes) and fix the acceptance criteria before any validation run."
+  ],
+  "closed": "2026-12-29",
+  "result": "Calibrate abstention on reserved projects with incomplete reranking",
+  "evidence": [
+    "Calibrated on the 100 questions of the two calibration projects. No cutoff on the best score, its lead over the next, the number of passages above zero, or agreement with retrieval stops 10 of 20 unanswerable questions while stopping at most 4 of 80 answerable ones; the best stops 5. That bar was written after seeing the figures. The floor stays at -0.8, no validation run was made and the validation projects stay sealed. See docs/evaluations/2026-12-29-support-and-abstention.md."
   ]
 }

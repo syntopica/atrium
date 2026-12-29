@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e27863aa-b206-495f-9580-5ba20135e24c",
   "title": "Watch the first refresh on each computer after the 2026-12-26 reliability release",
-  "state": "pending",
+  "state": "done",
   "category": "recovery",
   "type": "test",
   "priority": "high",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "On each computer one refresh finishes with the new release, atrium doctor reports no new failing check, and the resident services were restarted."
+  ],
+  "closed": "2026-12-29",
+  "result": "Watch the first refresh on each computer after the 2026-12-26 reliability release",
+  "evidence": [
+    "Mac mini: the refresh of 2026-12-29 finished at 23:13 local time on release dd17b10, and atrium doctor at 23:16 published twelve checks, all ok. No resident context service runs there now, so none keeps old code. The laptop was recorded as done on 2026-12-26."
   ]
 }

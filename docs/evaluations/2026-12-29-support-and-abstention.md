@@ -38,6 +38,22 @@ A random answerable question outscores a random unanswerable one 68% of the time
 
 The score measures whether a passage is about the topic, not whether it contains the answer. Abstention needs a different signal, such as checking the claimed answer against the passage. Another cutoff study on this score is not worth running.
 
+## Other signals from the same scores
+
+Checked later the same day on the same 100 questions, with every candidate scored. This is exploratory: the signals were computed first, and the bar was written down after seeing them. The bar for spending the sealed validation projects on a signal is a cutoff that stops at least 10 of the 20 unanswerable questions while stopping at most 4 of the 80 answerable ones.
+
+| Signal | Answerable outscores unanswerable | Unanswerable stopped at a cost of 4 answerable |
+| --- | ---: | ---: |
+| Best score | 68% | 5 |
+| Best score minus second best | 51% | 2 |
+| Best score minus third best | 48% | 1 |
+| Best score minus the median | 52% | 1 |
+| Number of passages above zero | 69% | 0 |
+| Best score plus its lead over the second | 63% | 3 |
+| Retrieval and the reranker agree on the first passage | 53% | 0 |
+
+None qualifies, so no validation run was made and the validation projects stay sealed. The number of passages above zero is a whole number, and its lowest cutoff already stops 10 answerable questions along with 8 unanswerable ones. The lead of the best passage and the agreement between retrieval and the reranker are at chance. Abstention cannot be built from these scores. A signal that reads the passage against the question's claim is a different mechanism and a separate piece of work.
+
 ## Protocol and limits
 
 A disposable index held the two pinned manuals of the calibration projects, split into 16 passages by Atrium's own splitter. Production retrieval chose the order of the candidates. Every candidate was then scored with no time limit. The two reviewers judged each question against the passages without seeing scores or each other. They agreed on all 100, with 80 answerable and 20 not. Five of the 80 need more than one passage and are left out of the ranks. The [journal](2026-12-29-support-and-abstention.csv) holds ranks and scores without question text.

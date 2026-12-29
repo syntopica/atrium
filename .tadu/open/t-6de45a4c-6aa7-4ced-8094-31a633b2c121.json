@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-6de45a4c-6aa7-4ced-8094-31a633b2c121",
+  "title": "Rerank the passage window that matches the question instead of its first 256 tokens",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "test",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-29",
+  "related": [
+    "t-fcf72045-2b6c-43ab-b6ea-6714a3706968"
+  ],
+  "notes": [
+    "The 256-token cut hides all or part of the decisive line in 21 of 79 calibration questions. A window chosen by shared words raised eight ranks and lowered none with the same 631 pairs, mostly in English. See docs/evaluations/2026-12-29-focused-window.md and benchmarks/memory_compare/focused_window.py."
+  ],
+  "done_when": [
+    "Compare both on conversation passages in Spanish and English under the real deadline, report losses and p95, and record whether to adopt it."
+  ]
+}

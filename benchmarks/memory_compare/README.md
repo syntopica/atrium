@@ -89,3 +89,7 @@ The existing scoring loop calls the wrapper for each passage. The first call anc
 Pass `protected=20` to ignore the waiters until that many pairs are scored. The request's own deadlines still apply. The trial of this option protects only a request that found the worker free. A request that waited shares at once. [The trial](../../docs/evaluations/2026-12-29-protected-depth.md) rejected it for losing supported answers.
 
 Run the deterministic checks with `uv run --extra server pytest -n0 -q tests/test_queue_budget.py tests/test_queue_reranker.py`. The late supporting passage illustrates why equal time alone cannot guarantee the same answers.
+
+## Choose the window a reranker reads
+
+`focused_window(tokenizer, query, text, room)` returns the part of a long passage that shares most words with the question. Use a tokenizer without truncation. Set `room` to the pair limit less the tokens of the question and the special tokens. No production code imports it. See the [calibration result](../../docs/evaluations/2026-12-29-focused-window.md).

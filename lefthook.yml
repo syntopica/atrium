@@ -26,7 +26,7 @@ pre-push:
       files: echo lefthook.yml
       run: |
         : {files}
-        gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
+        gitleaks git --no-banner --redact --log-opts="HEAD --branches --tags --not --remotes=origin"
     2-private-names:
       files: echo lefthook.yml
       use_stdin: true

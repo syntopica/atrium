@@ -2,7 +2,8 @@
 
 import pytest
 
-from atrium.session.redact_sensitive_text import _TOKEN_PATTERNS, redact_sensitive_text
+from atrium.session.redact_sensitive_text import redact_sensitive_text
+from atrium.session.redact_sensitive_text_once import _TOKEN_PATTERNS
 from atrium.session.vendor_token_patterns import VENDOR_TOKEN_PATTERNS
 
 _ALNUM = "aB3dE5fG7hJ9kL2mN4pQ6rS8tU1vW3xY5zA7bC9dE2fG4hJ6kL8mN1pQ3rS5tU7vW9xY2zA4bC6"

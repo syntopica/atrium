@@ -196,3 +196,24 @@ def test_ranking_does_not_copy_the_vectors(store):
     finally:
         tracemalloc.stop()
     assert peak < matrix.vectors.nbytes / 10
+
+
+def test_building_holds_the_vectors_once(store):
+    rows, dim = 4000, 384
+    names = [f"big-{n}" for n in range(rows)]
+    with store:
+        write_conversation(store, "big", [_record(name, "synthesis", _PROJECT) for name in names])
+        store.execute(load_test_sql("context/delete_all_vectors"))
+        vectors = np.random.default_rng(3).standard_normal((rows, dim)).astype(np.float32)
+        write_vectors(store, [(name, f"text of {name}") for name in names], vectors)
+    tracemalloc.start()
+    try:
+        matrix = build_dense_matrix(store)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert dict(zip(matrix.ids, matrix.vectors[:, 0], strict=True)) == dict(
+        zip(names, vectors[:, 0], strict=True)
+    )
+    # Every row at once, and their join, took more than twice the vectors.
+    assert peak < 1.7 * vectors.nbytes

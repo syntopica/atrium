@@ -1,0 +1,48 @@
+# No score cutoff separates unanswerable questions on the calibration manuals
+
+Keep the current floor. On 100 calibration questions, 20 of them without an answer in the manuals, the best cross-encoder score overlaps almost completely between the two groups. One unanswerable question scored 0.98, above the median of 0.31 for answerable ones. With every candidate scored, no cutoff stops an unanswerable question without also stopping an answerable one.
+
+The supporting passage was always among the candidates. Retrieval put it in the first eight for 73 of 75 questions, so on these manuals the order matters more than the number of candidates.
+
+Production is unchanged.
+
+## Where the support starts
+
+These are the 75 questions that two blind reviewers agreed a single passage answers.
+
+| Measure | Before reranking | First 256 tokens | Focused window |
+| --- | ---: | ---: | ---: |
+| Support ranked first | 42 | 47 | 54 |
+| Support in the first three | 58 | 64 | 67 |
+| Mean reciprocal rank | 0.691 | 0.752 | 0.815 |
+| Ranked first, English, of 37 | 19 | 21 | 28 |
+| Ranked first, Spanish, of 38 | 23 | 26 | 26 |
+
+The focused window improved seven ranks and lowered none against the current cut. All seven are in English. This repeats the [earlier window result](2026-12-29-focused-window.md) with both manuals searched together and through the production candidate order. It is the same question set, so it is not independent confirmation.
+
+Reranking only the first four candidates put support first in 48 questions, against 47 with all sixteen. That is a reason to test fewer candidates on a larger corpus, not a result for one.
+
+## What a cutoff would do
+
+The table counts questions whose best score falls below the cutoff. A good cutoff stops many of the 20 unanswerable questions and none of the 80 answerable ones.
+
+| Cutoff | Answerable stopped, of 80 | Unanswerable stopped, of 20 |
+| ---: | ---: | ---: |
+| -0.50 | 0 | 0 |
+| -0.25 | 3 | 2 |
+| 0.00 | 10 | 8 |
+| 0.25 | 33 | 13 |
+| 0.50 | 60 | 17 |
+
+A random answerable question outscores a random unanswerable one 68% of the time, and 71% with the focused window. Chance is 50%. With only the first four candidates scored, which is what a busy server may reach, one more unanswerable question falls below zero and three more answerable ones do too.
+
+The score measures whether a passage is about the topic, not whether it contains the answer. Abstention needs a different signal, such as checking the claimed answer against the passage. Another cutoff study on this score is not worth running.
+
+## Protocol and limits
+
+A disposable index held the two pinned manuals of the calibration projects, split into 16 passages by Atrium's own splitter. Production retrieval chose the order of the candidates. Every candidate was then scored with no time limit. The two reviewers judged each question against the passages without seeing scores or each other. They agreed on all 100, with 80 answerable and 20 not. Five of the 80 need more than one passage and are left out of the ranks. The [journal](2026-12-29-support-and-abstention.csv) holds ranks and scores without question text.
+
+- Sixteen passages are few. A large archive offers more passages about the topic, which should make a cutoff worse rather than better.
+- The unanswerable questions were written as near misses. A question about an unrelated subject is easier to reject.
+- The two reviewers were instances of the same model, so their agreement does not rule out a shared mistake.
+- The validation projects remain sealed. No validation question was scored.

@@ -82,7 +82,8 @@ The 28-question inventory and all older studies are regression material. Earlier
 
 - [x] Replay [protected depth on the isolated server](../../evaluations/2026-12-29-protected-depth.md) with 36 matched blocks. Protecting 20 lost twelve supported answers and gained seven. Reject it and keep FIFO.
 - [x] Check the reserved questions against both historical inventories. See the [addendum](../../evaluations/2026-12-28-reservation.md#addendum-2026-12-29-both-historical-inventories-checked). No repeat or paraphrase was found. Revision ancestry of conversation answers remains unreviewed.
-- [ ] Fix support sets and passage boundaries on the two calibration projects, then record the initial rank of support there. Use someone who has not read the validation questions.
+- [x] Fix support sets and passage boundaries on the two calibration projects, then record the initial rank of support there. Two reviewers who had not read the validation questions agreed on all 100. See the [support and abstention report](../../evaluations/2026-12-29-support-and-abstention.md). No score cutoff separates unanswerable questions, so the floor stays.
 - [x] Check whether a shorter pair is viable. It is not: at 128 tokens the decisive line is fully visible in 27 of 79 calibration questions, against 58 today. See the [window report](../../evaluations/2026-12-29-focused-window.md).
-- [ ] Repeat the question-focused window on conversation passages under the real deadline. On the calibration manuals it raised eight ranks, lowered none and used the same number of pairs.
-- [ ] Test fewer candidates against the current 32 at the same deadline. Do not tune queue sharing further without real rank data.
+- [x] Repeat the question-focused window on conversation passages under the real deadline. It lowered 22 ranks and raised 6, so it is rejected. See the [conversation report](../../evaluations/2026-12-29-window-conversations.md).
+- [x] Test fewer candidates. On 173 earlier questions, 32 passages in total found as many answers as all 64 for half the time. Those questions tuned the reranker, so this is a candidate and not a decision.
+- [ ] Compare 32 passages with 64 on conversation questions that never tuned the reranker. Accept it only if it loses no answer that 64 finds.

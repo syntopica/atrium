@@ -92,4 +92,4 @@ Run the deterministic checks with `uv run --extra server pytest -n0 -q tests/tes
 
 ## Choose the window a reranker reads
 
-`focused_window(tokenizer, query, text, room)` returns the part of a long passage that shares most words with the question. Use a tokenizer without truncation. Set `room` to the pair limit less the tokens of the question and the special tokens. No production code imports it. See the [calibration result](../../docs/evaluations/2026-12-29-focused-window.md).
+`focused_window(tokenizer, query, text, room)` returns the part of a long passage that shares most words with the question. Use a tokenizer without truncation. Set `room` to the pair limit less the tokens of the question and the special tokens. No production code imports it. See the [calibration result](../../docs/evaluations/2026-12-29-focused-window.md). [On conversations](../../docs/evaluations/2026-12-29-window-conversations.md) it lowered more ranks than it raised, so it was rejected.

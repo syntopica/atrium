@@ -4,7 +4,7 @@
   "title": "Decide whether a passage answers the question by reading both, since no reranker score can",
   "state": "pending",
   "category": "retrieval",
-  "type": "research",
+  "type": "test",
   "priority": "low",
   "kind": "later",
   "created": "2026-12-29",

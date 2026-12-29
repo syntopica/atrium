@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-2fc0c1ba-79ca-4adf-9ee8-fc44c840e827",
+  "title": "Make server check fail when the model files cannot be opened by the service",
+  "state": "done",
+  "category": "infrastructure",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
+  "notes": [
+    "2026-12-26: with a read-only model cache that still holds symbolic links, server check reported the model as present and server start then failed with OSError in materialized_model_file."
+  ],
+  "done_when": [
+    "server check reports the same failure that server start would raise."
+  ],
+  "closed": "2026-12-29",
+  "result": "Make server check fail when the model files cannot be opened by the service",
+  "evidence": [
+    "Commit dacf1ae: server check warns, without changing the cache, when a model file cannot be read or is a symbolic link in a folder that cannot be written, with the failure server start would raise; unusable server.json no longer hides other warnings (tests/test_server_check_model_files.py, 11 tests). Limits: the command still exits 0 with warnings, answers for the user it runs as, and a sandbox that makes the cache read-only for the service alone is not visible to it (docs/server.md)."
+  ]
+}

@@ -2,17 +2,26 @@
   "tadu": 2,
   "id": "t-093d457b-567f-4b8c-aa69-542647baab47",
   "title": "Avoid expanding the whole embedding token table on every embedding run",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-26",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
   "notes": [
     "2026-12-26: profiling showed one DequantizeLinear over the 262144 x 768 token table in every model run: 768 MB of temporary memory and about 0.3 to 0.45 s for each question, on the computer service and on the server. Batches multiply neither, but every single question pays it."
   ],
   "done_when": [
     "One question embeds without the 768 MB temporary allocation and the vectors stay identical within the existing tolerance."
+  ],
+  "closed": "2026-12-29",
+  "result": "Avoid expanding the whole embedding token table on every embedding run",
+  "evidence": [
+    "Commit dacf1ae: the embedder loads a derived model file that looks up token rows before dequantizing them. Peak memory of one run fell from 1.93 GB to 0.40 GB, median time from about 219 ms to 84 ms, and the vectors are bit-identical (tests/test_lookup_model_file.py). With a read-only cache and no derived file the original model loads with a warning. Not deployed: each computer writes the file on first load after the upgrade."
   ]
 }

@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-a4087bc0-3b62-460c-9950-cf647e320aec",
   "title": "Bound the memory a hosted server uses while it embeds an upload",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "2026-12-28: a hosted server with MemoryMax=4G was killed by the OOM killer twice in two days, both times after a computer sent a large batch of new records (anonymous memory about 4.2 GB; about 2.4 GB after a fresh start). systemd restarted it in 5 seconds and no data was lost, but questions in that window fail. The operator raised the limit to 6 GB as a stopgap. Suspects, not measured: the ONNX Runtime arena growing with long texts in the embedding batch, the reranker session loaded at the same time, and the dense matrix built again while the old copy is still in use."
   ],
   "done_when": [
     "The peak memory of a server that embeds a large upload while it answers questions is measured, stays under the limit that docs/server.md recommends, and a test or a documented setting keeps it there."
+  ],
+  "closed": "2026-12-29",
+  "result": "Bound the memory a hosted server uses while it embeds an upload",
+  "evidence": [
+    "Commits dacf1ae and e9b3c16. Real server in a 4 GB, 4-core container with 100,000 synthetic vectors, two clients asking and an upload of 12 records of 1,800 words: process peak 3,657 MB before (cgroup at the 4 GB limit, 10,361 limit events), 3,240 MB with the token table change alone, 2,151 and 2,104 MB with the matrix built in chunks (cgroup peak 3.0 and 2.9 GB, no limit events). One matrix alive at the end; about 520 MB is free memory the allocator keeps. tests/test_dense_matrix.py::test_building_holds_the_vectors_once keeps the build under 1.7 times the vectors and fails on the old builder. Old and new builders give identical arrays on a real index of 132,104 vectors. docs/server.md records the figures and keeps MemoryMax=4G. Not measured on the hosted server; the operator's 6 GB stopgap can return to 4 GB after the upgrade is observed there."
   ]
 }

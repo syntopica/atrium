@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-413e157e-323d-4d82-83f0-59c991d012e0",
+  "title": "Shorten the wait of a hosted question behind the embedding of one long record",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-29",
+  "related": [
+    "t-b1ae6bf4-7e5c-4d3a-b927-5dba82325d8c",
+    "t-a4087bc0-3b62-460c-9950-cf647e320aec"
+  ],
+  "notes": [
+    "2026-12-29: in a 4-core container with 100,000 vectors, 12 synthetic records of 1,800 random words took 17 to 21 s each to embed, and questions asked meanwhile took a median of 15 to 20 s; 8 or 9 of about 35 timed out before the matrix builder was fixed and none after. The laptop was heavily loaded and random words tokenize longer than prose, so repeat on an idle host with real lengths before changing anything."
+  ],
+  "done_when": [
+    "The wait of a question during an upload of long records is measured on an idle host, and either it stays under the client limit or the embedding yields within one record."
+  ]
+}

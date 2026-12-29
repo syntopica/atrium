@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-23e7dd2c-f955-47fe-9bb3-0b0f36eb35d3",
+  "title": "Compare 32 reranked passages with 64 on conversation questions that never tuned the reranker",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-29",
+  "related": [
+    "t-fcf72045-2b6c-43ab-b6ea-6714a3706968",
+    "t-b1ae6bf4-7e5c-4d3a-b927-5dba82325d8c"
+  ],
+  "notes": [
+    "2026-12-29: on 173 earlier questions, reranking the first 32 passages of the interleaved list found 73 answers (55 first) in a median 5.8 s; all 64 found 73 (53 first) in 11.3 s, with 2 answers gained and 2 lost. Those questions tuned the reranker. Private replay: .benchmarks/window-2026-12-29/depth.py. See docs/evaluations/2026-12-29-window-conversations.md."
+  ],
+  "done_when": [
+    "On independent conversation questions 32 passages lose no answer that 64 find, or the loss is reported and 64 stays."
+  ]
+}

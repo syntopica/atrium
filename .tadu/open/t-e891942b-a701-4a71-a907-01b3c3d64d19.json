@@ -8,8 +8,10 @@
   "priority": "low",
   "kind": "task",
   "created": "2026-12-29",
+  "started": "2026-12-29",
   "notes": [
-    "2026-12-29: the push gate for 5f0bd71 failed once in pytest after 198 s, at load average about 100. The full suite passed before it (98 s) and after it (107 s, 3616 passed), and the retried push passed. The test name was lost because the hook output was filtered. Next: on the next failure keep the full hook output and record the test name."
+    "2026-12-29: the push gate for 5f0bd71 failed once in pytest after 198 s, at load average about 100. The full suite passed before it (98 s) and after it (107 s, 3616 passed), and the retried push passed. The test name was lost because the hook output was filtered. Next: on the next failure keep the full hook output and record the test name.",
+    "2026-12-29: eight tests that depended on wall-clock timing were made independent of machine load (commit 62a695d). The test that failed in the push gate is still unnamed: the gate has passed on every run since, at load averages up to about 270. Keep the full hook output on the next failure."
   ],
   "done_when": [
     "Name the failing test and make it independent of machine load, or show the cause was elsewhere."

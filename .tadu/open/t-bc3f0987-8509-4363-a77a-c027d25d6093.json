@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-bc3f0987-8509-4363-a77a-c027d25d6093",
+  "title": "Bound the tokens in one embedding batch so long texts do not add memory during a refresh",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-29",
+  "related": [
+    "t-a4087bc0-3b62-460c-9950-cf647e320aec"
+  ],
+  "notes": [
+    "2026-12-29: a batch of 8 long texts added about 1.4 GB to the embedder's peak with no gain in time; the batch size is fixed at 32 texts in atrium/embed/embedder.py. This affects atrium embed on each computer, not the hosted server, which embeds one text at a time. Measured once on a loaded laptop."
+  ],
+  "done_when": [
+    "A batch is limited by its padded token count, the vectors are unchanged, and the peak and the time of a refresh with long texts are measured before and after."
+  ]
+}

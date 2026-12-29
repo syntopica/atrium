@@ -2,17 +2,26 @@
   "tadu": 2,
   "id": "t-a92e6ef4-8cfd-4930-9530-feeb243ea5be",
   "title": "Rank the hosted search tool with the in-memory matrix",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-26",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
   "notes": [
     "2026-12-26: the hosted search tool scans the vectors table on each call, about 2.5 s with 136,000 vectors, while the context tool already uses the in-memory matrix."
   ],
   "done_when": [
     "The hosted search tool returns the same order from the matrix and falls back to the table while the matrix is not ready."
+  ],
+  "closed": "2026-12-29",
+  "result": "Rank the hosted search tool with the in-memory matrix",
+  "evidence": [
+    "Commit dacf1ae: hosted search ranks from the in-memory matrix in the same order as the index read and falls back to the index while the matrix is missing or stale (tests/test_hosted_dense_matrix.py, tests/test_dense_lane.py). Measured over 136,000 vectors: 0.049 s and 0.023 s against about 2.5 s. Not measured on the hosted server."
   ]
 }

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6de45a4c-6aa7-4ced-8094-31a633b2c121",
   "title": "Rerank the passage window that matches the question instead of its first 256 tokens",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "test",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-29",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "related": [
     "t-fcf72045-2b6c-43ab-b6ea-6714a3706968"
   ],
@@ -16,5 +20,10 @@
   ],
   "done_when": [
     "Compare both on conversation passages in Spanish and English under the real deadline, report losses and p95, and record whether to adopt it."
+  ],
+  "closed": "2026-12-29",
+  "result": "Rerank the passage window that matches the question instead of its first 256 tokens",
+  "evidence": [
+    "Rejected, commit 92e2188. On 173 conversation questions (10,834 pairs) under the 8 s limit the head found 72 answers with 53 first (MRR 0.347) and the window 71 with 39 first (0.304): 22 ranks lowered, 6 raised (p=0.004), 2 answers lost, 1 gained. Same direction at 3 s and without a limit. No production change. See docs/evaluations/2026-12-29-window-conversations.md."
   ]
 }

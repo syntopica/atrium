@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-84193aa9-5c5f-4dcc-b5b6-c9f8dd53751a",
   "title": "Finish 2026-11 memory-study trials: owner call on re-redacting the archive, Haiku tick output truncation, faithfulness A/B retry (cite facts only)",
-  "state": "in_progress",
+  "state": "done",
   "category": "self-improvement",
   "type": "chore",
   "priority": "normal",
@@ -45,5 +45,10 @@
   ],
   "done_when": [
     "Record the chosen option, who approved it and which follow-up it enables."
+  ],
+  "closed": "2026-12-30",
+  "result": "Owner, 2026-12-30: drop the remaining trials (tool output truncation for the Haiku tick and the faithfulness retry). Re-redacting the archive was authorized the same day and is followed in 'Remove archived client database credentials from the affected computer'.",
+  "evidence": [
+    "Decided; the answer is the result."
   ]
 }

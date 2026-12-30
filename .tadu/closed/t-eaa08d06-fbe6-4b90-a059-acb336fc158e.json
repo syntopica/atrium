@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-eaa08d06-fbe6-4b90-a059-acb336fc158e",
   "title": "Decide the synthesis lane: Claude Haiku lane still hits the shared work weekly limit (quota wall 2026-11-24)",
-  "state": "pending",
+  "state": "done",
   "category": "observability",
   "type": "chore",
   "priority": "normal",
@@ -33,5 +33,10 @@
   ],
   "done_when": [
     "Record the chosen option, who approved it and which follow-up it enables."
+  ],
+  "closed": "2026-12-30",
+  "result": "Owner, 2026-12-30: keep the Claude Haiku lane. It works again and is up to date (445 episodes on 2026-12-29, 0 deferred in the last passes). It still stops at 80 % of the fullest usage window. No second subscription and no paid key.",
+  "evidence": [
+    "Decided; the answer is the result."
   ]
 }

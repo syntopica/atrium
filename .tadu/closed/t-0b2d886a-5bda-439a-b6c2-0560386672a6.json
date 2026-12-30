@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0b2d886a-5bda-439a-b6c2-0560386672a6",
   "title": "Owner drops the Backblaze exclusion rule for the archive backup (backup now leaves the synced tree); Mac mini dotfiles pull pending",
-  "state": "pending",
+  "state": "cancelled",
   "category": "infrastructure",
   "type": "feature",
   "priority": "normal",
@@ -21,5 +21,7 @@
   ],
   "done_when": [
     "backup copies are written under ~/.cache/atrium and prune finds them"
-  ]
+  ],
+  "closed": "2026-12-30",
+  "resolution": "Owner, 2026-12-30: keep the exclusion rule as it is. It matches no file on either Mac; backup copies go to ~/.cache/atrium/archive-backups, and the import path that writes them has not run since 2026-11-07, so the prune was not seen live. The dotfiles checkouts of both Macs are up to date."
 }

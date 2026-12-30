@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ff94d0ed-b105-4a81-a699-4d47cabc5d7e",
   "title": "Remove archived client database credentials from the affected computer",
-  "state": "blocked",
+  "state": "in_progress",
   "category": "security",
   "type": "security",
   "priority": "high",
@@ -11,7 +11,7 @@
     "credential-safety"
   ],
   "created": "2026-11-24",
-  "blocker": "The archive owner must authorize one rewrite of the canonical archive. Do it after Scribe redacts PHP defines and the login items of the vault are compared, so that one rewrite is enough.",
+  "started": "2026-12-30",
   "notes": [
     "Metadata-only verification previously confirmed the affected credentials were already stored in the owning vault. Do not use or rotate client credentials.",
     "Removal from canonical material requires the archive owner and the approved erasure workflow. Keep source locations in private incident records.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-dba4a732-d577-4c17-961d-16b1eb56ff0f",
   "title": "Decide whether to cap ONNX embed threads (2-4) now that spinning is off; confirm embed-stage CPU stayed below the 12m17s baseline",
-  "state": "pending",
+  "state": "done",
   "category": "observability",
   "type": "perf",
   "priority": "low",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "Record the chosen option, who approved it and which follow-up it enables."
+  ],
+  "closed": "2026-12-30",
+  "result": "Owner, 2026-12-30: no extra thread cap. Embedding runs only on the hosted server, where systemd already limits the service to 4 cores. Embed-stage CPU was 3m50s to 4m36s after the spinning fix, against 12m17s before.",
+  "evidence": [
+    "Decided; the answer is the result."
   ]
 }

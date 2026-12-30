@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-098a5c6f-f3a2-4ceb-8fce-f4bfd1016266",
   "title": "Decide whether to pay for synthesizing old episodes whose content may have changed",
-  "state": "pending",
+  "state": "done",
   "category": "synthesis",
   "type": "chore",
   "priority": "low",
@@ -15,5 +15,10 @@
   ],
   "done_when": [
     "Record the chosen option, who approved it and the model budget it allows."
+  ],
+  "closed": "2026-12-30",
+  "result": "Owner, 2026-12-30: do not pay to synthesize old episodes again; no model budget. Of the synthesis records, 154863 have no episode_sha256 and 4325 have one.",
+  "evidence": [
+    "Decided; the answer is the result."
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-da991fbf-f677-4e93-8871-7640fd8a2702",
   "title": "Collect scoped agent feedback for context results",
-  "state": "in_progress",
+  "state": "done",
   "category": "retrieval",
   "type": "feature",
   "priority": "normal",
@@ -11,5 +11,10 @@
   "started": "2026-12-30",
   "assignees": [
     "agent:codex"
+  ],
+  "closed": "2026-12-30",
+  "result": "Collect scoped agent feedback for context results",
+  "evidence": [
+    "42 focused tests passed. A fresh stdio session with synthetic context returned recorded and duplicate, then refused a conflicting rating. See docs/retrieval.md."
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-30f5faa6-5838-4336-aad8-f386ff056f82",
+  "title": "Evaluate retrieval feedback before hosted collection and ranking trials",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "notes": [
+    "Local stdio collection alone cannot estimate recall. Start with independent pooled judgments and missed evidence. Follow the subsequent releases in docs/superpowers/specs/2026-12-30-retrieval-feedback.md for hosted isolation, reviewed corrections and held-out comparisons."
+  ]
+}

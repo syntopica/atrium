@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0c2a9bb4-3d42-4af9-bd89-610eb96ace85",
   "title": "Delete the frozen v1 conversation archive on both Macs",
-  "state": "blocked",
+  "state": "done",
   "category": "infrastructure",
   "type": "chore",
   "priority": "low",
@@ -29,5 +29,10 @@
   ],
   "done_when": [
     "The file is gone from both Macs and atrium doctor, status and forget work without it."
+  ],
+  "closed": "2026-12-30",
+  "result": "Delete the frozen v1 conversation archive on both Macs",
+  "evidence": [
+    "2026-12-30: archive.jsonl is absent from ~/p/wiki/conversations on both Macs (checked with ls). The owner approved the MacBook half on 2026-12-27. The two encrypted copies of the original conversations stay."
   ]
 }

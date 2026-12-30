@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-253ca4ce-0c4e-4445-8f56-322b8b4024d8",
   "title": "Recover answers that the dense lane ranks near the top but the candidate cut leaves out",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "normal",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "A replay on both question sets shows more answers among the 64 candidates with none lost overall in the final eight, or the current fusion is kept with the numbers."
+  ],
+  "closed": "2026-12-30",
+  "result": "Recover answers that the dense lane ranks near the top but the candidate cut leaves out",
+  "evidence": [
+    "docs/evaluations/2026-12-30-scoped-candidates.md: other weights bring fewer answers to the candidates; one passage per conversation brings 219 against 204 but the final eight drop from 152 to 145. The current fusion is kept."
   ]
 }

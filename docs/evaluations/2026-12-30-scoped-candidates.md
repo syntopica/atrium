@@ -66,6 +66,32 @@ alternating the order.
 One question already uses the four cores, so sharing them only delays the first.
 The lock stays. Serving two at once faster needs more cores or a cheaper model.
 
+## Other ways to fill the 32 history places do not help
+
+Both history lanes were captured once per question and fused again offline.
+
+Weights: among the 285 questions with both lanes, the current 50/50 brings 190
+answers to the history candidates. More weight for words (70/30) brings 176, more
+weight for meaning (40/60) brings 169. The current weight stays.
+
+One conversation often fills several places: the median pool has 21 different
+conversations in 32 places. Taking one or two passages of each conversation
+first, and repeats only to fill what is left, brings more answers in. It does not
+bring more answers out. 219 questions whose answer some pool holds, all
+candidates scored:
+
+| History places       | Answer among the candidates | Found in the final eight | First | Gained / lost |
+| -------------------- | --------------------------: | -----------------------: | ----: | ------------: |
+| As today             |                         204 |                      152 |   113 |             - |
+| Two per conversation |                         209 |                      150 |   107 |         2 / 4 |
+| One per conversation |                         219 |                      145 |    98 |         2 / 9 |
+
+The added answers were weak matches and the reranker left most of them low. The
+removed repeats were often the passage it would have placed first. With 48
+passages scored, two per conversation found 153 against 148 (seven gained, two
+lost, sign test 0.18) but put fewer first (104 against 110). Neither change is
+adopted: reaching the candidates is not enough when the passage is the wrong one.
+
 ## Limits
 
 - The project of the answer was taken as known. A real question may carry

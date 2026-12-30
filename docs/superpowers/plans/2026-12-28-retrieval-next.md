@@ -90,3 +90,4 @@ The 28-question inventory and all older studies are regression material. Earlier
 - [x] Compare 32 passages with 64 on conversation questions that never tuned the reranker. Accept it only if it loses no answer that 64 finds. It lost eight and gained one, so 64 stays. See the [scoped candidates report](../../evaluations/2026-12-30-scoped-candidates.md).
 - [x] Ask the conversation questions inside their project. The answer reaches the candidates in 204 of 302 instead of 133. Same report.
 - [x] Measure two hosted questions at once against one after the other. Sharing the four cores only delays the first, so the lock stays. Same report.
+- [x] Try other fusion weights and fewer passages per conversation. More answers reach the candidates, fewer reach the final eight, so nothing changes. Same report.

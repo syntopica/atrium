@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b3b71247-ced6-4c5e-aa5c-914e0ee346ff",
+  "title": "Score conversation questions inside the project they were asked in",
+  "state": "pending",
+  "category": "measurement",
+  "type": "test",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-30",
+  "related": [
+    "t-23e7dd2c-f955-47fe-9bb3-0b0f36eb35d3"
+  ],
+  "notes": [
+    "2026-12-30: the conversation evaluations ask without a project, but about 92% of logged real queries carry one. Inside the answer's project, 79 of 155 missing answers enter the first 60 dense places, against 9 without it. See docs/evaluations/2026-12-30-answer-reach.md.",
+    "Smallest next step: rebuild both candidate pools with the project scope, then count how many answers reach the reranker. Check 26 answers without a vector and 56 beyond place 200 separately."
+  ],
+  "done_when": [
+    "A report gives the answers reached with and without the project on the same questions, end to end, and the 32 against 64 comparison uses the scoped pools."
+  ]
+}

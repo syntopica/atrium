@@ -11,11 +11,12 @@
     "credential-safety"
   ],
   "created": "2026-11-24",
-  "blocker": "Scribe must verify a scoped erasure plan and recovery before removing historical copies. Reindexing alone cannot remove source copies.",
+  "blocker": "The archive owner must authorize one rewrite of the canonical archive. Do it after Scribe redacts PHP defines and the login items of the vault are compared, so that one rewrite is enough.",
   "notes": [
     "Metadata-only verification previously confirmed the affected credentials were already stored in the owning vault. Do not use or rotate client credentials.",
     "Removal from canonical material requires the archive owner and the approved erasure workflow. Keep source locations in private incident records.",
-    "2026-12-26: Distinguish removal from the current checkout from revocation at the issuing service. Keep secret values out of the evidence."
+    "2026-12-26: Distinguish removal from the current checkout from revocation at the issuing service. Keep secret values out of the evidence.",
+    "2026-12-30: a dry-run erasure plan ended without errors for the credentials found (30 conversations, 110 fragments, none unmatched, none unredactable). Nothing was erased. The derived summaries were cleaned on both computers and the hosted index no longer holds the values. Two full copies of the canonical archive match file by file, so the previous generation can be recovered."
   ],
   "done_when": [
     "Verify the resulting access boundary with redacted metadata. For a rotation, check that the replacement works and the old credential no longer does."

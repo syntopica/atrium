@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-23e7dd2c-f955-47fe-9bb3-0b0f36eb35d3",
   "title": "Compare 32 reranked passages with 64 on conversation questions that never tuned the reranker",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "test",
   "priority": "normal",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "On independent conversation questions 32 passages lose no answer that 64 find, or the loss is reported and 64 stays."
+  ],
+  "closed": "2026-12-30",
+  "result": "Compare 32 reranked passages with 64 on conversation questions that never tuned the reranker",
+  "evidence": [
+    "docs/evaluations/2026-12-30-scoped-candidates.md: on 103 questions that never tuned the reranker 32 passages lost 8 answers and gained 1 against all 64; 64 stays."
   ]
 }

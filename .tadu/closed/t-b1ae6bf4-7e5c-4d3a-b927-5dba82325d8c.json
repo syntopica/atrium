@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b1ae6bf4-7e5c-4d3a-b927-5dba82325d8c",
   "title": "Let two hosted questions run at once instead of one after the other",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "Two questions at once finish under 8 s at the 95th percentile on the hosted server with the answers of one at a time, or the measurements show that sharing the cores is not faster."
+  ],
+  "closed": "2026-12-30",
+  "result": "Let two hosted questions run at once instead of one after the other",
+  "evidence": [
+    "docs/evaluations/2026-12-30-scoped-candidates.md: on the hosted server two questions at once both end at 10.6 s, in turn at 5.3 and 10.5 s; sharing the cores is not faster and the lock stays."
   ]
 }

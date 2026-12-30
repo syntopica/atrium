@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-253ca4ce-0c4e-4445-8f56-322b8b4024d8",
+  "title": "Recover answers that the dense lane ranks near the top but the candidate cut leaves out",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "perf",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "related": [
+    "t-fcf72045-2b6c-43ab-b6ea-6714a3706968"
+  ],
+  "notes": [
+    "2026-12-30: with the project scope 98 of 302 answers never become candidates. 24 of them are in the first 60 dense places and 17 more in places 61 to 200. See docs/evaluations/2026-12-30-scoped-candidates.md.",
+    "Smallest next step: replay the fusion on the private pools with more weight for the dense lane when a project is given, keep 64 candidates, and count answers gained and lost before any reranking."
+  ],
+  "done_when": [
+    "A replay on both question sets shows more answers among the 64 candidates with none lost overall in the final eight, or the current fusion is kept with the numbers."
+  ]
+}

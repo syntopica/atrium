@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b3b71247-ced6-4c5e-aa5c-914e0ee346ff",
   "title": "Score conversation questions inside the project they were asked in",
-  "state": "pending",
+  "state": "done",
   "category": "measurement",
   "type": "test",
   "priority": "high",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "A report gives the answers reached with and without the project on the same questions, end to end, and the 32 against 64 comparison uses the scoped pools."
+  ],
+  "closed": "2026-12-30",
+  "result": "Score conversation questions inside the project they were asked in",
+  "evidence": [
+    "docs/evaluations/2026-12-30-scoped-candidates.md: 204 of 302 answers reach the candidates with the project against 133 without it, and the 32 against 64 comparison uses the scoped pools."
   ]
 }

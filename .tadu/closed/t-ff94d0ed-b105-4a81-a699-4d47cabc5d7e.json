@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ff94d0ed-b105-4a81-a699-4d47cabc5d7e",
   "title": "Remove archived client database credentials from the affected computer",
-  "state": "in_progress",
+  "state": "done",
   "category": "security",
   "type": "security",
   "priority": "high",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "Verify the resulting access boundary with redacted metadata. For a rotation, check that the replacement works and the old credential no longer does."
+  ],
+  "closed": "2026-12-30",
+  "result": "Remove archived client database credentials from the affected computer",
+  "evidence": [
+    "2026-12-30: the archive was rewritten once and verified without problems. The removed values were searched afterwards in both computers' archives, the local index, the rebuilt summary export and the hosted data directory: none found, and the same search found a control word. Reading the changed originals again through the capture brought none back. The previous generation was deleted from both computers, the external disk and the hosted backup; the new hosted copy was read back in full and every file matched its hash. The owner decided not to rotate for now, and the two old backups with the original conversations stay."
   ]
 }

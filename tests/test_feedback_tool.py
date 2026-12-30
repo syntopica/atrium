@@ -4,6 +4,7 @@ import asyncio
 import json
 from concurrent.futures import ThreadPoolExecutor
 from stat import S_IMODE
+from threading import Barrier
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -75,11 +76,31 @@ def test_local_feedback_publication(tmp_path, monkeypatch, destination):
         with pytest.raises(ToolError, match="conflict"):
             rate("outdated")
         assert path.read_text() == contents
-        assert rate("irrelevant", "b") == {"status": "recorded"}
-        assert len(list(directory.iterdir())) == 2
+        start = Barrier(2, timeout=5)
+
+        def compete(rating):
+            start.wait()
+            return rate(rating, "b")
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            attempts = {
+                rating: executor.submit(compete, rating) for rating in ("irrelevant", "outdated")
+            }
+        (winner,) = set(directory.iterdir()) - {path}
+        winning_rating = json.loads(winner.read_text())["rating"]
+        assert attempts.pop(winning_rating).result() == {"status": "recorded"}
+        with pytest.raises(ToolError, match="conflict"):
+            attempts.popitem()[1].result()
         args = {"request_id": answer["request_id"], "rating": "missing"}
         missing = asyncio.run(MCP.call_tool("atrium_feedback", args))
         assert missing.structured_content == {"status": "recorded"}
         assert len(list(directory.iterdir())) == 3
+
+        for timestamp in (None, "invalid", "2026-12-30T12:00:00", "2026-12-30T12:00:00+01:00"):
+            damaged = json.dumps({**json.loads(contents), "ts": timestamp}).encode()
+            path.write_bytes(damaged)
+            with pytest.raises(ToolError, match="unavailable"):
+                rate("helpful")
+            assert path.read_bytes() == damaged
 
     assert adapter.atrium_context("private question")["evidence"] == answer["evidence"] == evidence

@@ -51,6 +51,21 @@ selection. "Found" is an answer among the first eight results.
   can never score them.
 - Reranking itself is worth it: 152 found against 128 without it.
 
+The second set again, split by whether the first set has questions of the same
+project. The second part is the independent check:
+
+| Second set              | Questions / projects | Passages scored | Found | Lost / gained | Median seconds |
+| ----------------------- | -------------------: | --------------- | ----: | ------------: | -------------: |
+| Projects of the first   |              70 / 20 | 32              |    46 |         7 / 1 |            3.7 |
+|                         |                      | All (up to 64)  |    52 |             - |            6.8 |
+| Projects not seen there |              33 / 18 | 32              |    26 |         1 / 0 |            3.7 |
+|                         |                      | All (up to 64)  |    27 |             - |            7.0 |
+
+On projects that had no part in the tuning, 32 loses one answer and gains none.
+33 questions are too few to call the smaller loss real. The rule was to lose
+none, so 64 stays. Nothing changes in how a search that runs out of time orders
+what it scored.
+
 ## Two hosted questions at once are not faster than one after the other
 
 The hosted server answers one question at a time. Two questions of 64 public
@@ -91,6 +106,28 @@ removed repeats were often the passage it would have placed first. With 48
 passages scored, two per conversation found 153 against 148 (seven gained, two
 lost, sign test 0.18) but put fewer first (104 against 110). Neither change is
 adopted: reaching the candidates is not enough when the passage is the wrong one.
+
+## Keeping a place for a scored conversation loses nothing here
+
+A note is followed by the notes it links, and those can fill the eight places.
+Two opt-in policies existed already, designed on other questions: `reserve_history`
+gives the last place of such a run to the next scored conversation, and
+`diverse_links` puts every link after the first behind the rest. Neither had seen
+these 204 questions. "Changed" counts answers with a different list of evidence.
+
+| Policy              | Passages scored | Found | First | Gained / lost | Changed |
+| ------------------- | --------------- | ----: | ----: | ------------: | ------: |
+| As today            | All (up to 64)  |   152 |   113 |             - |       - |
+| Reserve one history |                 |   153 |   113 |         1 / 0 |       4 |
+| Links behind        |                 |   155 |   113 |         3 / 0 |      49 |
+| As today            | 24              |   141 |    99 |             - |       - |
+| Reserve one history |                 |   144 |    99 |         3 / 0 |       5 |
+| Links behind        |                 |   146 |    99 |         5 / 0 |      57 |
+
+In 35 of the 204 answers links take four or more of the eight places. The answer
+to each of these questions is a conversation, so the table cannot show what a
+question answered only by a linked note would lose. The defaults stay until such
+questions are measured.
 
 ## Limits
 

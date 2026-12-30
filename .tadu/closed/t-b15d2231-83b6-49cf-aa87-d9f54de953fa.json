@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b15d2231-83b6-49cf-aa87-d9f54de953fa",
   "title": "Windsurf and Trae dialogue cannot be exported: Trae store is encrypted at rest, Windsurf history is server-side only",
-  "state": "blocked",
+  "state": "cancelled",
   "category": "integrations",
   "type": "feature",
   "priority": "low",
@@ -10,12 +10,18 @@
   "labels": [
     "external-input"
   ],
-  "blocker": "bug: agents' `TODO_LOG.md` (2026-08-31) found Trae's dialogue store encrypted at rest and Windsurf's Cascade history server-side only; the bogus Trae records (VS Code picker state) were fixed the same day. Tracked in `~/p/scribe/TODO.md` (git-ignored there, so local to this Mac). **Blocked on:** decrypting Trae's store, and a server-side export for Windsurf if one exists.",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "2026-11-24 audit: still blocked, no unblocker found. Duplicate of the scribe task t-3a76c389 (scribe todo/open, same blocker; the real exporter lives in scribe). Scribe docs/research/conversation-capability-map.md still lists Trae/Windsurf SQLite adapters yet they yield zero conversations. Left: decrypt Trae ModularData/ai-agent/database.db and find a Windsurf server-side export; neither exists. Smallest next step: close this as duplicate of the scribe task (the atrium side needs nothing) or leave to owner. Evidence: grep of atrium repo shows only archive-revision comment mentioning trae; atrium todo t-e0763202 tracks archive completeness.",
-    "2026-12-26: Next check from the existing record: close this as duplicate of the scribe task (the atrium side needs nothing) or leave to owner."
+    "2026-12-26: Next check from the existing record: close this as duplicate of the scribe task (the atrium side needs nothing) or leave to owner.",
+    "The exporter is already tracked in Scribe. Reconcile this duplicate in Atrium."
   ],
   "done_when": [
     "Record the dated reply or delivery and check that it satisfies the outstanding request before releasing dependent work."
-  ]
+  ],
+  "closed": "2026-12-30",
+  "resolution": "Duplicate of the open Scribe task “Trae and Windsurf export no dialogue”. Scribe owns both exporters. No local transcript is read by Atrium. Coverage remains tracked under archive completeness."
 }

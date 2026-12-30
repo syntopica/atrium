@@ -27,7 +27,9 @@
     "automatically). Left: that review, and one daily run on each Mac showing the step.",
     "2026-11-24 audit: partial. Verified dotfiles 34a9b9c (plus a2d1dd0 fix) exists: bin/codex-refresh-atrium-plugin, bin/codex-atrium-hook-trust, step 2c at sync-all-safe lines 165-170; ~/.codex/plugins/cache/atrium present. Automation is done. Left, owner-only: review the six Atrium hooks with /hooks in Codex on each Mac (trust is never auto-recorded), then confirm one daily sync-all-safe run printing step 2c with no PROBLEM line. Not verifiable here: current hook trust state, other Mac.",
     "2026-12-26: Referenced in this checkout: `docs/evaluations/mac-mini-codex-check-2026-10-21.md`.",
-    "2026-12-30: the owner agreed to run /hooks on each Mac."
+    "2026-12-30: the owner agreed to run /hooks on each Mac.",
+    "2026-12-30: the 20:00 local sync-all-safe run reported HOME_LINK twice, MERGE_FAILED for the configuration repository and CONVERGENCE_FAILED. The local trust checker emitted no warning but is silent for zero hooks too. Require explicit verification on both computers and a clean daily run.",
+    "2026-12-30: direct hooks/list counts from a fresh client on each machine: six trusted on the desktop, six modified on the laptop. The owner only needs to review the laptop now. Its 14:00 daily run also reported untrusted hooks. Both daily logs still contain other convergence errors."
   ],
   "done_when": [
     "Record the chosen option, who approved it and which follow-up it enables."

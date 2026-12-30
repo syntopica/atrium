@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-6813a945-b02a-438b-8ff2-5679cc2993ad",
+  "title": "Review the hosted rollback copy before retiring it",
+  "state": "pending",
+  "category": "durability",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "later",
+  "created": "2026-12-30",
+  "check_on": "2027-01-06",
+  "notes": [
+    "2026-12-30: server metadata confirms the pre-7536c53 rollback copy predates the archive cleanup. The earlier removal report covers the served directory, not necessarily this copy. The operator should check its scope and unique data before any restore or authorized retirement. The review date does not authorize removal."
+  ],
+  "done_when": [
+    "The owner records recovery needs and the result of a redacted check before any restore or authorized retirement."
+  ]
+}

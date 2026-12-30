@@ -1,7 +1,7 @@
 {
   "tadu": 2,
   "id": "t-24b0d98e-b0ae-4ed5-bbe4-8fb76fc3e702",
-  "title": "Scribe: make canonical conversation event IDs carry conversation identity (currently index+text hash), landing with the v2 stage 3 cutover",
+  "title": "Keep conversation-qualified event IDs until Scribe migrates canonical references",
   "state": "blocked",
   "category": "cross-project",
   "type": "bug",
@@ -19,7 +19,8 @@
     "    identity itself. It re-keys every archived event, so it lands with the v2",
     "    stage 3 cutover.",
     "2026-11-24 audit: still open. scribe scripts/lib/conversations/conversationEventFromRecord.ts still sets id = hashText(index + NUL + text), no conversation identity; last touched by 72c0e7d (unrelated). Atrium workaround live: atrium/ingest/record_identity.py:23 and atrium/synthesize/qualify_event_id.py:21 use sha256(conversation_id NUL event_id). Left: add conversation id to the scribe event id and re-key archive at v2 stage 3 (scribe stage-3 task t-298e8055 still open); then drop the atrium workaround. Next: fold into the stage 3 plan, no standalone work.",
-    "2026-12-26: Referenced in this checkout: `atrium/ingest/record_identity.py`, `atrium/synthesize/qualify_event_id.py`."
+    "2026-12-26: Referenced in this checkout: `atrium/ingest/record_identity.py`, `atrium/synthesize/qualify_event_id.py`.",
+    "2026-12-30: the archive cutover did not migrate event identity. Scribe now tracks the separate task Qualify canonical event IDs by conversation before migrating stored records. Keep both local qualifiers until the versioned migration preserves references."
   ],
   "done_when": [
     "Replay the reported case and a nearby working case. Record the corrected result and confirm the working case still passes."

@@ -2,15 +2,22 @@
   "tadu": 2,
   "id": "t-1dafe79f-6546-497c-9b58-a63481b700f2",
   "title": "Decide whether a passage answers the question by reading both, since no reranker score can",
-  "state": "pending",
+  "state": "blocked",
   "category": "retrieval",
   "type": "test",
   "priority": "low",
-  "kind": "later",
+  "kind": "task",
   "created": "2026-12-29",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:codex"
+  ],
   "discovered_from": "t-78bf1e4b-a394-47e2-9fde-3277a07f1b94",
+  "blocker": "Freeze independent validation judgments and check paraphrase overlap before scoring. The manual full-reading pilot does not measure a deployable reader or its cost.",
   "notes": [
-    "2026-12-29: on 100 calibration questions the best score, its lead, the number of passages above zero and agreement with retrieval all failed to separate unanswerable questions. A check that reads the claim against the passage is a new mechanism with its own cost and latency. Fix its acceptance bar before computing it, and keep the validation projects sealed until then. See docs/evaluations/2026-12-29-support-and-abstention.md."
+    "2026-12-29: on 100 calibration questions the best score, its lead, the number of passages above zero and agreement with retrieval all failed to separate unanswerable questions. A check that reads the claim against the passage is a new mechanism with its own cost and latency. Fix its acceptance bar before computing it, and keep the validation projects sealed until then. See docs/evaluations/2026-12-29-support-and-abstention.md.",
+    "2026-12-30 precommitment: one reader sees each calibration manual split into numbered passages and 50 shuffled questions, without votes. Require an explicit supporting passage number or set, reject unsupported premises, allow paraphrases. Advance only for at least 10 of 20 correct abstentions, at most 4 of 80 false refusals and at least 95 percent exact supporting sets among accepted answerable questions. A manual pilot cannot establish runtime latency or independence for deployment.",
+    "2026-12-30: Full manual reading on calibration sheet A matched the supporting sets for 80/80 answerable questions and abstained on all 20 negatives. The reserved digest reproduced against 201 earlier questions. No validation judgments or rankings were opened."
   ],
   "done_when": [
     "A reading check is measured on the calibration projects against a bar fixed beforehand, and adopted or rejected on the sealed validation projects."

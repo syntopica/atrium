@@ -56,6 +56,37 @@ class TestContextPolicy:
         assert all(len(row["text"]) <= 10 for row in trial if row["via"] == "link")
         assert len(trial) == 8
 
+    @pytest.mark.parametrize("position", range(1, 8))
+    def test_link_only_answer_by_sibling_position(self, corpus, position):
+        """Only the linked card for this zone states its destination."""
+        connection, project, state, _ = corpus
+        zones = range(1, 8)
+        with connection:
+            self._note(
+                connection, "hub", "hub mail routing " + " ".join(f"[[zone{i}]]" for i in zones)
+            )
+            for i in zones:
+                self._note(connection, f"zone{i}", f"Destination: depot {100 - i}.")
+
+        def found(policy):
+            evidence = retrieve_context(
+                connection,
+                f"mail routing zone{position}",
+                project=project,
+                state=state,
+                lane="words",
+                reranker=self,
+                policy=policy,
+            )["evidence"]
+            return any(
+                row["via"] == "link" and f"depot {100 - position}." in row["text"]
+                for row in evidence
+            )
+
+        assert found(ContextPolicy())
+        assert found(ContextPolicy(reserve_history=True)) == (position <= 6)
+        assert found(ContextPolicy(diverse_links=True)) == (position <= 4)
+
     @pytest.mark.parametrize("partial", [False, True])
     def test_abstain_only_on_complete_weak_scores(self, corpus, partial):
         connection, project, state, _ = corpus

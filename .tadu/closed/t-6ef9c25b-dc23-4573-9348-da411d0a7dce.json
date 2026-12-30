@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-6ef9c25b-dc23-4573-9348-da411d0a7dce",
+  "title": "Rebuild a hosted index that applied erasures before the 2026-12-26 release",
+  "state": "done",
+  "category": "durability",
+  "type": "security",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-26",
+  "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:codex"
+  ],
+  "related": [
+    "t-f0b89ac2-39da-4d66-b611-a6b961981157"
+  ],
+  "notes": [
+    "Rows a server deleted before that release were not zeroed, so their text can remain in freed pages or FTS segments although no query returns it. Verify the cleanup first: server rebuild copies over the same file and may not remove those bytes."
+  ],
+  "done_when": [
+    "No server was running with applied erasures before the release, or its index was rebuilt into a new file and a byte search finds no erased text."
+  ],
+  "closed": "2026-12-30",
+  "result": "Rebuild a hosted index that applied erasures before the 2026-12-26 release",
+  "evidence": [
+    "2026-12-30: no production erasure predates the fix. The only configured server used invented data before checkpoint B. The production data directory and index were born on Dec 26 at 20:47:30 and 20:47:31 UTC (stat). The service journal shows the trial until 22:37 UTC. The checkpoint A record confirms four-record embedding before real uploads. git merge-base --is-ancestor 5428f40 df604bb passed: that build already included the 13:32 UTC erasure fix. The other index is a Dec 30 copy. Synthetic byte, WAL and hosted erasure tests passed. No rebuild needed."
+  ]
+}

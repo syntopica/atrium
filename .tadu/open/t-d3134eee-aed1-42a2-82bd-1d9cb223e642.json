@@ -39,7 +39,8 @@
     "    copy the index before repairing and bisect the refresh log for the last",
     "    write between the two doctor runs.",
     "2026-11-24 audit: verified: doctor fts_consistency probe (atrium/doctor/fts_consistency.py, tests/test_fts_consistency.py) landed, repair-index exists; no later commit or log shows a cause or a recurrence. Cause still unproven, only the forced-refresh suspect remains. Smallest next step: nothing to do until doctor next reports fts_orphan_postings; then copy the index before repairing and bisect refresh.log.",
-    "2026-12-26: Referenced in this checkout: `atrium/sql/store/schema.sql`, `atrium/erase/delete_erased_rows.py`, `atrium/doctor/fts_consistency.py`."
+    "2026-12-26: Referenced in this checkout: `atrium/sql/store/schema.sql`, `atrium/erase/delete_erased_rows.py`, `atrium/doctor/fts_consistency.py`.",
+    "2026-12-30: read-only local fts_consistency returned fts_ranked_probe_passed for both lanes. The synthetic orphan detection tests pass. No recurrence observed in this probe."
   ],
   "done_when": [
     "Record the dated reply or delivery and check that it satisfies the outstanding request before releasing dependent work."

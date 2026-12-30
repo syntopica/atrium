@@ -10,7 +10,7 @@
   "labels": [
     "external-input"
   ],
-  "blocker": "Depends on the Windsurf/Trae integrations task (Trae store encrypted, Windsurf history server-side only); ChatGPT and Grok leave no local transcript",
+  "blocker": "Scribe tracks the two desktop exporters. Decide whether to support owner-supplied ChatGPT and Grok exports in Scribe. Atrium can ingest only the resulting canonical archive.",
   "notes": [
     "The",
     "",

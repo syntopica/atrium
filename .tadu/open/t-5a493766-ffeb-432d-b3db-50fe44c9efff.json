@@ -13,7 +13,7 @@
     "agent:codex"
   ],
   "discovered_from": "t-c6defd6b-2e51-4432-9eeb-063d7ab5aa10",
-  "blocker": "Measure both opt-in policies on fresh questions whose only answer is a linked note; the 2026-12-30 replay covers answers in conversations.",
+  "blocker": "Both policies lose linked-only answers in a controlled seven-position sweep. Test a new policy on independently labeled mixed real questions before changing defaults.",
   "notes": [
     "2026-12-27: merge_by_score places all the links of a scored note right after it. On one labeled question a hub page and its links took the 8 slots and the scored conversation that answers it was left out, on a local index and on a hosted one.",
     "2026-12-27: Second occurrence, found while an agent asked the hosted server about this project: one topic page and more than five of the notes it links took most of the evidence slots.",
@@ -22,7 +22,9 @@
     "An opt-in two-stage link policy now shares traversal and defers siblings. tests/test_context_policy.py recovers the scored answer in slot three and reaches the second root. Default unchanged. Use the policy-controls protocol in benchmarks/memory_compare/README.md.",
     "The blind synthetic pilot preserved five first-ranked answers across all policies in both reranking conditions. It contains only ten notes and no history. Next use fresh independently labeled real questions requiring both links and history. See docs/evaluations/2026-12-28-context-policies.md.",
     "The reservation recovered one missing history item without losing a linked answer at four scored pairs. Broad deferral gained one and lost one. Across 15 matched lane and cutoff cells reservation had no observed losses, but the history sample uses Git excerpts. See docs/evaluations/2026-12-28-retrieval-validation.md.",
-    "2026-12-30: replay on 204 real questions that neither policy was designed on, all passages scored: the reservation gained 1 answer and lost 0 with 4 changed lists, deferring sibling links gained 3 and lost 0 with 49 changed lists. With 24 passages scored, 3 to 0 and 5 to 0. Every answer is a conversation, so questions answered only by a linked note are still missing. See docs/evaluations/2026-12-30-scoped-candidates.md."
+    "2026-12-30: replay on 204 real questions that neither policy was designed on, all passages scored: the reservation gained 1 answer and lost 0 with 4 changed lists, deferring sibling links gained 3 and lost 0 with 49 changed lists. With 24 passages scored, 3 to 0 and 5 to 0. Every answer is a conversation, so questions answered only by a linked note are still missing. See docs/evaluations/2026-12-30-scoped-candidates.md.",
+    "A controlled linked-only question can falsify the no-loss requirement before any default change.",
+    "2026-12-30: tests/test_context_policy.py::TestContextPolicy::test_link_only_answer_by_sibling_position finds 7/7 by default, 6/7 with history reservation and 4/7 with sibling deferral. This is a counterexample, not an estimate of real-world prevalence."
   ],
   "done_when": [
     "A ranking comparison on labeled questions that were not used to find this shows no lost answers and the hub case answered."

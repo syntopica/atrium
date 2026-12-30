@@ -62,3 +62,21 @@ A disposable index held the two pinned manuals of the calibration projects, spli
 - The unanswerable questions were written as near misses. A question about an unrelated subject is easier to reject.
 - The two reviewers were instances of the same model, so their agreement does not rule out a shared mistake.
 - The validation projects remain sealed. No validation question was scored.
+
+## Full manual reading on 30 December
+
+One reader saw calibration sheet A, with all numbered passages of each manual and its 50 shuffled questions. The reader had seen the aggregate class counts. Before inspecting per-question votes, the reader chose a sufficient passage or joint set for each question, leaving unsupported questions empty. The advance criteria were at least 10 correct abstentions, at most four false refusals and at least 95% exact support among accepted answerable questions.
+
+| Manual | Correct abstentions | False refusals | Exact support |
+| --- | ---: | ---: | ---: |
+| Brain | 10/10 | 0/40 | 40/40 |
+| Syntopica | 10/10 | 0/40 | 40/40 |
+
+The following private-sheet positions make the comparison reproducible without publishing questions. Each digit names a passage, adjacent digits in one entry indicate joint support, and zero means abstain. Rows follow the table and use the original sheet A order. Compare each entry by question ID with both existing votes, accepting any single sufficient passage or the complete joint set.
+
+```text
+0 5 4 9 6 2 2 1 2 2 6 0 23 68 7 5 0 2 5 0 8 2 3 2 2 0 6 7 0 5 4 2 5 8 2 7 5 0 5 2 0 4 5 5 4 2 1 0 0 2
+3 2 0 0 3 0 3 3 7 3 14 0 1 0 3 3 5 7 6 2 4 4 1 4 4 3 3 24 24 1 0 0 2 0 7 0 6 3 1 4 6 5 4 0 3 4 7 1 4 3
+```
+
+This measures what a reader can do with the entire correct manual. A deployed check would see retrieved excerpts under a deadline. Neither latency nor performance with missing passages was measured. The reserved inventory digest reproduced against 201 prior questions. Keep validation sealed pending independent support labels and a check for paraphrases.

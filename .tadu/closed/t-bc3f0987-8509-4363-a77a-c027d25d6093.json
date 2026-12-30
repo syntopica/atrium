@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-bc3f0987-8509-4363-a77a-c027d25d6093",
   "title": "Bound the tokens in one embedding batch so long texts do not add memory during a refresh",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "low",
@@ -16,5 +16,10 @@
   ],
   "done_when": [
     "A batch is limited by its padded token count, the vectors are unchanged, and the peak and the time of a refresh with long texts are measured before and after."
+  ],
+  "closed": "2026-12-30",
+  "result": "Bound the tokens in one embedding batch so long texts do not add memory during a refresh",
+  "evidence": [
+    "2026-12-30, measured on the hosted server's machine with 4 threads and public text, 16 passages of 2,048 tokens in one call: peak 3.71 GB in one run of the graph, 2.23 GB in four runs of 4; 62.8 s against 60.7 s. With 8 passages the peak did not fall (2.08 GB against 2.21 GB, two runs each) and the lowest cosine between old and new vectors was 0.9999998, the same as between two old runs. Only the embedding step was measured, not a whole refresh. Tests: tests/test_embed_token_budget.py."
   ]
 }

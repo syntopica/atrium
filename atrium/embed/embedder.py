@@ -26,6 +26,8 @@ _MAX_LEN = 2048
 # with padded length, so large unchunked batches can OOM. 32 is the batch size
 # the previous system settled on for the same graph.
 _BATCH_SIZE = 32
+# Padded tokens in one run of the graph: 32 texts of 256 tokens, or 4 of 2,048.
+_MAX_BATCH_TOKENS = 8192
 
 
 class Embedder:
@@ -82,11 +84,18 @@ class Embedder:
         encodings = self._tokenizer.encode_batch([self._prefix + text for text in texts])
         input_ids = np.asarray([e.ids for e in encodings], dtype=np.int64)
         attention_mask = np.asarray([e.attention_mask for e in encodings], dtype=np.int64)
-        outputs = self._session.run(
-            None, {"input_ids": input_ids, "attention_mask": attention_mask}
-        )
-        result: np.ndarray = outputs[self._output_index][:, :_DIM]
-        return result
+        rows = max(1, _MAX_BATCH_TOKENS // input_ids.shape[1])
+        parts = [
+            self._session.run(
+                None,
+                {
+                    "input_ids": input_ids[start : start + rows],
+                    "attention_mask": attention_mask[start : start + rows],
+                },
+            )[self._output_index][:, :_DIM]
+            for start in range(0, len(texts), rows)
+        ]
+        return np.concatenate(parts)
 
     def _lazy_load(self) -> None:
         if self._session is not None:

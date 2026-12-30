@@ -39,4 +39,12 @@ pre-push:
       skip:
         - run: git diff --name-only --no-renames "@{upstream}...HEAD" | awk '!/^(\.tadu\/.*\.jsonl?)$/ {code = 1} END {exit code || !NR}'
       files: echo lefthook.yml
-      run: ": {files} && uv run --extra server codeality-py gate"
+      # A failed run leaves its whole output in the Git directory: a test that fails only
+      # under load cannot be named afterwards from a filtered one.
+      run: |
+        : {files}
+        log=$(git rev-parse --git-path gate.log)
+        uv run --extra server codeality-py gate >"$log" 2>&1 && status=0 || status=$?
+        cat "$log"
+        [ "$status" -eq 0 ] || cp "$log" "${log%.log}-failed-$(date +%Y%m%dT%H%M%S).log"
+        exit "$status"

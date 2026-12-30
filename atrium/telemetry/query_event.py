@@ -12,8 +12,8 @@ def query_event(response: dict[str, Any], entrypoint: str, now: datetime) -> dic
 
     The question is kept, through the archive's redaction: a gap is a question,
     but a question can carry a token, and this log is written and synced apart
-    from the archive that would have redacted it. Evidence is kept by record id and score only, so
-    the log never becomes a second copy of the index.
+    from the archive that would have redacted it. Keep the revision digest
+    with each result so feedback can identify the evidence originally served.
     """
     evidence = response.get("evidence") or []
     query = response.get("query")
@@ -31,6 +31,7 @@ def query_event(response: dict[str, Any], entrypoint: str, now: datetime) -> dic
         "evidence": [
             {
                 "record_id": item.get("record_id"),
+                **({"source_sha256": item["source_sha256"]} if "source_sha256" in item else {}),
                 "score": item.get("score"),
                 "lane": item.get("lane"),
                 "via": item.get("via"),

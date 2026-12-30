@@ -56,6 +56,14 @@ atrium prepare-context --json
 
 This prepares three secondary indexes and checks that the record count stayed the same. It can take several minutes on a large store. To select a specific file, put the global `--index` option before the subcommand. Context reads never prepare the database themselves. They do write separate usage logs.
 
+## Rate local context evidence
+
+Set `ATRIUM_FEEDBACK_DIR` in the local stdio server environment to an absolute path outside Atrium state, the conversation archive and the entire wiki data instance. Use a dedicated directory on a local filesystem supporting hard links. Atrium creates it with mode `0700` and refuses shared directories. Unset the variable and restart the server to disable writes. Retrieval works independently of this setting.
+
+Call `atrium_feedback` with the `request_id` from `atrium_context`, a returned `record_id` and a rating of `helpful`, `irrelevant` or `outdated`. To flag missing evidence after a completed search, send `missing` and omit `record_id`. Timeouts do not qualify. Only requests in today's or yesterday's UTC query log can be rated. A record needs a logged source revision.
+
+The first rating per request and target returns `recorded`. An identical retry returns `duplicate`. Conflicts leave the original intact. Each private JSON file contains a schema version, UTC timestamp, request ID, agent provenance, rating, record ID, source digest and rank. The last three fields are null for a miss. Questions remain in the separate query logs for as long as those logs are retained. The operator retains or deletes feedback files independently. They have no automatic expiry. Feedback never changes ranking or edits evidence. An outdated rating records a suspicion for review.
+
 ## Keep a decision
 
 Select an instance or explicitly set `ATRIUM_STATE`. The `remember` command refuses the implicit fallback registry. Pass `--project` a directory in a Git repository and send one JSON object on standard input. The local MCP tool `atrium_remember` takes the same fields plus `project`.

@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-da991fbf-f677-4e93-8871-7640fd8a2702",
+  "title": "Collect scoped agent feedback for context results",
+  "state": "in_progress",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:codex"
+  ]
+}

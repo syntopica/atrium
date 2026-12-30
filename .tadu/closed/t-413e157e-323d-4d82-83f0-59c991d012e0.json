@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-413e157e-323d-4d82-83f0-59c991d012e0",
   "title": "Shorten the wait of a hosted question behind the embedding of one long record",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "perf",
   "priority": "low",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "The wait of a question during an upload of long records is measured on an idle host, and either it stays under the client limit or the embedding yields within one record."
+  ],
+  "closed": "2026-12-30",
+  "result": "Shorten the wait of a hosted question behind the embedding of one long record",
+  "evidence": [
+    "docs/evaluations/2026-12-30-question-wait-during-upload.md: with records at the 2,048-token cut and four cores, no question failed in four rounds with the lock; the longest dense wait was 4.64 s of 5 and the longest auto wait 5.12 s of 20, at host loads of 10 to 25 on 32 cores. Embedding outside the lock was measured and not adopted. On an overloaded host (load 30 to 45) 7 of 12 dense questions timed out."
   ]
 }

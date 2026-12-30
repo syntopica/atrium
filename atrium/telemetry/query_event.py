@@ -1,5 +1,6 @@
 """The query-log line one context answer leaves."""
 
+import re
 from datetime import datetime
 from typing import Any
 
@@ -31,7 +32,12 @@ def query_event(response: dict[str, Any], entrypoint: str, now: datetime) -> dic
         "evidence": [
             {
                 "record_id": item.get("record_id"),
-                **({"source_sha256": item["source_sha256"]} if "source_sha256" in item else {}),
+                **(
+                    {"source_sha256": revision}
+                    if isinstance(revision := item.get("source_sha256"), str)
+                    and re.fullmatch("[0-9a-f]{64}", revision)
+                    else {}
+                ),
                 "score": item.get("score"),
                 "lane": item.get("lane"),
                 "via": item.get("via"),

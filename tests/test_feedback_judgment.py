@@ -25,6 +25,8 @@ from atrium.telemetry.query_event import query_event
         ("duplicate record", "helpful", "b" * 64, False),
         ("absent revision", "helpful", "b" * 64, False),
         ("invalid revision", "helpful", "b" * 64, False),
+        ("uppercase revision", "helpful", "b" * 64, False),
+        ("short revision", "helpful", "b" * 64, False),
         ("invalid record", "helpful", "untrusted", False),
         ("timeout", "missing", None, False),
         ("timeout warning", "missing", None, False),
@@ -42,8 +44,13 @@ def test_feedback_binds_to_returned_revision(tmp_path, case, rating, selected, v
     target = {"record_id": "b" * 64, "source_sha256": "c" * 64}
     if case == "absent revision":
         del target["source_sha256"]
-    if case == "invalid revision":
-        target["source_sha256"] = "private text"
+    malformed = {
+        "invalid revision": "private text",
+        "uppercase revision": "C" * 64,
+        "short revision": "c" * 63,
+    }
+    if case in malformed:
+        target["source_sha256"] = malformed[case]
     if case == "invalid record":
         target["record_id"] = "untrusted"
     evidence = [{"record_id": "a" * 64, "source_sha256": "d" * 64}, target]
@@ -67,6 +74,9 @@ def test_feedback_binds_to_returned_revision(tmp_path, case, rating, selected, v
     directory = tmp_path / "synthesis" / "queries"
     directory.mkdir(parents=True)
     line = json.dumps(event) + "\n"
+    if case in malformed:
+        assert malformed[case] not in line
+        assert "source_sha256" not in json.loads(line)["evidence"][1]
     (directory / f"{day.date()}.jsonl").write_text(line * (2 if case == "duplicate request" else 1))
     if not valid:
         with pytest.raises(ValueError):

@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-62813dd6-6f1a-4b63-9f70-8900f24c9f84",
+  "title": "Observe local citations without inferring approval",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Opt-in signal only. See task 4 in docs/superpowers/plans/2026-12-31-feedback-continuation.md."
+  ],
+  "closed": "2026-12-31",
+  "result": "Observe local citations without inferring approval",
+  "evidence": [
+    "Verified synthetic local stdio MCP to packaged Codex hook to private observation. An explicit outdated vote for the same target remained independent. Full suite passed 3776 tests."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-e7d85d1a-c72a-4c16-bece-c2087676419a",
+  "title": "Collect independent prospective feedback cases before promoting ranking changes",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "waiting",
+  "created": "2026-12-31",
+  "notes": [
+    "The 28-question replay is regression evidence only. Gather private, independently reviewed later cases with isolated projects, sessions, source lineages and measured timings. Run python -m benchmarks.feedback.evaluate and require the promotion gates in docs/evaluations/2026-12-31-feedback.md."
+  ]
+}

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-30f5faa6-5838-4336-aad8-f386ff056f82",
   "title": "Evaluate retrieval feedback before hosted collection and ranking trials",
-  "state": "in_progress",
+  "state": "done",
   "category": "retrieval",
   "type": "feature",
   "priority": "normal",
@@ -14,5 +14,10 @@
   ],
   "notes": [
     "Local stdio collection alone cannot estimate recall. Start with independent pooled judgments and missed evidence. Follow the subsequent releases in docs/superpowers/specs/2026-12-30-retrieval-feedback.md for hosted isolation, reviewed corrections and held-out comparisons."
+  ],
+  "closed": "2026-12-31",
+  "result": "Evaluate retrieval feedback before hosted collection and ranking trials",
+  "evidence": [
+    "Current hybrid regression recovered 21/23 complete sets at ten. The public eight-position regression pooled 23/23. Tested caller-bound hosted collection, review, withdrawals and offline shadow evaluation with 80 tests. Prospective measurement remains separate."
   ]
 }

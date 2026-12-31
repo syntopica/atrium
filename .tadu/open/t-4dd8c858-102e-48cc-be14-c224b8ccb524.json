@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-4dd8c858-102e-48cc-be14-c224b8ccb524",
+  "title": "Approve the hosted feedback rollout and retention policy",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-31",
+  "notes": [
+    "The hosted collector requires opt-in and dedicated feedback permission. Decide the server destination, retention period and caller rollout before changing any live service or issuing credentials. Keep ranking unchanged. See docs/retrieval.md."
+  ]
+}

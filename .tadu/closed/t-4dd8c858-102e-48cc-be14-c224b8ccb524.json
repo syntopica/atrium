@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-4dd8c858-102e-48cc-be14-c224b8ccb524",
+  "title": "Approve the hosted feedback rollout and retention policy",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "The hosted collector requires opt-in and dedicated feedback permission. Decide the server destination, retention period and caller rollout before changing any live service or issuing credentials. Keep ranking unchanged. See docs/retrieval.md."
+  ],
+  "closed": "2026-12-31",
+  "result": "Owner approved a single Codex pilot on the Mac mini with read and feedback only, separate private storage, 30-day expiry and no feedback backups. Deployed c12ef1a. Verified nightly backup exclusions, synthetic expiry at 30 days, timer execution, access isolation, retry, conflict, normal retrieval and sync state. Removed the synthetic event. Roll back the application to 7536c53 without restoring the ledger. Ranking remains unchanged.",
+  "evidence": [
+    "Decided; the answer is the result."
+  ]
+}

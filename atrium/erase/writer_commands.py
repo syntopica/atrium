@@ -13,6 +13,7 @@ WRITER_COMMANDS = (
     "ingest-synthesis",
     "repair-index",
     "record-session",
+    "record-codex",
     "remember",
     "rekey-synthesis",
     "curate-screen",

@@ -17,7 +17,7 @@ SOURCE = "claude-code"
 
 
 def build_session_record(
-    state: dict[str, Any], pending: dict[str, Any], output: dict[str, Any]
+    state: dict[str, Any], pending: dict[str, Any], output: dict[str, Any], *, source: str = SOURCE
 ) -> dict[str, Any]:
     """Return the record dict; every string of the output is redacted first."""
     redacted = {
@@ -26,14 +26,14 @@ def build_session_record(
         "facts": [redact_sensitive_text(item) for item in output["facts"]],
         "open_ends": [redact_sensitive_text(item) for item in output["open_ends"]],
     }
-    conversation_id = session_conversation_id(SOURCE, str(state["session_id"]))
+    conversation_id = session_conversation_id(source, str(state["session_id"]))
     episode_id = session_episode_identity(conversation_id, str(pending["boundary_uuid"]))
     model_id = session_model_id(str(pending.get("model") or ""))
     output_json = json.dumps(redacted, ensure_ascii=False, sort_keys=True)
     return {
         "job_key": session_job_identity(conversation_id, episode_id, model_id),
         "conversation_id": conversation_id,
-        "source": SOURCE,
+        "source": source,
         "revision_sha256": "",
         "episode_id": episode_id,
         "event_ids": [],

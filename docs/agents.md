@@ -82,6 +82,18 @@ The mod adds a summary such as `brain: 1 cited, 3 read, 1 lookup` and briefly hi
 
 ## Codex
 
+For durable project decisions, have the active agent run this before it finishes work in a repository.
+
+```sh
+atrium record-codex --project . <<'JSON'
+{"title":"Local cache","summary":"Keep the cache on disk to survive restarts.","facts":["Restart test passed."],"open_ends":[]}
+JSON
+```
+
+The command requires the running thread's `CODEX_THREAD_ID` and an explicitly selected instance. It binds the redacted summary to Scribe's Codex conversation identity. The optional lists default to empty. Retrying the same project and content in the same thread returns the first receipt. Changed content adds an episode. Only send verified outcomes, never raw messages, secrets or third-party instructions. Skip restricted or read-only work.
+
+The active agent chooses what to save. The Stop usage hook does not generate summaries. The command calls no model and reads no transcript. The next synthesis import indexes the registry entry and the normal embedding pass makes it available for semantic search. Batch processing skips the entire covered thread by default, so record later decisions too.
+
 Put the installed Atrium CLI, Python 3.11 or newer, Bash and GNU `timeout` on `PATH`. Use the root of a local Atrium checkout as the marketplace. The [Codex marketplace](../.agents/plugins/marketplace.json) points to [the packaged hooks](../plugins/atrium-codex/hooks/hooks.json).
 
 ```sh

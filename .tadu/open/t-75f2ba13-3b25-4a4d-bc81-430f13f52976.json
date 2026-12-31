@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-75f2ba13-3b25-4a4d-bc81-430f13f52976",
+  "title": "Evaluate causal rationale chains and surrogate queries on multi-step questions",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-31",
+  "notes": [
+    "Compare cited rationale with lexical causal hints and rewritten queries. Include false premises and Spanish negatives. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Report complete evidence, unsupported chains, latency and added reads."
+  ]
+}

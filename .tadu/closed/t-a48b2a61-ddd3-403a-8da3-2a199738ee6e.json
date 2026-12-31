@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-a48b2a61-ddd3-403a-8da3-2a199738ee6e",
   "title": "Explain where a known passage was lost during local retrieval",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "The query journal retains final evidence and aggregate counts. Replay one expected revision on a frozen fixture. See docs/studies/2026-12-31-memory-capabilities.md."
   ],
   "done_when": [
     "Attribute each seeded loss, preserve unknowns and keep raw text out of diagnostics."
+  ],
+  "closed": "2026-12-31",
+  "result": "Explain where a known passage was lost during local retrieval",
+  "evidence": [
+    "uv run --extra server pytest -n0 -q tests/test_inspector_replay.py tests/test_passage_inspector.py passed on frozen fixtures including scope, rank, clipping, unknown revision, link displacement, interruption and unchanged evidence. See docs/evaluations/2026-12-31-memory-experiments.md."
   ]
 }

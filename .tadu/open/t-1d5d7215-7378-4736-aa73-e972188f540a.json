@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-1d5d7215-7378-4736-aa73-e972188f540a",
+  "title": "Compare pull-based recall with automatic context over full sessions",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-31",
+  "notes": [
+    "Compare hint plus expansion, small menus, per-document rerank diagnostics and budgeted index text using the same linked answers. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Report useful evidence per total token, failed reads, latency and interrupted searches."
+  ]
+}

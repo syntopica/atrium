@@ -6,10 +6,12 @@
   "category": "retrieval",
   "type": "feature",
   "priority": "normal",
-  "kind": "task",
+  "kind": "waiting",
   "created": "2026-12-31",
+  "started": "2026-12-31",
   "notes": [
-    "Feedback measures passage judgments. Pair one successful and one failed task with controlled evidence availability. See docs/studies/2026-12-31-memory-capabilities.md."
+    "Feedback measures passage judgments. Pair one successful and one failed task with controlled evidence availability. See docs/studies/2026-12-31-memory-capabilities.md.",
+    "Offline evaluator and four synthetic controls passed with one win, one loss and two ties. Real effects remain unmeasured. Collect verified independent task pairs in fresh sessions following docs/evaluations/2026-12-31-memory-experiments.md and run benchmarks.outcomes.evaluate on private JSONL."
   ],
   "done_when": [
     "Report paired task results separately from citations, use and relevance without changing ranking."

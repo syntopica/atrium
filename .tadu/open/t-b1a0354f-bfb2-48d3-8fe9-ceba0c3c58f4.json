@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-b1a0354f-bfb2-48d3-8fe9-ceba0c3c58f4",
+  "title": "Evaluate scope and expiry of reviewed preferences across projects",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-31",
+  "notes": [
+    "Compare episodic evidence with a separately scoped profile including project exceptions. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Reject cross-project leakage and expired preferences on bilingual controls."
+  ]
+}

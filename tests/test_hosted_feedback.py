@@ -11,6 +11,7 @@ from server_memory import access_key
 
 from atrium.server.feedback.hosted_judgment import hosted_judgment
 from atrium.server.feedback.receipts import Receipts
+from atrium.server.read_keys import read_keys
 from atrium.server.revoke_key import revoke_key
 
 
@@ -52,7 +53,6 @@ class TestHostedFeedback:
         writer = self.server.key
         for key in (
             reader,
-            session_key(self.server, "blind", ("feedback",)),
             session_key(self.server, "other", ("read", "feedback")),
         ):
             self.server.key = key
@@ -63,6 +63,42 @@ class TestHostedFeedback:
             self.submit([{"rating": "missing"}])
         assert error.value.code == 401
         assert not list(self.directory.glob("*"))
+
+    def test_feedback_requires_read_before_issuance(self):
+        ledger = self.server.data / "keys.jsonl"
+        original = ledger.read_bytes()
+        with pytest.raises(ValueError, match="read"):
+            session_key(self.server, "blind", ("feedback",))
+        assert ledger.read_bytes() == original
+
+    def test_legacy_permission_vocabulary(self):
+        self.context()
+        data = self.server.data
+        adds = [json.loads(line) for line in (data / "keys.jsonl").read_bytes().splitlines()]
+        assert all(set(event["permissions"]) <= {"read", "remember", "sync"} for event in adds)
+        assert adds[-1]["allow_feedback_v1"] is True
+        assert adds[-1]["permissions"] == ["read"]
+        keys = read_keys(data).values()
+        assert [key.name for key in keys if "feedback" in key.permissions] == ["writer"]
+        revoke_key(data, "writer")
+        assert all(key.name != "writer" for key in read_keys(data).values())
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"allow_feedback_v1": 1},
+            {"allow_feedback_v1": "true"},
+            {"allow_feedback_v1": None},
+            {"allow_feedback_v1": True, "permissions": ["remember"]},
+            {"permissions": ["read", "feedback"]},
+        ],
+    )
+    def test_invalid_feedback_grant(self, changes):
+        ledger = self.server.data / "keys.jsonl"
+        event = json.loads(ledger.read_bytes().splitlines()[-1])
+        ledger.write_text(json.dumps(event | changes) + "\n")
+        with pytest.raises(ValueError, match="damaged"):
+            read_keys(self.server.data)
 
     def test_expiry(self, monkeypatch):
         monkeypatch.setattr("atrium.server.feedback.receipts.monotonic", lambda: 10)
@@ -89,6 +125,7 @@ class TestHostedFeedback:
         }
         assert events["preferred"]["over_rank"] == 2
         assert events["preferred"]["over_source_sha256"] == second["source_sha256"]
+        assert len(first["source_sha256"]) == 32
         assert events["preferred"]["source_sha256"] == first["source_sha256"]
         assert events["missing"]["found_verified"] is False
         writer = self.server.key

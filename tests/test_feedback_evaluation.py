@@ -4,6 +4,7 @@ import math
 import pytest
 
 from benchmarks.feedback.evaluate import evaluate
+from benchmarks.feedback.regression import regression
 from benchmarks.feedback.shadow import shadow
 
 
@@ -85,6 +86,21 @@ class TestFeedbackEvaluation:
                 tmp_path, self.case("a", "train"), self.case("b"), self.case("c", session="b")
             )
 
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"lineages": {"c1": "ba", "c2": "cb"}},
+            {"lineages": {"c1": "ca", "c2": "cb", "b2": "cc"}, "required": ["b2"]},
+        ],
+    )
+    def test_shared_test_evidence_suppresses_interval(self, tmp_path, changes):
+        report = self.report(
+            tmp_path, self.case("a", "train"), self.case("b"), self.case("c", **changes)
+        )
+        assert report["overall"]["recall_ci95"] is None
+        assert report["language"]["es"]["recall_ci95"] is None
+        assert report["overall"]["baseline"]["recall"] is not None
+
     def test_no_training(self, tmp_path):
         with pytest.raises(ValueError):
             self.report(tmp_path, self.case("b"))
@@ -148,10 +164,23 @@ class TestFeedbackEvaluation:
             )
 
     def test_regression(self):
-        from benchmarks.feedback.regression import regression
-
         result = regression()
         assert result["pooled_complete"] == 23
         assert result["pooled_misses"] == {}
         assert [result[arm]["complete"] for arm in ("words", "dense", "fused")] == [16, 22, 12]
         assert result["answerable"] == 23
+
+    @pytest.mark.parametrize("count, absent, depth", [(27, 5, 8), (28, 4, 8), (28, 5, 9)])
+    def test_invalid_public_regression(self, tmp_path, count, absent, depth):
+        path = tmp_path / "regression.csv"
+        order = " ".join(map(str, range(depth)))
+        path.write_text(
+            "run,arm,question,required_passages,passage_order,required,returned\n"
+            + "".join(
+                f"timed,{arm},{i},{'' if i < absent else '1'},{order},{int(i >= absent)},{depth}\n"
+                for i in range(count)
+                for arm in ("words", "dense", "fused")
+            )
+        )
+        with pytest.raises(ValueError):
+            regression(path)

@@ -11,10 +11,13 @@ def read_keys(data: Path) -> dict[str, AccessKey]:
     active: dict[str, AccessKey] = {}
     for event in read_key_events(data):
         if event["event"] == "add":
+            permissions = frozenset(event["permissions"])
+            if event.get("allow_feedback_v1", False):
+                permissions |= {"feedback"}
             active[event["digest"]] = AccessKey(
                 key_id=event["key_id"],
                 name=event["name"],
-                permissions=frozenset(event["permissions"]),
+                permissions=permissions,
                 source=event["source"],
                 created=event["created"],
             )

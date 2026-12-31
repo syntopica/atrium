@@ -6,13 +6,14 @@ from pathlib import Path
 from statistics import fmean
 
 
-def regression() -> dict[str, object]:
+def regression(path: Path | None = None) -> dict[str, object]:
     """Pool the three timed arms against independent passage requirements."""
-    path = (
+    path = path or (
         Path(__file__).resolve().parents[2] / "docs/evaluations/2026-12-28-retrieval-validation.csv"
     )
     arms: dict[str, dict[str, list[str]]] = {key: {} for key in ("words", "dense", "fused")}
     gold: dict[str, set[str]] = {}
+    questions, absent, depth = 28, 5, 8
     with path.open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
             if row["run"] != "timed" or row["arm"] not in arms:
@@ -22,8 +23,15 @@ def regression() -> dict[str, object]:
             required = set(row["required_passages"].split())
             if question in arm or gold.setdefault(question, required) != required:
                 raise ValueError("Duplicate or inconsistent question")
-            arm[question] = row["passage_order"].split()
+            order = row["passage_order"].split()
+            if len(order) > depth or len(order) != int(row["returned"]):
+                raise ValueError("Invalid recorded depth")
+            if len(required) != int(row["required"]):
+                raise ValueError("Inconsistent required passage count")
+            arm[question] = order
     positives = {key: items for key, items in gold.items() if items}
+    if len(gold) != questions or len(gold) - len(positives) != absent:
+        raise ValueError("Expected 28 questions including five absent answers")
     report: dict[str, object] = {"answerable": len(positives)}
     for name, orders in arms.items():
         if orders.keys() != gold.keys():

@@ -14,6 +14,7 @@ def valid_key_event(event: Any, active: set[str]) -> bool:
     if event.get("event") == "revoke":
         return name in active and isinstance(event.get("at"), str) and bool(event["at"])
     permissions = event.get("permissions")
+    feedback = event.get("allow_feedback_v1", False)
     return (
         event.get("event") == "add"
         and name not in active
@@ -25,6 +26,8 @@ def valid_key_event(event: Any, active: set[str]) -> bool:
         and isinstance(event.get("source"), bool)
         and isinstance(permissions, list)
         and bool(permissions)
-        and all(p in ("read", "remember", "feedback", "sync") for p in permissions)
+        and all(p in ("read", "remember", "sync") for p in permissions)
+        and isinstance(feedback, bool)
+        and (not feedback or "read" in permissions)
         and (not event["source"] or "sync" in permissions)
     )

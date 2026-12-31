@@ -146,6 +146,8 @@ Schedule regular syncs only after the trial. A fifteen-minute interval is a star
 
 Issue a separate key per application. Use only `--allow read` for read-only access. The optional [hosted feedback tool](retrieval.md#hosted-feedback) requires both `--allow read` and `--allow feedback`. The endpoint is `https://memory.example.com/mcp`. The HTTP request must carry `Authorization: Bearer` followed by a space and the key.
 
+During a rolling upgrade, use the new CLI to grant feedback. The key ledger keeps the original permission names and stores the grant as an optional boolean `allow_feedback_v1` on the add event. A missing flag means no grant. Older servers and CLIs ignore the flag, so rolling back keeps existing reads and revocations working without a ledger migration. Feedback is unavailable on older servers. Upgrading again restores grants for active keys. Revoke a key before rollback if its grant should stay disabled after the next upgrade.
+
 ```sh
 atrium server key add editor --allow read --allow remember --data /srv/atrium/data | store-key editor
 ```

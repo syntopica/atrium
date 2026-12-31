@@ -22,9 +22,13 @@ def cited() -> int:
         state = state_directory()
         if Path(configured).is_symlink():
             return 0
+        requests = {}
         for item in citation_batch(sys.stdin.buffer):
             with contextlib.suppress(ValueError, TypeError, KeyError):
-                request = find_request(state, item["request_id"])
+                request_id = item["request_id"]
+                if request_id not in requests:
+                    requests[request_id] = find_request(state, request_id)
+                request = requests[request_id]
                 event = judgment(request, "cited", item["record_id"], observation=True)
                 directory = feedback_directory(configured, state) / "citations"
                 if not directory.is_symlink():

@@ -23,6 +23,8 @@ def add_key(data: Path, name: str, permissions: frozenset[str], *, source: bool 
         raise ValueError("a key name is 1 to 64 printable characters")
     if not permissions or not permissions <= {"read", "remember", "feedback", "sync"}:
         raise ValueError("permissions must be one or more of read, remember, feedback and sync")
+    if "feedback" in permissions and "read" not in permissions:
+        raise ValueError("feedback requires the read permission")
     if source and "sync" not in permissions:
         raise ValueError("the source key needs the sync permission")
     key = "atrium_" + secrets.token_urlsafe(32)
@@ -35,11 +37,14 @@ def add_key(data: Path, name: str, permissions: frozenset[str], *, source: bool 
             "event": "add",
             "key_id": secrets.token_hex(4),
             "name": name,
-            "permissions": sorted(permissions),
+            # Older servers reject the entire ledger on an unknown permission.
+            "permissions": sorted(permissions - {"feedback"}),
             "source": source,
             "created": datetime.now(UTC).date().isoformat(),
             "digest": key_digest(key),
         }
+        if "feedback" in permissions:
+            event["allow_feedback_v1"] = True
         append_ledger(data / "keys.jsonl", [event], validated_tail=True)
         (data / "keys.jsonl").chmod(0o600)
     return key

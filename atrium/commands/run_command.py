@@ -17,10 +17,10 @@ from atrium.commands.run_recall import run_recall
 from atrium.commands.run_rekey_synthesis import run_rekey_synthesis
 from atrium.commands.run_repair_index import run_repair_index
 from atrium.commands.run_retrieval_command import run_retrieval_command
+from atrium.commands.run_session_command import run_session_command
 from atrium.commands.run_status_command import run_status_command
 from atrium.commands.run_synthesize import run_synthesize
 from atrium.forget.forget_selection import ForgetSelection
-from atrium.session.run_record_codex_cli import run_record_codex_cli
 from atrium.state.record_refresh import record_refresh
 from atrium.synthesize.default_registry import default_registry
 from atrium.telemetry.append_lane_event import append_lane_event
@@ -84,18 +84,8 @@ def run_command(  # noqa: PLR0911, PLR0912 -- one return per subcommand; a dispa
         return run_curate_reproject_cli(args.index, apply=args.apply)
     if args.command.startswith("curate-"):
         return run_curate_command(args)
-    if args.command == "session-stop":
-        from atrium.session.run_session_stop_cli import run_session_stop_cli
-
-        return run_session_stop_cli()
-    if args.command == "record-session":
-        from atrium.session.run_record_session_cli import run_record_session_cli
-
-        return run_record_session_cli(
-            args.checkpoint, default_registry(), state, nothing_durable=args.nothing_durable
-        )
-    if args.command == "record-codex":
-        return run_record_codex_cli(args.project, default_registry())
+    if args.command in ("session-stop", "record-session", "record-codex"):
+        return run_session_command(args, state)
     if args.command == "remember":
         from atrium.remember.run_remember_cli import run_remember_cli
 

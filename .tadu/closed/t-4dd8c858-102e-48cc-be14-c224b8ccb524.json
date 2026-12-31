@@ -13,10 +13,15 @@
     "agent:codex"
   ],
   "notes": [
-    "The hosted collector requires opt-in and dedicated feedback permission. Decide the server destination, retention period and caller rollout before changing any live service or issuing credentials. Keep ranking unchanged. See docs/retrieval.md."
+    "The hosted collector requires opt-in and dedicated feedback permission. Decide the server destination, retention period and caller rollout before changing any live service or issuing credentials. Keep ranking unchanged. See docs/retrieval.md.",
+    "",
+    "Reopened 2026-12-31: The owner replaced the initial 30-day retention limit with indefinite retention.",
+    "- Was done, closed 2026-12-31.",
+    "- Result: Owner approved a single Codex pilot on the Mac mini with read and feedback only, separate private storage, 30-day expiry and no feedback backups. Deployed c12ef1a. Verified nightly backup exclusions, synthetic expiry at 30 days, timer execution, access isolation, retry, conflict, normal retrieval and sync state. Removed the synthetic event. Roll back the application to 7536c53 without restoring the ledger. Ranking remains unchanged.",
+    "- Evidence: Decided; the answer is the result."
   ],
   "closed": "2026-12-31",
-  "result": "Owner approved a single Codex pilot on the Mac mini with read and feedback only, separate private storage, 30-day expiry and no feedback backups. Deployed c12ef1a. Verified nightly backup exclusions, synthetic expiry at 30 days, timer execution, access isolation, retry, conflict, normal retrieval and sync state. Removed the synthetic event. Roll back the application to 7536c53 without restoring the ledger. Ranking remains unchanged.",
+  "result": "Retain hosted feedback indefinitely for both clients on both Macs. This supersedes the 30-day pilot limit. Keep private storage excluded from backups. The expiry timer was stopped and disabled. After reloading systemd, the timer was inactive and disabled, the expiry service inactive and the collection service active and enabled. No events were present at the change. Ranking remains unchanged.",
   "evidence": [
     "Decided; the answer is the result."
   ]

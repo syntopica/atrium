@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from atrium.feedback.review_event import review_event
+from atrium.feedback.unique_fields import unique_fields
 from atrium.feedback.valid_revision import valid_revision
 
 
@@ -18,7 +19,7 @@ def passage_history(
     result: dict[str, list[dict[str, Any]]] = {}
     with decisions.open(encoding="utf-8") as lines:
         for line in lines:
-            item = json.loads(line)
+            item = json.loads(line, object_pairs_hook=unique_fields)
             if not isinstance(item, dict) or set(item) != {
                 "request_id",
                 "record_id",

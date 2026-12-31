@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from atrium.feedback.unique_fields import unique_fields
 from atrium.feedback.valid_revision import valid_revision
 
 
@@ -13,7 +14,7 @@ def review_event(path: Path) -> dict[str, Any]:
     """Accept only the fields emitted by the local and hosted writers."""
     if path.is_symlink() or not path.is_file():
         raise ValueError
-    event = json.loads(path.read_bytes())
+    event = json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
     if not isinstance(event, dict):
         raise ValueError
     fields = {

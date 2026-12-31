@@ -33,6 +33,8 @@ from atrium.server.feedback.hosted_judgment import hosted_judgment
         "withdraw",
         "wrong_withdrawal",
         "decision_extra",
+        "duplicate_rating",
+        "duplicate_action",
     ],
 )
 def test_feedback_review(
@@ -78,6 +80,9 @@ def test_feedback_review(
         save_feedback(tmp_path, event)
     if invalid == "malformed":
         (tmp_path / "PRIVATE.json").write_text("PRIVATE")
+    if invalid == "duplicate_rating":
+        target = tmp_path / f"{request['request_id']}-{record}.json"
+        target.write_text('{"rating":"helpful",' + target.read_text()[1:])
     decision = {
         "request_id": request["request_id"],
         "record_id": record,
@@ -106,7 +111,10 @@ def test_feedback_review(
     if invalid == "decision_extra":
         withdrawal["comment"] = "PRIVATE"
     path = tmp_path / "reviews.jsonl"
-    path.write_text(json.dumps(decision) + "\n" + json.dumps(withdrawal) + "\n")
+    first = json.dumps(decision)
+    if invalid == "duplicate_action":
+        first = '{"action":"withdraw",' + first[1:]
+    path.write_text(first + "\n" + json.dumps(withdrawal) + "\n")
     args = [str(tmp_path), "--decisions", str(path)]
     if invalid:
         assert review(args) != 0

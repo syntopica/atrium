@@ -62,7 +62,21 @@ Set `ATRIUM_FEEDBACK_DIR` in the local stdio server environment to an absolute p
 
 Call `atrium_feedback` with the `request_id` from `atrium_context`, a returned `record_id` and a rating of `helpful`, `irrelevant` or `outdated`. To flag missing evidence after a completed search, send `missing` and omit `record_id`. Timeouts do not qualify. Only requests in today's or yesterday's UTC query log can be rated. A record needs a logged source revision.
 
-The first rating per request and target returns `recorded`. An identical retry returns `duplicate`. Conflicts leave the original intact. Each private JSON file contains a schema version, UTC timestamp, request ID, agent provenance, rating, record ID, source digest and rank. The last three fields are null for a miss. Questions remain in the separate query logs for as long as those logs are retained. The operator retains or deletes feedback files independently. They have no automatic expiry. Feedback never changes ranking or edits evidence. An outdated rating records a suspicion for review.
+The first rating per request and target returns `recorded`. An identical retry returns `duplicate`. Conflicts leave the original intact. Each private JSON file contains a schema version, UTC timestamp, request ID, agent provenance, rating, record ID, source revision and rank. The last three fields are null for a miss. Questions remain in the separate query logs for as long as those logs are retained. The operator retains or deletes feedback files independently. They have no automatic expiry. Feedback never changes ranking or edits evidence. An outdated rating records a suspicion for review.
+
+## Hosted feedback
+
+Set `ATRIUM_FEEDBACK_DIR` to an absolute, owner-only directory outside the server data, archive and wiki before starting the server. Issue a separate key per caller with `--allow read --allow feedback`. Only these callers receive a random `request_id` from `context`. Each app keeps at most 1,024 receipts in memory. A receipt expires after 30 minutes and works only with the issuing key on that app. Eviction or restart invalidates it sooner. Neither the receipt nor the event stores the question or excerpts.
+
+At task end, call `feedback(request_id, items)` with 1 to 20 observed judgments. Skip unused results and uncertain outcomes. Each item takes a `rating` and the following fields.
+
+- Use `helpful`, `irrelevant` or `outdated` with a returned `record_id`.
+- Use `preferred` with the preferred `record_id` and another returned `over_record_id`. The server binds both ranks and revisions from the receipt.
+- Use `missing` after a complete retrieval. Optionally supply both `found_record_id` and `found_source_sha256` for independently discovered evidence. These claims remain unverified. Record IDs are 64 lowercase hexadecimal digits. Revisions are 64 for source digests or 32 for synthesis job keys.
+
+The server checks the whole batch before writing. The `statuses` array follows input order. The first event for each target wins, including a single miss per request and a preference keyed by its preferred record. Exact retries return `duplicate`, changes return `conflict`, and new events return `recorded`. A storage failure can leave earlier items saved. Retry with the same receipt and items.
+
+Revoke the key to stop further submissions from that caller. To disable collection, unset the variable and restart. Events remain until the operator deletes the private JSON files. Set a retention period and include backups in the deletion policy. Stop the service before deletion to drain writes and invalidate receipts that could recreate an event on retry. Access logs have their own retention policy.
 
 ## Keep a decision
 

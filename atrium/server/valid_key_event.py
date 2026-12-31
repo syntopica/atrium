@@ -25,6 +25,6 @@ def valid_key_event(event: Any, active: set[str]) -> bool:
         and isinstance(event.get("source"), bool)
         and isinstance(permissions, list)
         and bool(permissions)
-        and all(p in ("read", "remember", "sync") for p in permissions)
+        and all(p in ("read", "remember", "feedback", "sync") for p in permissions)
         and (not event["source"] or "sync" in permissions)
     )

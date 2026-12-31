@@ -13,6 +13,7 @@ from atrium.telemetry.query_event import query_event
 @pytest.mark.parametrize(
     ("case", "rating", "selected", "valid"),
     [
+        ("synthesis", "helpful", "b" * 64, True),
         ("yesterday", "outdated", "b" * 64, True),
         ("second", "helpful", "b" * 64, True),
         ("second", "irrelevant", "b" * 64, True),
@@ -42,6 +43,8 @@ def test_feedback_binds_to_returned_revision(tmp_path, case, rating, selected, v
     request_id = "1" * 32
     day = datetime.now(UTC) - timedelta(days={"yesterday": 1, "expired": 2}.get(case, 0))
     target = {"record_id": "b" * 64, "source_sha256": "c" * 64}
+    if case == "synthesis":
+        target["source_sha256"] = "c" * 32
     if case == "absent revision":
         del target["source_sha256"]
     malformed = {
@@ -91,6 +94,6 @@ def test_feedback_binds_to_returned_revision(tmp_path, case, rating, selected, v
         "provenance": "agent",
         "rating": rating,
         "record_id": selected,
-        "source_sha256": "c" * 64 if selected else None,
+        "source_sha256": target["source_sha256"] if selected else None,
         "rank": 2 if selected else None,
     }

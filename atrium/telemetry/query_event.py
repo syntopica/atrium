@@ -1,9 +1,9 @@
 """The query-log line one context answer leaves."""
 
-import re
 from datetime import datetime
 from typing import Any
 
+from atrium.feedback.valid_revision import valid_revision
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 from atrium.telemetry.compact_steps import compact_steps
 
@@ -34,8 +34,7 @@ def query_event(response: dict[str, Any], entrypoint: str, now: datetime) -> dic
                 "record_id": item.get("record_id"),
                 **(
                     {"source_sha256": revision}
-                    if isinstance(revision := item.get("source_sha256"), str)
-                    and re.fullmatch("[0-9a-f]{64}", revision)
+                    if valid_revision(revision := item.get("source_sha256"))
                     else {}
                 ),
                 "score": item.get("score"),

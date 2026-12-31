@@ -28,7 +28,10 @@ def add_server_parser(subcommands: SubParsers) -> None:
     add = key_actions.add_parser("add", help="Create a key and print it, once")
     add.add_argument("name")
     add.add_argument(
-        "--allow", action="append", required=True, help="read, remember or sync; repeatable"
+        "--allow",
+        action="append",
+        required=True,
+        help="read, remember, feedback or sync; repeatable",
     )
     add.add_argument("--source", action="store_true", help="The computer whose memory is sent")
     listing = key_actions.add_parser("list", help="Active keys and their last use")

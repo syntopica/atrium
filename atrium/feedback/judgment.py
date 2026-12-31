@@ -1,18 +1,21 @@
-"""Bind feedback to the evidence a local agent actually received."""
+"""Bind feedback to the evidence an agent actually received."""
 
 import re
 from datetime import UTC, datetime
 from typing import Any
 
 from atrium.context.incomplete_retrieval import incomplete_retrieval
+from atrium.feedback.valid_revision import valid_revision
 
 
-def judgment(request: dict[str, Any], rating: str, record_id: str | None) -> dict[str, Any]:
+def judgment(
+    request: dict[str, Any], rating: str, record_id: str | None, *, hosted: bool = False
+) -> dict[str, Any]:
     """Project a validated observation without copying query or evidence text."""
     warnings = request.get("warnings")
     evidence = request.get("evidence")
     if (
-        request.get("served_by") not in ("service", "in_process")
+        request.get("served_by") not in (("hosted",) if hosted else ("service", "in_process"))
         or request.get("index_status") not in ("ready", "empty")
         or not isinstance(warnings, list)
         or "context_service_timeout" in warnings
@@ -27,7 +30,11 @@ def judgment(request: dict[str, Any], rating: str, record_id: str | None) -> dic
         ranks[key] = rank
     revision = None
     if rating == "missing":
-        if record_id is not None or incomplete_retrieval(request):
+        if (
+            record_id is not None
+            or incomplete_retrieval(request)
+            or (hosted and request["incomplete"])
+        ):
             raise ValueError("A miss requires a complete search and no record")
     else:
         if rating not in ("helpful", "irrelevant", "outdated"):
@@ -35,7 +42,7 @@ def judgment(request: dict[str, Any], rating: str, record_id: str | None) -> dic
         if not isinstance(record_id, str) or record_id not in ranks:
             raise ValueError("Expected a returned record ID")
         revision = evidence[ranks[record_id] - 1].get("source_sha256")
-        if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{64}", revision):
+        if not valid_revision(revision):
             raise ValueError("Invalid or missing evidence revision")
     return {
         "schema_version": 1,

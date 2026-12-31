@@ -15,6 +15,7 @@ from atrium.hosted.hosted_wait_s import hosted_wait_s
 from atrium.serve.deadline_reranker import DeadlineReranker
 from atrium.serve.live_dense_generation import live_dense_generation
 from atrium.server.engine import Engine
+from atrium.server.feedback.receipts import Receipts
 from atrium.server.hosted_context_response import hosted_context_response
 from atrium.server.hosted_rerank_budget_s import hosted_rerank_budget_s
 from atrium.server.sync_warnings import sync_warnings
@@ -27,7 +28,9 @@ from atrium.server.tools.refuse_unknown_arguments import refuse_unknown_argument
 from atrium.server.tools.tool_failure import tool_failure
 
 
-def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
+def hosted_context(
+    app: MCPServer, data: Path, engine: Engine, receipts: Receipts | None = None
+) -> None:
     """Register `context` over the server folder ``data`` on ``app``."""
 
     @app.tool(
@@ -50,7 +53,7 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
         """
         # Counted from here, so the wait for the questions before it is included.
         client_deadline = time.monotonic() + hosted_wait_s(lane)
-        calling_key(ctx, "read")
+        key = calling_key(ctx, "read")
         refuse_unknown_arguments(ctx, "context", {"query", "project", "limit", "max_chars", "lane"})
         check_question(query)
         check_limit("limit", limit, 20)
@@ -90,4 +93,8 @@ def hosted_context(app: MCPServer, data: Path, engine: Engine) -> None:
         except Exception as error:
             raise tool_failure(ctx, "the context request failed", error) from None
         access_note(ctx)["records"] = [item["record_id"] for item in answer["evidence"]]
+        if receipts is not None and "feedback" in key.permissions:
+            request_id = receipts.issue(key, answer)
+            if request_id:
+                answer["request_id"] = request_id
         return answer

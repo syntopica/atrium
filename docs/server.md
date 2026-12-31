@@ -144,7 +144,7 @@ Schedule regular syncs only after the trial. A fifteen-minute interval is a star
 
 ## Add a hosted application
 
-Issue a separate key per application. Omit `--allow remember` for read-only access. The endpoint is `https://memory.example.com/mcp`. The HTTP request must carry `Authorization: Bearer` followed by a space and the key.
+Issue a separate key per application. Use only `--allow read` for read-only access. The optional [hosted feedback tool](retrieval.md#hosted-feedback) requires both `--allow read` and `--allow feedback`. The endpoint is `https://memory.example.com/mcp`. The HTTP request must carry `Authorization: Bearer` followed by a space and the key.
 
 ```sh
 atrium server key add editor --allow read --allow remember --data /srv/atrium/data | store-key editor

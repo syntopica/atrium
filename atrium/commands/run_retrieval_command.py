@@ -10,6 +10,10 @@ from atrium.telemetry.append_lane_event import append_lane_event
 
 def run_retrieval_command(args: Namespace, parser: ArgumentParser, state: Path) -> int:
     """Keep model-backed navigation out of ordinary context retrieval."""
+    if args.command in {"reviewed", "follow"}:
+        from atrium.commands.run_local_read import run_local_read
+
+        return run_local_read(args)
     if args.command == "navigate":
         from atrium.commands.run_navigate import run_navigate
 

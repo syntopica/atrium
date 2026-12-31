@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-307a71b1-19b1-4ca4-b567-e63848545224",
+  "title": "Integrate reviewed project preferences behind a disabled local option",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Integrate reviewed project preferences behind a disabled local option",
+  "evidence": [
+    "tests/test_local_reads.py verifies project precedence, conflict, expiry, withdrawal, unresolved and stale overrides with local admitted snapshots."
+  ]
+}

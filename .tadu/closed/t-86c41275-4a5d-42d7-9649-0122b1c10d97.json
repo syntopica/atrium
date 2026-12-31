@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-86c41275-4a5d-42d7-9649-0122b1c10d97",
+  "title": "Read direct note links on demand with revision checks",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Read direct note links on demand with revision checks",
+  "evidence": [
+    "tests/test_local_reads.py reaches seven selected siblings and rejects changed or unrelated destinations with unchanged context evidence."
+  ]
+}

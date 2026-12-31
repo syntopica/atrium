@@ -20,6 +20,7 @@ from atrium.cli_parser.add_gaps_parser import add_gaps_parser
 from atrium.cli_parser.add_ingest_notes_parser import add_ingest_notes_parser
 from atrium.cli_parser.add_ingest_pages_parser import add_ingest_pages_parser
 from atrium.cli_parser.add_ingest_parser import add_ingest_parser
+from atrium.cli_parser.add_local_reads import add_local_reads
 from atrium.cli_parser.add_navigate_parser import add_navigate_parser
 from atrium.cli_parser.add_parity_parser import add_parity_parser
 from atrium.cli_parser.add_prepare_context_parser import add_prepare_context_parser
@@ -87,6 +88,7 @@ def build_parser(
     add_repair_index_parser(subcommands)
     add_compact_parser(subcommands)
     add_search_parser(subcommands)
+    add_local_reads(subcommands)
     add_navigate_parser(subcommands)
     add_prepare_context_parser(subcommands)
     add_context_parser(subcommands)

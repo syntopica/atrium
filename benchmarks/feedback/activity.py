@@ -15,7 +15,9 @@ def activity(directory: Path) -> dict[str, Any]:
     revisions: dict[tuple[str, str], set[str]] = defaultdict(set)
     requests: set[str] = set()
     helpful: set[str] = set()
-    citations = stale_first = 0
+    irrelevant: set[str] = set()
+    first: Counter[str] = Counter()
+    citations = 0
     for path in directory.iterdir():
         if path.suffix != ".json":
             continue
@@ -28,8 +30,10 @@ def activity(directory: Path) -> dict[str, Any]:
         requests.add(event["request_id"])
         if rating == "helpful":
             helpful.add(event["request_id"])
-        if rating == "outdated" and event["rank"] == 1:
-            stale_first += 1
+        if rating == "irrelevant":
+            irrelevant.add(event["request_id"])
+        if event["rank"] == 1:
+            first[rating] += 1
         if event["record_id"] is not None:
             revisions[event["record_id"], event["source_sha256"]].add(rating)
     return {
@@ -39,7 +43,9 @@ def activity(directory: Path) -> dict[str, Any]:
         "requests_with_helpful": len(helpful),
         "primary_revisions": len(revisions),
         "mixed_relevance": sum({"helpful", "irrelevant"} <= flags for flags in revisions.values()),
-        "outdated_at_one": stale_first,
+        "outdated_at_one": first["outdated"],
+        "ratings_at_one": dict(first),
+        "requests_with_helpful_and_irrelevant": len(helpful & irrelevant),
         "citations": citations,
     }
 

@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-10553c00-8380-426d-84d0-c50650b8d1b1",
+  "title": "Integrate reviewed procedure proposals with exact citations",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Integrate reviewed procedure proposals with exact citations",
+  "evidence": [
+    "tests/test_local_reads.py exercises pinned success, failure and check citations and rejects equal actions, global inheritance and third-party material."
+  ]
+}

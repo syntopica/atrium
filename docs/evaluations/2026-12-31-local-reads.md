@@ -1,0 +1,57 @@
+# Local reviewed memory and direct links
+
+These experimental commands run only when explicitly invoked. Each opens the admitted local index read-only and pins one snapshot. They do not use hosted fallback, call a model, change context selection or execute retrieved text. The snapshot can lag reality. Check freshness and verify operational claims independently.
+
+## Read a reviewed topic
+
+```sh
+atrium reviewed preference format --project . --note reviews/format.md
+atrium reviewed procedure quoted-csv --project . --note reviews/quoted-csv.md
+```
+
+The operator chooses one complete, trusted Brain note per topic. Use the indexed relative path, including any instance prefix. Its entire content must be one JSON object in one note chunk (up to 2,000 characters), without a heading or code fence. The source remains in the curated layer. Normal note ingestion rebuilds it. Like other indexed notes, the note itself can appear in ordinary search. Keep sensitive data out of it. Atrium never creates or updates it. The reader cannot reconcile competing files or verify that the operator included all exceptions.
+
+Here is a synthetic preference with placeholder IDs. Use the exact project root as stored by Atrium, with the home prefix represented by `[HOME]`. A worktree resolves to its main repository. History citations require an exact workspace match, so sessions recorded under a subdirectory abstain.
+
+```json
+{
+  "kind": "preference",
+  "topic": "format",
+  "entries": [{
+    "project": "[HOME]/p/example",
+    "reviewed": true,
+    "observed": "2026-12-01T10:00:00Z",
+    "effective": "2026-12-01T10:00:00Z",
+    "expires": null,
+    "withdrawn": null,
+    "choice": {"record_id": "example", "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "start": 0, "end": 8}
+  }]
+}
+```
+
+Use a returned record ID and its exact source_sha256 as revision. Offsets are zero-based, half-open characters in the **full redacted record**. Each excerpt is limited to 2,000 characters. Preferences may cite a user passage or a curated note. A global fallback (`*`) may cite only a curated note. A unique active project entry takes precedence. An unresolved effective date, unapproved entry, conflict or broken citation blocks fallback. Observation and effective dates are inclusive. Expiry and withdrawal are exclusive. All supplied instants require offsets.
+
+For a procedure, use kind `procedure` and an exact condition as topic. Replace `choice` with three citation objects named `success`, `failure` and `check`. The reviewer attests that the two distinct actions were tried under that condition and judged by the same cited check. Only project-local user and assistant passages qualify. The result is a proposal for human review. The reader checks provenance and distinct text, and relies on the reviewer for the meaning of each outcome.
+
+A null review means abstention. An unavailable index, malformed review, wrong topic, ineligible origin or stale citation yields a generic error and exit 1. Treat both outcomes as no usable evidence. The returned review ID and revision identify the selection source.
+
+## Follow one curated link
+
+```sh
+atrium follow "$ROOT_ID" "$ROOT_REVISION"
+atrium follow "$ROOT_ID" "$ROOT_REVISION" --target "$TARGET_ID" "$TARGET_REVISION"
+```
+
+Start from a curated context hit. Use its record_id and source_sha256. The menu exposes paths and pinned chunk references only. Select an entry by its record_id and revision. Both commands resolve up to 50 direct chunks through the existing same-provider link resolver. The resolver inspects the first 50 link matches in the root. Long destinations can occupy multiple slots. The second call rebuilds the menu and returns just the requested redacted chunk. Missing edges, changed revisions and arbitrary record IDs fail closed. No URL or filesystem target is opened. As in context, curated notes are shared across projects.
+
+## Evidence and limits
+
+```sh
+uv run --extra server pytest -n0 -q tests/test_local_reads.py tests/test_feedback_activity.py tests/test_capability_controls.py tests/test_capability_replay.py
+uv run --extra server python -m benchmarks.capabilities.controls
+HF_HUB_OFFLINE=1 ATRIUM_THREADS=4 uv run --extra server python -m benchmarks.capabilities.replay .benchmarks/retrieval-2026-12-28
+```
+
+The CLI fixture reached all seven sibling destinations when supplied the correct menu selection. It rejected a changed parent, a changed target and an unrelated note. Ordinary context evidence matched before and after the reads. The [frozen replay](2026-12-31-capability-trials.md) again recovered 23/23 answerable sets with fusion and returned evidence on 5/5 negatives. All 26 simulated full-menu reads were unhelpful. Neither test measures how reliably an agent chooses a destination.
+
+The private activity report now separates judgments at rank one and requests containing both helpful and irrelevant results. Neither a mixed request nor a mixed revision licenses a global penalty. A stale first result needs a verified disputed span and replacement. Keep independent paired tasks, negative questions, cross-project isolation, linked-only recall, latency and token costs in the promotion decision. No defaults change here.

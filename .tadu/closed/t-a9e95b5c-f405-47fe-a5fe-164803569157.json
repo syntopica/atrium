@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-a9e95b5c-f405-47fe-a5fe-164803569157",
+  "title": "Assess hosted feedback activity for integration decisions",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Assess hosted feedback activity for integration decisions",
+  "evidence": [
+    "Ran benchmarks/feedback/activity.py against the active release read-only. Mixed relevance and first-position staleness require independent validation. Added rank and request breakdowns with tests/test_feedback_activity.py. No ranking changes."
+  ]
+}

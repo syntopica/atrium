@@ -124,7 +124,15 @@ def run_command(  # noqa: PLR0911, PLR0912 -- one return per subcommand; a dispa
             publish=args.publish,
             inventory=args.segment_inventory,
         )
-    if args.command in {"search", "navigate", "prepare-context", "context", "serve-context"}:
+    if args.command in {
+        "search",
+        "navigate",
+        "reviewed",
+        "follow",
+        "prepare-context",
+        "context",
+        "serve-context",
+    }:
         return run_retrieval_command(args, parser, state)
     if args.command == "server":
         from atrium.commands.run_server import run_server

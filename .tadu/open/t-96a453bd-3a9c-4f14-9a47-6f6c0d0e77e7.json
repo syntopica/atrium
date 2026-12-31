@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-96a453bd-3a9c-4f14-9a47-6f6c0d0e77e7",
+  "title": "Validate reviewed topics and on-demand link reads on independent tasks",
+  "state": "pending",
+  "category": "measurement",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "waiting",
+  "created": "2026-12-31",
+  "notes": [
+    "The local CLI reaches seven known targets but the frozen full menu added no required hits in 26 reads. Collect independently reviewed preference overrides, paired procedure outcomes and unseen link-only questions. Compare task success, wrong-scope matches, abstention, tokens and latency against unchanged context before promotion."
+  ]
+}

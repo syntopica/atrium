@@ -1,0 +1,196 @@
+"""Integration checks with a real local index and CLI."""
+
+import hashlib
+import json
+from datetime import UTC, datetime
+
+import pytest
+from context_corpus import corpus as corpus  # noqa: PLC0414
+
+from atrium.cli import main
+from atrium.context.retrieve_context import retrieve_context
+from atrium.ingest.to_note_records import to_note_records
+from atrium.reviewed.select_review import select_review
+from atrium.store.write_conversation import write_conversation
+
+
+class TestLocalReads:
+    @staticmethod
+    def _note(db, path, text, role="note"):
+        rows = list(
+            to_note_records(
+                {"path": path, "text": text, "sha256": hashlib.sha256(text.encode()).hexdigest()},
+                role=role,
+            )
+        )
+        with db:
+            write_conversation(db, path, rows)
+        return rows[0]
+
+    @staticmethod
+    def _row(project):
+        return {
+            "project": str(project),
+            "observed": "2020-01-01T00:00:00Z",
+            "effective": "2020-01-01T00:00:00Z",
+            "expires": None,
+            "withdrawn": None,
+            "reviewed": True,
+            "choice": {"record_id": "history", "revision": "a" * 64, "start": 0, "end": 8},
+        }
+
+    @staticmethod
+    def _run(index, capsys, *args, code=0):
+        assert main(["--index", str(index), *args]) == code
+        return json.loads(capsys.readouterr().out)
+
+    def test_scope_and_time(self):
+        now = datetime(2026, 1, 1, tzinfo=UTC)
+        local = self._row("here")
+        default = self._row("*")
+
+        def select(*rows):
+            return select_review([default, *rows], "here", "preference", now)
+
+        assert select(local) == local
+        assert select(self._row("elsewhere")) == default
+        assert select(local, local) is None
+        assert select(dict(local, effective=None)) is None
+        assert select(dict(local, reviewed=False)) is None
+        for field in ("expires", "withdrawn"):
+            assert select(dict(local, **{field: now.isoformat()})) == default
+        for field in ("effective", "observed"):
+            assert select(dict(local, **{field: "2027-01-01T00:00:00Z"})) == default
+        with pytest.raises(ValueError):
+            select(dict(local, effective="2020-01-01"))
+
+    def test_reviewed(self, corpus, capsys):
+        db, project, _state, index = corpus
+        row = self._row(project)
+        note = "reviews/routing.md"
+
+        def read(entries, kind="preference", role="note", code=0):
+            self._note(
+                db, note, json.dumps({"kind": kind, "topic": "routing", "entries": entries}), role
+            )
+            return self._run(
+                index,
+                capsys,
+                "reviewed",
+                kind,
+                "routing",
+                "--note",
+                note,
+                "--project",
+                str(project),
+                code=code,
+            )
+
+        assert read([row])["review"]["evidence"]["choice"]["text"] == "Server-a"
+        assert read([row, row])["review"] is None
+        assert read([dict(row, project="elsewhere")])["review"] is None
+        assert read([row], role="source", code=1).get("error")
+        for change in (
+            {"record_id": "other"},
+            {"record_id": "injection"},
+            {"record_id": "duplicate"},
+            {"end": True},
+            {"start": -1},
+            {"end": 200},
+            {"revision": "b" * 64},
+        ):
+            assert read([dict(row, choice={**row["choice"], **change})], code=1) == {
+                "error": "local_evidence_unavailable"
+            }
+        span = row.pop("choice")
+        trial = dict(
+            row,
+            success=span,
+            failure=dict(span, record_id="duplicate", start=9, end=13),
+            check=dict(span, start=14, end=21),
+        )
+        assert read([trial], "procedure")["review"]["evidence"]["failure"]["text"] == "mail"
+        assert read([dict(trial, failure=span)], "procedure")["review"] is None
+        assert read([dict(trial, project="*")], "procedure")["review"] is None
+        assert read(
+            [dict(trial, check=dict(span, record_id="injection"))], "procedure", code=1
+        ).get("error")
+
+    def test_direct_only(self, corpus, capsys):
+        db, project, state, index = corpus
+        self._note(db, "outside.md", "never follow", "source")
+        root = self._note(
+            db, "hub.md", "[[outside]] [[hub]] [[projects/server-a/access]] [[https://example.org]]"
+        )
+        args = ("follow", root.record_id, root.source_sha256)
+
+        def normal():
+            return retrieve_context(
+                db, "routing", lane="words", state=state, workspace=str(project)
+            )["evidence"]
+
+        before = normal()
+        menu = self._run(index, capsys, *args)
+        (item,) = menu["links"]
+        assert item["path"] == "projects/server-a/access.md"
+        assert "text" not in item
+        target = ("--target", item["record_id"], item["revision"])
+        (hit,) = self._run(index, capsys, *args, *target)["evidence"]
+        assert hit["parent_record_id"] == root.record_id
+        assert "Mail routing" in hit["text"]
+        assert normal() == before
+        wrong = self._note(db, "unrelated.md", "unrelated")
+        assert self._run(
+            index, capsys, *args, "--target", wrong.record_id, wrong.source_sha256, code=1
+        ).get("error")
+        self._note(db, item["path"], "changed")
+        assert self._run(index, capsys, *args, *target, code=1).get("error")
+        self._note(db, "hub.md", "changed")
+        assert self._run(index, capsys, *args, code=1).get("error")
+
+    def test_seven_siblings(self, corpus, capsys):
+        db, _, _, index = corpus
+        root = self._note(db, "menu.md", " ".join(f"[[page{i}]]" for i in range(7)))
+        for i in range(7):
+            self._note(db, f"page{i}.md", f"destination {i}")
+        args = ("follow", root.record_id, root.source_sha256)
+        menu = self._run(index, capsys, *args)["links"]
+        assert len(menu) == 7
+        for i, link in enumerate(menu):
+            result = self._run(
+                index, capsys, *args, "--target", link["record_id"], link["revision"]
+            )
+            assert [item["text"] for item in result["evidence"]] == [f"destination {i}"]
+
+    def test_global_and_unresolved_override(self, corpus, capsys):
+        db, project, _, index = corpus
+        choice = self._note(db, "policy.md", "Use the shared choice")
+        fallback = self._row("*")
+        fallback["choice"].update(record_id=choice.record_id, revision=choice.source_sha256)
+        note = "reviews/global.md"
+        local = self._row(project)
+
+        def resolve(row, code=0):
+            self._note(
+                db,
+                note,
+                json.dumps({"kind": "preference", "topic": "policy", "entries": [fallback, row]}),
+            )
+            return self._run(
+                index,
+                capsys,
+                "reviewed",
+                "preference",
+                "policy",
+                "--project",
+                str(project),
+                "--note",
+                note,
+                code=code,
+            )
+
+        assert resolve(local)["review"]["scope"] == "project"
+        assert resolve(dict(local, effective=None))["review"] is None
+        assert resolve(dict(local, withdrawn="2021-01-01T00:00:00Z"))["review"]["scope"] == "global"
+        local["choice"]["revision"] = "c" * 64
+        assert resolve(local, code=1).get("error")

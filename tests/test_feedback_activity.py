@@ -40,6 +40,8 @@ class TestActivity:
             "primary_revisions": 4,
             "mixed_relevance": 1,
             "outdated_at_one": 1,
+            "ratings_at_one": {"helpful": 1, "irrelevant": 2, "outdated": 1},
+            "requests_with_helpful_and_irrelevant": 1,
             "citations": 1,
         }
 

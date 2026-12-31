@@ -175,3 +175,7 @@ An operator checks the original passage and replacement against their exact revi
 | `effective_date` | First applicable UTC calendar day, YYYY-MM-DD. |
 
 To reverse a correction, append the same fields with `withdraw` and a later effective date. Withdraw before replacing the same passage again. Dates must increase for each passage on each event. The optional `--as-of` date selects which corrections apply, defaulting to today in UTC. All observations remain visible, even for an earlier date. The tool checks references against the feedback directory only. It never fetches passage text, edits the input, changes ranking or supersedes a record.
+
+## Experimental local reads
+
+Use [reviewed topics and direct links](evaluations/2026-12-31-local-reads.md) for explicit local preference, procedure and link reads. These commands do not change ordinary context retrieval.

@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-38ccb125-299c-410d-9586-3160f759dcd1",
+  "title": "Preserve unrelated decisions in episodes that mention a retired tool",
+  "state": "pending",
+  "category": "integrations",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "notes": [
+    "The retirement rule records a full forget event before context ranking can demote stale mentions. In a targeted review of 49 selected episodes from 48 conversations, 31 had no retired term in the title or summary and 752 of 830 facts named no retired term. Absence of a term is not proof of relevance. Start with a synthetic mixed episode and compare passage demotion against full exclusion offline. Preserve explicit forget, erasure, review and sync restrictions. Assess legacy ledger entries separately before any restoration."
+  ],
+  "done_when": [
+    "A mixed-episode test retrieves the independent decision, ranks current guidance above outdated advice and preserves intentional suppression across local and hosted reads."
+  ]
+}

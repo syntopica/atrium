@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-13735e4e-a410-4623-98a0-1a5248666d7e",
+  "title": "Trace dependent claims when a passage is corrected",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-31",
+  "notes": [
+    "Passage decisions resolve separately. Preview exact revision dependencies on synthetic claims. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Separate lost support from independent support and unknown links without editing any source."
+  ]
+}

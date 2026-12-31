@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-0e7080c4-544b-49bb-81f3-762114215ad7",
+  "title": "Audit changes across memory repositories outside existing backlog topics",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-31",
+  "notes": [
+    "The November study only covered open problems. Use the pinned inventory at the next retrieval release. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Review changes across the memory lifecycle, add one new comparator and record rejected ideas."
+  ]
+}

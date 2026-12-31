@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-1ea4bb56-0a18-40c2-ba5e-7d26896c3835",
+  "title": "Distinguish effective dates from knowledge dates in retrieval fixtures",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-31",
+  "notes": [
+    "Offline temporal review cannot reconstruct past evidence. Start with a retroactive correction. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Test linked and synthesized evidence for future leakage, unknown revisions and withdrawals."
+  ]
+}

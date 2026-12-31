@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-f79d2fd4-825c-416a-a417-13fb142c266a",
+  "title": "Evaluate proposals for reusable procedures from successful and failed tasks",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-31",
+  "notes": [
+    "A screened claim alone cannot demonstrate safe transfer. Compare a reviewed procedure with ordinary evidence. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Include a held-out success and a near match requiring abstention, with citations and review time."
+  ]
+}

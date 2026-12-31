@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-65f8dcbe-31c3-44bc-bce4-89824d0ec217",
+  "title": "Compare explicit memory use with independently verified task outcomes",
+  "state": "pending",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "notes": [
+    "Feedback measures passage judgments. Pair one successful and one failed task with controlled evidence availability. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Report paired task results separately from citations, use and relevance without changing ranking."
+  ]
+}

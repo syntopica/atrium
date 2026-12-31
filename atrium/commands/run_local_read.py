@@ -5,6 +5,7 @@ import sqlite3
 import sys
 from argparse import Namespace
 from contextlib import closing
+from pathlib import Path
 
 from atrium.context.require_workspace import require_workspace
 from atrium.reviewed.follow_link import follow_link
@@ -17,9 +18,13 @@ from atrium.temporal.read_inventory import read_inventory
 from atrium.temporal.support_report import support_report
 
 
-def run_local_read(args: Namespace) -> int:
+def run_local_read(args: Namespace, state: Path) -> int:
     """Keep admission and lookup errors free of private input."""
     try:
+        if args.command == "context-plus":
+            from atrium.commands.run_context_plus import run_context_plus
+
+            return run_context_plus(args, state)
         inventory = read_inventory(sys.stdin) if args.command == "support" else None
         with closing(open_admitted_store(args.index)) as db, read_snapshot(db):
             if inventory is not None:

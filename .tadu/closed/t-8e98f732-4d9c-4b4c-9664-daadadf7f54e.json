@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-8e98f732-4d9c-4b4c-9664-daadadf7f54e",
+  "title": "Replay combined history follow-up and original evidence on frozen scoped results",
+  "state": "done",
+  "category": "measurement",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Replay combined history follow-up and original evidence on frozen scoped results",
+  "evidence": [
+    "python -m benchmarks.capabilities.combined_history on the private scoped files estimates 153 vs 152 full and 144 vs 141 partial conversation hits. See docs/evaluations/2026-12-31-local-reads.md."
+  ]
+}

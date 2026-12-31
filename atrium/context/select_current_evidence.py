@@ -42,8 +42,8 @@ def select_current_evidence(  # noqa: PLR0913 -- link budget is independent of r
         ordered,
         response,
         connection,
-        link_chars=policy.link_chars,
-        reservation_exclusions=excluded if policy.reserve_history else None,
+        policy=policy,
+        reservation_exclusions=excluded if policy.reserve_history or policy.history_chars else None,
     )
     annotate_superseded(connection, response)
     annotate_retired(

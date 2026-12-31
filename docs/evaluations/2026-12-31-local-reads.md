@@ -59,3 +59,28 @@ The private activity report now separates judgments at rank one and requests con
 ### Repository link replay
 
 Run `uv run --extra server python -m benchmarks.capabilities.repository_links` in a checkout containing commit `c5238f1`. The replay indexes that revision's 65 Markdown documents under docs in memory. An independent expression selects literal relative Markdown paths to existing documents, ignoring fragments and self-links. Each unique source chunk and target path counts once. Of 822 chunks, 61 contained eligible links. The first page allowed 91 of 92 destination reads. A single additional page recovered the missing evaluation from the December 28 retrieval plan. The matching rule knows the correct destination in advance. It tests reachability and revision consistency, not passage quality or answer selection.
+
+## Keep the linked page and inspect displaced history
+
+```sh
+atrium context-plus "mail routing" --project . --history-chars 400 --lane words
+uv run --extra server pytest -n0 -q tests/test_context_plus.py tests/test_history_reservation.py tests/test_combined_history.py
+uv run --extra server python -m benchmarks.capabilities.combined_history .benchmarks/scoped-2026-12-30
+```
+
+This experiment runs local retrieval once. It bypasses the hosted and resident readers and can incur cold model startup. The `context` field uses the ordinary local ordering, limit and character budget. The separate `history_supplement` field allows at most one extra passage with its own required budget of 1–2,000 characters, excluding JSON metadata. Inspect the main response's warnings and freshness for both fields. An unavailable index returns exit 1 and a null supplement. An empty supplement does not mean history has no answer.
+
+The last two selected slots must be links from the same parent and the page must contain no history. Skip further siblings and inspect only the next direct candidate. It must be scored history with no retirement or supersession mark. Partial reranking can qualify an already scored candidate. An unscored tail cannot qualify. The ordinary context command and hosted service never request this operation.
+
+### Saved conversation labels
+
+The [scoped comparison](2026-12-30-scoped-candidates.md) retained the original and reservation orders. The aggregate replay checks that changed lists differ only by a final link replaced by history. It counts the union of the original page and that extra conversation. No private text or record IDs are emitted.
+
+| Scoring | Questions | Original hits | Extra reads | Additional hits | Combined hits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 24 pairs | 204 | 141 | 5 | 3 | 144 |
+| Up to 64 pairs | 204 | 152 | 4 | 1 | 153 |
+
+This is an estimate of conversation reach on previously studied candidates. The files cannot establish whether the new excerpt answers the question. Keeping all original IDs guarantees no removal by construction, while adding a passage can still distract the reader. These results do not meet the independent promotion gate.
+
+On the synthetic seven-link fixture in tests/test_context_plus.py, 100 alternating pairs after two warmup pairs retained identical main evidence. With a 400-character allowance, the supplement contained 84 text characters and serialized to 672 bytes with Python's default JSON encoder. Median in-process time went from 1.583 to 1.776 ms and p95 from 1.692 to 1.868 ms. The run used words and fixed scores. It excludes inference, transport and process startup.

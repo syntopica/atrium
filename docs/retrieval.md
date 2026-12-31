@@ -181,3 +181,5 @@ To reverse a correction, append the same fields with `withdraw` and a later effe
 Use [reviewed topics and direct links](evaluations/2026-12-31-local-reads.md) for explicit local preference, procedure and link reads. These commands do not change ordinary context retrieval.
 
 Use [local support review](evaluations/2026-12-31-temporal-replay.md#local-support-review) to inspect dated evidence and preview the downstream effects of a correction without applying it.
+
+The optional local [context-plus command](evaluations/2026-12-31-local-reads.md#keep-the-linked-page-and-inspect-displaced-history) keeps the original evidence and allows one separately budgeted conversation when sibling links occupy the last slots.

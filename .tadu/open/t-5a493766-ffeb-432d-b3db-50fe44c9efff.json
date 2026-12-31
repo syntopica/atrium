@@ -24,7 +24,8 @@
     "The reservation recovered one missing history item without losing a linked answer at four scored pairs. Broad deferral gained one and lost one. Across 15 matched lane and cutoff cells reservation had no observed losses, but the history sample uses Git excerpts. See docs/evaluations/2026-12-28-retrieval-validation.md.",
     "2026-12-30: replay on 204 real questions that neither policy was designed on, all passages scored: the reservation gained 1 answer and lost 0 with 4 changed lists, deferring sibling links gained 3 and lost 0 with 49 changed lists. With 24 passages scored, 3 to 0 and 5 to 0. Every answer is a conversation, so questions answered only by a linked note are still missing. See docs/evaluations/2026-12-30-scoped-candidates.md.",
     "A controlled linked-only question can falsify the no-loss requirement before any default change.",
-    "2026-12-30: tests/test_context_policy.py::TestContextPolicy::test_link_only_answer_by_sibling_position finds 7/7 by default, 6/7 with history reservation and 4/7 with sibling deferral. This is a counterexample, not an estimate of real-world prevalence."
+    "2026-12-30: tests/test_context_policy.py::TestContextPolicy::test_link_only_answer_by_sibling_position finds 7/7 by default, 6/7 with history reservation and 4/7 with sibling deferral. This is a counterexample, not an estimate of real-world prevalence.",
+    "A separate local context-plus read preserves all seven linked destinations in the fixture. The saved 204-question replay estimates one extra conversation hit at full scoring and three at 24 pairs. No independent excerpt or task judgments yet. Keep the default unchanged."
   ],
   "done_when": [
     "A ranking comparison on labeled questions that were not used to find this shows no lost answers and the hub case answered."

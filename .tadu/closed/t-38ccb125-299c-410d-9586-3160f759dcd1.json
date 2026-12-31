@@ -21,6 +21,7 @@
   "closed": "2026-12-31",
   "result": "Preserve unrelated decisions in episodes that mention a retired tool",
   "evidence": [
-    "19 regression tests passed including mixed redacted offsets, historic annotations, admission and unchanged ledger. Database and Python baselines clean."
+    "19 regression tests passed including mixed redacted offsets, historic annotations, admission and unchanged ledger. Database and Python baselines clean.",
+    "Live mixed evidence repeated the same anchor in an obsolete summary and a clean fact. The regression failed before matching repeated whole anchors and passed after the change."
   ]
 }

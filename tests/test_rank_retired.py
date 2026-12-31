@@ -37,7 +37,11 @@ def test_rank_retired(tmp_path, monkeypatch):
     rule = Retirement(("OldLedger",), "2026-09-01", "NewLedger", "brain/tools.md")
     monkeypatch.setattr("atrium.context.select_current_evidence.read_retirements", lambda _: [rule])
     lines = ["Send invoices via OldLedger", "Keep café receipts for audits", "Open OldLedger"]
-    texts = [lines[0], "\n".join(lines), "Send invoices via NewLedger"]
+    texts = [
+        lines[0],
+        "\n".join([lines[0] + " for cafe receipts", *lines[1:]]),
+        "Send invoices via NewLedger",
+    ]
     rows = [
         (
             Hit(str(i), text, 1.0, "words", "c", "a" * 32, "2026-08-01", "synthesis", "synthesis"),

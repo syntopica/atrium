@@ -183,3 +183,9 @@ Use [reviewed topics and direct links](evaluations/2026-12-31-local-reads.md) fo
 Use [local support review](evaluations/2026-12-31-temporal-replay.md#local-support-review) to inspect dated evidence and preview the downstream effects of a correction without applying it.
 
 The optional local [context-plus command](evaluations/2026-12-31-local-reads.md#keep-the-linked-page-and-inspect-displaced-history) keeps the original evidence and allows one separately budgeted conversation when sibling links occupy the last slots.
+
+## Keep retired tools searchable
+
+Set `ATRIUM_RANK_RETIRED_LEDGER` to the absolute resolved path of one instance's forget ledger on each ingest, sync and serving process. This treats automatic version 1 retirement exclusions as ranking hints and stops new automatic retirement exclusions. Manual exclusions, harness echoes, unknown event formats and privacy filters still apply. The ledger stays intact. Unset the variable to restore its original interpretation. Refresh the index and synchronize after either change.
+
+For a general context request, an older record mentioning a retired tool moves behind current evidence. When the best matching line is independent of every retired term, context can cite that line at its original rank using redacted text offsets. Asking for the tool by name keeps its history visible with retirement metadata. This uses existing records without generating summaries.

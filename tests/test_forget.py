@@ -248,3 +248,13 @@ def test_echo_rule_selects_a_lone_echo_episode_and_spares_a_real_one(tmp_path):
     append_ledger(ledger, events)
     assert echo_forget_plan(registry, archive, ledger, "2026-10-17")[0] == []
     assert len(restore_events("harness-echo", latest_events(ledger), "2026-10-17")) == 1
+
+
+def test_ranking_does_not_append_retirement_events(instance, monkeypatch, capsys):
+    state, index, _ = instance
+    ledger = state / "forget/ledger.jsonl"
+    monkeypatch.setenv("ATRIUM_RANK_RETIRED_LEDGER", str(ledger))
+    main(["--index", str(index), "forget", "--apply"])
+    report = json.loads(capsys.readouterr().out.splitlines()[0])
+    assert (report["policy"], report["new"]) == ("rank", 0)
+    assert not ledger.exists() or not ledger.read_bytes()

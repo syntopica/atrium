@@ -2,13 +2,13 @@
 
 from pathlib import Path
 
-from atrium.forget.latest_events import latest_events
+from atrium.forget.effective_decisions import effective_decisions
 
 
 def forgotten_ids(ledger: Path) -> frozenset[str]:
-    """Return every record whose latest ledger event is ``forget``."""
+    """Return every record with an effective exclusion."""
     return frozenset(
         record_id
-        for record_id, event in latest_events(ledger).items()
+        for record_id, event in effective_decisions(ledger).items()
         if event["event"] == "forget"
     )

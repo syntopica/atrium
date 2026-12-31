@@ -12,12 +12,13 @@ from atrium.context.reserve_scored_history import reserve_scored_history
 from atrium.retrieve.hit import Hit
 
 
-def select_evidence(
+def select_evidence(  # noqa: PLR0913 -- citation offsets are independent of selection budgets
     candidates: list[tuple[Hit, str, str | None]],
     response: dict[str, Any],
     connection: sqlite3.Connection | None = None,
     *,
     policy: ContextPolicy | None = None,
+    passages: dict[str, tuple[int, int]] | None = None,
     reservation_exclusions: set[str] | None = None,
 ) -> None:
     """Allocate a fair text share while respecting the total evidence count."""
@@ -54,7 +55,8 @@ def select_evidence(
         budget = remaining // (len(selected) - position)
         if via == "link" and link_chars is not None:
             budget = min(budget, link_chars)
-        item = render_evidence(hit, response["query"], budget, via, parent)
+        span = passages.get(hit.record_id) if passages else None
+        item = render_evidence(hit, response["query"], budget, via, parent, span=span)
         response["evidence"].append(item)
         remaining -= len(item["text"])
     response["text_chars"] = response["max_chars"] - remaining

@@ -9,12 +9,21 @@ from atrium.context.render_hit import render_hit
 from atrium.retrieve.hit import Hit
 
 
-def render_evidence(
-    hit: Hit, query: str, budget: int, via: str, parent: str | None
+def render_evidence(  # noqa: PLR0913 -- citation offsets are independent of selection budgets
+    hit: Hit,
+    query: str,
+    budget: int,
+    via: str,
+    parent: str | None,
+    *,
+    span: tuple[int, int] | None = None,
 ) -> dict[str, Any]:
     """Keep indexed provenance separate from present-day verification."""
     result = render_hit(hit)
-    text, start, end, focus = focused_excerpt(result["text"], query, budget)
+    left, right = span or (0, len(result["text"]))
+    text, start, end, focus = focused_excerpt(result["text"][left:right], query, budget)
+    start += left
+    end += left
     date_status = "unknown"
     if hit.authored_at:
         try:

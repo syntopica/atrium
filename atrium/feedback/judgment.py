@@ -9,7 +9,12 @@ from atrium.feedback.valid_revision import valid_revision
 
 
 def judgment(
-    request: dict[str, Any], rating: str, record_id: str | None, *, hosted: bool = False
+    request: dict[str, Any],
+    rating: str,
+    record_id: str | None,
+    *,
+    hosted: bool = False,
+    observation: bool = False,
 ) -> dict[str, Any]:
     """Project a validated observation without copying query or evidence text."""
     warnings = request.get("warnings")
@@ -28,6 +33,8 @@ def judgment(
         if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{64}", key) or key in ranks:
             raise ValueError("Invalid or ambiguous evidence")
         ranks[key] = rank
+    if observation and (hosted or rating != "cited"):
+        raise ValueError("Invalid citation")
     revision = None
     if rating == "missing":
         if (
@@ -37,7 +44,7 @@ def judgment(
         ):
             raise ValueError("A miss requires a complete search and no record")
     else:
-        if rating not in ("helpful", "irrelevant", "outdated"):
+        if not observation and rating not in ("helpful", "irrelevant", "outdated"):
             raise ValueError("Invalid feedback rating")
         if not isinstance(record_id, str) or record_id not in ranks:
             raise ValueError("Expected a returned record ID")
@@ -48,7 +55,7 @@ def judgment(
         "schema_version": 1,
         "ts": datetime.now(UTC).isoformat(),
         "request_id": request["request_id"],
-        "provenance": "agent",
+        "provenance": "observation" if observation else "agent",
         "rating": rating,
         "record_id": record_id,
         "source_sha256": revision,

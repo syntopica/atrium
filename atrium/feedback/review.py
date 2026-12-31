@@ -29,6 +29,7 @@ def review(argv: list[str] | None = None) -> int:
                 continue
             event = review_event(path)
             event["category"] = {
+                "cited": "citation",
                 "outdated": "staleness",
                 "preferred": "preference",
                 "missing": "discovery" if "found_record_id" in event else "miss",

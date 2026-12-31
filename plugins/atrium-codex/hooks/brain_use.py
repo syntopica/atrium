@@ -26,7 +26,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+from citation_candidates import citation_candidates
 from instance_data import instance_data
+from send_citations import send_citations
 
 _NOTE_PATH = re.compile(r"\bbrain/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\.md\b")
 _EVIDENCE_NOTE = re.compile(
@@ -144,11 +146,19 @@ def main() -> int:
     event = payload.get("hook_event_name")
     path = _tally_path(payload)
     access = _access(payload) if event == "PostToolUse" else None
+    observe = (
+        os.environ.get("ATRIUM_OBSERVE_CITATIONS") == "1"
+        and os.environ.get("ATRIUM_FEEDBACK_DIR")
+        and payload.get("turn_id")
+        and payload.get("session_id")
+    )
     if access:
         with _locked(path):
             tally = _load(path)
             tally["lookups"] += access[0]
             tally["read"] = list(dict.fromkeys([*tally["read"], *access[1]]))
+            if observe:
+                citation_candidates(payload, tally.setdefault("candidates", {}))
             _save(path, tally)
     elif event == "Stop":
         with _locked(path):
@@ -158,6 +168,8 @@ def main() -> int:
         notice = _notice(tally, _note_paths(payload.get("last_assistant_message") or ""))
         if notice:
             json.dump({"systemMessage": notice}, sys.stdout)
+        if observe and tally.get("candidates"):
+            send_citations(tally["candidates"], payload.get("last_assistant_message") or "")
     return 0
 
 

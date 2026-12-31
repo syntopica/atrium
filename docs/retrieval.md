@@ -64,6 +64,20 @@ Call `atrium_feedback` with the `request_id` from `atrium_context`, a returned `
 
 The first rating per request and target returns `recorded`. An identical retry returns `duplicate`. Conflicts leave the original intact. Each private JSON file contains a schema version, UTC timestamp, request ID, agent provenance, rating, record ID, source revision and rank. The last three fields are null for a miss. Questions remain in the separate query logs for as long as those logs are retained. The operator retains or deletes feedback files independently. They have no automatic expiry. Feedback never changes ranking or edits evidence. An outdated rating records a suspicion for review.
 
+### Observe citations in Codex
+
+To opt in, set both `ATRIUM_FEEDBACK_DIR` and `ATRIUM_OBSERVE_CITATIONS=1` for the packaged hooks. Install this version of Atrium with `atrium-cited` on the hook's PATH and use the same local state as the MCP server. Use a private feedback directory and keep its `citations` subdirectory private. Neither directory may be a symlink.
+
+The turn tally matches standalone `brain/…md` references in the final answer against structured local `atrium_context` results marked as curated notes. A path associated with multiple requests or records is skipped. Shell output, text-only results, hosted responses and transcripts cannot supply targets. The existing usage notice counts more broadly and remains available if recording fails.
+
+At Stop, the hook sends up to 50 request and record ID pairs on stdin. The recorder checks local query logs for the returned record, rank and revision. The logs omit note paths, so the hook alone matches the citation. A missing recorder, expired log entry or two-second recorder timeout can leave observations incomplete. No question, answer, note path or excerpt is sent as feedback.
+
+A `cited` observation records usage only. It can coexist with any explicit rating, including `irrelevant`. Review observations separately under category `citation` with the following command.
+
+```sh
+uv run --extra server python -m atrium.feedback.review "$ATRIUM_FEEDBACK_DIR/citations"
+```
+
 ## Hosted feedback
 
 Set `ATRIUM_FEEDBACK_DIR` to an absolute, owner-only directory outside the server data, archive and wiki before starting the server. Issue a separate key per caller with `--allow read --allow feedback`. Only these callers receive a random `request_id` from `context`. Each app keeps at most 1,024 receipts in memory. A receipt expires after 30 minutes and works only with the issuing key on that app. Eviction or restart invalidates it sooner. Neither the receipt nor the event stores the question or excerpts.

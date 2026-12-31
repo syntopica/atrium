@@ -29,13 +29,14 @@ def review_event(path: Path) -> dict[str, Any]:
     }
     hosted = event.get("served_by") == "hosted"
     fields.update({"served_by"} if hosted else set())
+    observed = not hosted and event["rating"] == "cited"
     timestamp = datetime.fromisoformat(event["ts"])
     record = event["record_id"]
     request = event["request_id"]
     if (
         type(event["schema_version"]) is not int
         or event["schema_version"] != 1
-        or event["provenance"] != "agent"
+        or event["provenance"] != ("observation" if observed else "agent")
         or not re.fullmatch("[0-9a-f]{32}", request)
         or timestamp.tzinfo != UTC
         or path.name != f"{request}-{record or 'missing'}.json"
@@ -72,7 +73,7 @@ def review_event(path: Path) -> dict[str, Any]:
             or event["over_rank"] == event["rank"]
         ):
             raise ValueError
-    elif rating not in ("helpful", "irrelevant", "outdated"):
+    elif not observed and rating not in ("helpful", "irrelevant", "outdated"):
         raise ValueError
     if fields != set(event):
         raise ValueError

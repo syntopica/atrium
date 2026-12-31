@@ -13,6 +13,7 @@ dependencies = [
 
 [project.scripts]
 atrium = "atrium.cli:main"
+atrium-cited = "atrium.feedback.cited:cited"
 atrium-mcp = "atrium.adapters.mcp_server:main"
 
 [project.optional-dependencies]
@@ -48,7 +49,7 @@ pythonpath = ["."]
 # These offline experiments have their own pinned requirements and explicit checks.
 extend_exclude = ["benchmarks"]
 # The cached Codex package runs these sibling modules as standalone hooks.
-known_first_party = ["atrium", "brain_use", "file_history", "hooks", "instance_data", "retired_line", "touched_paths"]
+known_first_party = ["atrium", "brain_use", "citation_candidates", "citation_references", "send_citations", "file_history", "hooks", "instance_data", "retired_line", "touched_paths"]
 
 [tool.coverage.run]
 branch = true

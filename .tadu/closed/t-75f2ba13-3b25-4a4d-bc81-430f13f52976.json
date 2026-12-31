@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-75f2ba13-3b25-4a4d-bc81-430f13f52976",
   "title": "Evaluate causal rationale chains and surrogate queries on multi-step questions",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "feature",
   "priority": "low",
-  "kind": "later",
+  "kind": "task",
   "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Compare cited rationale with lexical causal hints and rewritten queries. Include false premises and Spanish negatives. See docs/studies/2026-12-31-memory-capabilities.md."
   ],
   "done_when": [
     "Report complete evidence, unsupported chains, latency and added reads."
+  ],
+  "closed": "2026-12-31",
+  "result": "Evaluate causal rationale chains and surrogate queries on multi-step questions",
+  "evidence": [
+    "Two bilingual positives and two false premises. Reviewed links completed both positives without answering either negative. See docs/evaluations/2026-12-31-capability-trials.md. Verified with uv run --extra server pytest -n0 -q tests/test_capability_controls.py tests/test_capability_replay.py."
   ]
 }

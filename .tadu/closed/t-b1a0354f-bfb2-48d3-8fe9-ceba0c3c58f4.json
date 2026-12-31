@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-b1a0354f-bfb2-48d3-8fe9-ceba0c3c58f4",
   "title": "Evaluate scope and expiry of reviewed preferences across projects",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "feature",
   "priority": "low",
-  "kind": "later",
+  "kind": "task",
   "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Compare episodic evidence with a separately scoped profile including project exceptions. See docs/studies/2026-12-31-memory-capabilities.md."
   ],
   "done_when": [
     "Reject cross-project leakage and expired preferences on bilingual controls."
+  ],
+  "closed": "2026-12-31",
+  "result": "Evaluate scope and expiry of reviewed preferences across projects",
+  "evidence": [
+    "Six bilingual controls, zero scoped errors versus four last-episode errors. See docs/evaluations/2026-12-31-capability-trials.md. Verified with uv run --extra server pytest -n0 -q tests/test_capability_controls.py tests/test_capability_replay.py."
   ]
 }

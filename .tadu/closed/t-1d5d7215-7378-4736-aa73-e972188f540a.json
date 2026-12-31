@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-1d5d7215-7378-4736-aa73-e972188f540a",
+  "title": "Compare pull-based recall with automatic context over full sessions",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Compare hint plus expansion, small menus, per-document rerank diagnostics and budgeted index text using the same linked answers. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Report useful evidence per total token, failed reads, latency and interrupted searches."
+  ],
+  "closed": "2026-12-31",
+  "result": "Compare pull-based recall with automatic context over full sessions",
+  "evidence": [
+    "28 frozen questions plus seven linked-only turns. Full menu cost 13697 tokens with no new required hits on frozen questions but found all seven optimistic linked-only destinations. See docs/evaluations/2026-12-31-capability-trials.md. Verified with uv run --extra server pytest -n0 -q tests/test_capability_controls.py tests/test_capability_replay.py."
+  ]
+}

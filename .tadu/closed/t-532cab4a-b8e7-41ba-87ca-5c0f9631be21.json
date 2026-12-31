@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-532cab4a-b8e7-41ba-87ca-5c0f9631be21",
+  "title": "Compare event synthesis and buffered observations on long tasks",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Measure event extraction, closed-task compaction and observation lag against current summaries, retaining canonical source references. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Report lost rationale, temporal coverage and reviewer cost."
+  ],
+  "closed": "2026-12-31",
+  "result": "Compare event synthesis and buffered observations on long tasks",
+  "evidence": [
+    "Synthetic 24-turn renderer replay compared lag, review items and lost reasons. Current-lane faithfulness remains separate pending readable sources and independent review. See docs/evaluations/2026-12-31-capability-trials.md. Verified with uv run --extra server pytest -n0 -q tests/test_capability_controls.py tests/test_capability_replay.py."
+  ]
+}

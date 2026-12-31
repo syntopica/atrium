@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-6c9101a9-ab9a-48f2-9598-83bbfb14d33c",
   "title": "Test reviewed mistake retrieval and feedback weighting offline",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "feature",
   "priority": "low",
-  "kind": "later",
+  "kind": "task",
   "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Compare topic grouping, repair evidence and retrieval of similar reviewed mistakes. Keep raw judgments out of embeddings and require prospective gates before weighting. See docs/studies/2026-12-31-memory-capabilities.md."
   ],
   "done_when": [
     "Report regressions on minority corrections, false matches and reviewer minutes."
+  ],
+  "closed": "2026-12-31",
+  "result": "Test reviewed mistake retrieval and feedback weighting offline",
+  "evidence": [
+    "Nine constructed decisions verified in about 0.12 minutes of agent self-review. Two false majority matches versus zero with exact project scope. See docs/evaluations/2026-12-31-capability-trials.md. Verified with uv run --extra server pytest -n0 -q tests/test_capability_controls.py tests/test_capability_replay.py."
   ]
 }

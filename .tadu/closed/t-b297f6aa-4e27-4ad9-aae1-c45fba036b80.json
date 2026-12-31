@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-b297f6aa-4e27-4ad9-aae1-c45fba036b80",
+  "title": "Measure bounded refill and entity alias boosts on independent sources",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Test group caps, one refill, alias ambiguity and intent routing separately against exact and dense controls. See docs/studies/2026-12-31-memory-capabilities.md."
+  ],
+  "done_when": [
+    "Report complete sets, lost minority evidence and deadline misses per arm."
+  ],
+  "closed": "2026-12-31",
+  "result": "Measure bounded refill and entity alias boosts on independent sources",
+  "evidence": [
+    "Frozen local replay, 23/23 complete fused versus 22/23 routed. No three-second overruns. Separate same-source and ambiguous alias controls passed. See docs/evaluations/2026-12-31-capability-trials.md. Verified with uv run --extra server pytest -n0 -q tests/test_capability_controls.py tests/test_capability_replay.py."
+  ]
+}

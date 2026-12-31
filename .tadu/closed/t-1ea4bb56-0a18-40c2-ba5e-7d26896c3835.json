@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-1ea4bb56-0a18-40c2-ba5e-7d26896c3835",
   "title": "Distinguish effective dates from knowledge dates in retrieval fixtures",
-  "state": "pending",
+  "state": "done",
   "category": "retrieval",
   "type": "feature",
   "priority": "low",
-  "kind": "later",
+  "kind": "task",
   "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Offline temporal review cannot reconstruct past evidence. Start with a retroactive correction. See docs/studies/2026-12-31-memory-capabilities.md."
   ],
   "done_when": [
     "Test linked and synthesized evidence for future leakage, unknown revisions and withdrawals."
+  ],
+  "closed": "2026-12-31",
+  "result": "Distinguish effective dates from knowledge dates in retrieval fixtures",
+  "evidence": [
+    "uv run --extra server pytest -n0 -q tests/test_temporal_replay.py passed. The May fixture excluded later links and synthesis, admitted retroactive evidence in June and restored original support at withdrawal."
   ]
 }

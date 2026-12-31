@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-ae4be9bd-657a-4338-a016-11770efdab49",
+  "title": "Summarize private feedback by request and revision without exposing evidence",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Measure repeated ratings, conflicting relevance and stale top hits separately from task outcomes."
+  ],
+  "done_when": [
+    "Validate events and report counts only, including exact revision conflicts and first-ranked stale flags."
+  ],
+  "closed": "2026-12-31",
+  "result": "Summarize private feedback by request and revision without exposing evidence",
+  "evidence": [
+    "uv run --extra server pytest -n0 -q tests/test_feedback_activity.py passed. Ran the aggregate read-only on the private host with its deployed review reader. No identifiers in the report."
+  ]
+}

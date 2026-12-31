@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-949a36e5-95bf-4ad9-80c5-0010a03fcea1",
+  "title": "Review stale feedback against the exact served revision",
+  "state": "blocked",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "blocker": "Need the disputed span and authoritative replacement for operator review.",
+  "notes": [
+    "An outdated judgment can flag the first result. Inspect the matching revision in the private review queue and verify original support before considering any replacement. Do not treat feedback as a correction.",
+    "The validated hosted event identifies a revision but provides no disputed span, query or replacement. No second judgment on that revision or default operator ledger was available."
+  ],
+  "done_when": [
+    "Record a verified disposition or the missing evidence needed to decide, without copying private data."
+  ]
+}

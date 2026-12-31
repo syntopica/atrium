@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-bddcb8f8-f466-48cd-b441-2f19ca612111",
+  "title": "Measure and close the session summary gap for Codex when batch synthesis is off",
+  "state": "pending",
+  "category": "integrations",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "notes": [
+    "The packaged Codex Stop hook only reports usage. Both Macs have stop-record-episode for Claude Code only. Scribe archives messages for word search, but docs/retrieval.md excludes raw turns from dense search. With automatic batch synthesis disabled, start with a synthetic end-of-turn fixture and check whether the active agent can record a decision without an extra model invocation."
+  ],
+  "done_when": [
+    "A synthetic Codex session yields one searchable decision with correct source attribution, retries do not duplicate it, and no background model provider is invoked."
+  ]
+}

@@ -139,3 +139,25 @@ The report exposes identifiers and positions only. Each screened phrase has a di
 A paraphrase can have a traceable synthesis with no verbatim support. Missing, changed and legacy sources have separate statuses. For `rescreen_required`, regenerate the derived candidate ledger with `atrium curate-screen` on the source instance. Exit zero means inspection completed, including reports of missing evidence.
 
 The optional timestamp compares the observation and the latest explicit correction retained by this index. At the correction instant the earlier record is superseded. Before that instant an older correction may already have existed. Unknown dates remain unknown. The report describes today's evidence relative to the supplied instant. It neither reconstructs deleted history nor infers real-world validity from a sighting. It never writes a wiki page.
+
+## Review private feedback offline
+
+```sh
+uv run --extra server python -m atrium.feedback.review "$ATRIUM_FEEDBACK_DIR"
+uv run --extra server python -m atrium.feedback.review "$ATRIUM_FEEDBACK_DIR" --decisions "$ATRIUM_FEEDBACK_DIR/reviews.jsonl" --as-of 2026-02-01
+```
+
+Keep stdout private. Each local or hosted event produces one JSON line with its structured fields, a category and a list of active corrections. Helpful and irrelevant votes concern relevance. A preferred pair is a preference. A missing result is a miss or an unverified discovery if a reference was supplied. Outdated votes flag possible staleness. Repeated votes stay separate and never establish a correction. The command reads the original request-target JSON filenames and ignores non-JSON files. Discard partial output on a nonzero exit.
+
+An operator checks the original passage and replacement against their exact revisions, then appends one object per line to a private JSONL file. Use only these fields.
+
+| Field | Value |
+| --- | --- |
+| `request_id`, `record_id`, `source_sha256` | Copy from the outdated event. |
+| `start`, `end` | Zero-based character offsets in the original revision, end exclusive. |
+| `replacement_record_id`, `replacement_source_sha256` | Verified replacement record and revision. Record IDs have 64 lowercase hex digits. Revisions have 32 or 64. |
+| `verified_by` | `operator` |
+| `action` | `replace` or `withdraw` |
+| `effective_date` | First applicable UTC calendar day, YYYY-MM-DD. |
+
+To reverse a correction, append the same fields with `withdraw` and a later effective date. Withdraw before replacing the same passage again. Dates must increase for each passage on each event. The optional `--as-of` date selects which corrections apply, defaulting to today in UTC. All observations remain visible, even for an earlier date. The tool checks references against the feedback directory only. It never fetches passage text, edits the input, changes ranking or supersedes a record.

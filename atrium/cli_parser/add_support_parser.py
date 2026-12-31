@@ -1,0 +1,14 @@
+"""Register the local support command."""
+
+from pathlib import Path
+
+from atrium.cli_parser.sub_parsers import SubParsers
+
+
+def add_support_parser(subcommands: SubParsers) -> None:
+    """Require explicit selectors for support."""
+    support = subcommands.add_parser(
+        "support",
+        help="Check dated passage support and correction impact from reviewed JSON on stdin",
+    )
+    support.add_argument("--project", type=Path, required=True)

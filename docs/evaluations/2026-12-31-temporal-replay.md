@@ -35,3 +35,40 @@ uv run --extra server python -m benchmarks.feedback.activity "$ATRIUM_FEEDBACK_D
 ```
 
 The denominator is requests with explicit judgments. It excludes silent requests and citation observations. A preference counts the primary target once. Mixed relevance requires both helpful and irrelevant judgments on the same record and revision. An outdated first result is a review candidate. None of these counts establishes task success, recall, or permission to replace a passage. Keep the aggregate private and use [independent paired tasks](2026-12-31-memory-experiments.md) to evaluate task effects.
+
+## Local support review
+
+The CLI now shares the replay's proof evaluator. Run it explicitly against an admitted local index with a private JSON inventory on stdin.
+
+```sh
+atrium support --project . < inventory.json
+uv run --extra server pytest -n0 -q tests/test_support_command.py tests/test_temporal_replay.py
+```
+
+This example uses a synthetic citation. Replace it with an indexed record ID, exact source revision and half-open offsets in the full redacted text. Supply the actual time this revision was observed, independently of when the claim took effect.
+
+```json
+{
+  "effective_at": "2026-05-01T00:00:00Z",
+  "known_at": "2026-06-01T00:00:00Z",
+  "entries": {
+    "original": {
+      "passage": {"record_id": "example", "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "start": 0, "end": 8},
+      "observed": "2026-05-01T00:00:00Z",
+      "effective": "2026-05-01T00:00:00Z",
+      "expires": null,
+      "withdrawn": null,
+      "reviewed": true,
+      "alternatives": []
+    }
+  },
+  "corrections": [],
+  "proposal": {"target": "original", "effective": "2026-05-01T00:00:00Z", "recorded": "2026-06-01T00:00:00Z", "withdrawn": null}
+}
+```
+
+Use short lowercase labels beginning with a letter, followed by letters, digits or underscores, at most 48 characters total. The input limit is 262,144 characters, 256 unique passages and 256 existing corrections. Each correction uses the proposal shape. Set proposal to null for a snapshot alone. Reviewers supply the dates, dependency graph and decisions. Feedback never creates a correction.
+
+For each derived entry, `[["original", "check"], ["backup"]]` means both original and check are required unless backup independently supports it. Each label must have an entry. Use null for an unknown observation or effective start. Unknown or future observations are omitted. Missing revisions, inadmissible roles, an impossible authorship date, out-of-project history, invalid spans, unsupported provenance for a synthesis and ungrounded cycles cannot establish support. Curated notes are shared. History requires the exact project workspace. This tool cannot recover missing historical revisions or independently verify the supplied dates.
+
+The output includes the baseline states and an impact map of downstream labels to pairs of before and after states. The target itself is excluded from impact. With only the example entry the impact map is empty. No evidence text is returned. The tool writes no corrections and does not change retrieval.

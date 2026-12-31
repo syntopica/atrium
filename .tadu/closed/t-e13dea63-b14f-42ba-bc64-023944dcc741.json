@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-e13dea63-b14f-42ba-bc64-023944dcc741",
+  "title": "Measure on-demand link resolution against repository Markdown paths",
+  "state": "done",
+  "category": "measurement",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Measure on-demand link resolution against repository Markdown paths",
+  "evidence": [
+    "python -m benchmarks.capabilities.repository_links measures 92 literal destinations in 65 pinned Markdown documents. The first page reaches 91."
+  ]
+}

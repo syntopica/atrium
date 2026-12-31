@@ -1,0 +1,151 @@
+"""Read-only historical support through the real CLI."""
+
+import io
+import json
+import sys
+
+import pytest
+from context_corpus import corpus as corpus  # noqa: PLC0414
+
+from atrium.cli import main
+
+
+class TestSupportCommand:
+    september = "2026-09-01T00:00:00Z"
+    october = "2026-10-01T00:00:00Z"
+    november = "2026-11-01T00:00:00Z"
+
+    def _entry(self, start, *groups, record="history"):
+        return {
+            "passage": {
+                "record_id": record,
+                "revision": "a" * 64,
+                "start": start,
+                "end": start + 1,
+            },
+            "observed": self.september,
+            "effective": self.september,
+            "expires": None,
+            "withdrawn": None,
+            "alternatives": groups,
+            "reviewed": True,
+        }
+
+    def _case(self):
+        return {
+            "effective_at": self.september,
+            "known_at": self.october,
+            "entries": {
+                "root": self._entry(0),
+                "child": self._entry(1, ["root"]),
+                "sibling": self._entry(2),
+                "dual": self._entry(3, ["root"], ["sibling"]),
+                "joint": self._entry(4, ["child", "sibling"]),
+                "later": dict(self._entry(5, ["root"]), observed=self.november),
+                "loop": self._entry(6, ["loop"]),
+            },
+            "corrections": [],
+            "proposal": {
+                "target": "root",
+                "effective": self.september,
+                "recorded": self.october,
+                "withdrawn": self.november,
+            },
+        }
+
+    @pytest.fixture
+    def run(self, corpus, capsys, monkeypatch):
+        _, project, _, index = corpus
+
+        def invoke(case, code=0):
+            monkeypatch.setattr(
+                sys, "stdin", io.StringIO(case if isinstance(case, str) else json.dumps(case))
+            )
+            assert main(["--index", str(index), "support", "--project", str(project)]) == code
+            result = capsys.readouterr()
+            assert not result.err
+            assert "history" not in result.out and "Server-a" not in result.out
+            return json.loads(result.out)
+
+        return invoke
+
+    def test_preview_and_reversal(self, run):
+        case = self._case()
+        report = run(case)
+        assert report["impact"] == {
+            "child": ["supported", "unsupported"],
+            "joint": ["supported", "unsupported"],
+            "dual": ["supported", "supported"],
+        }
+        assert report["states"]["loop"] == "unknown"
+        assert "later" not in report["states"]
+        case["corrections"] = [case["proposal"]]
+        case["proposal"] = None
+        assert run(case)["states"]["joint"] == "unsupported"
+        for known in (self.september, self.november):
+            case["known_at"] = known
+            assert run(case)["states"]["joint"] == "supported"
+        assert run(self._case()) == report
+
+    @pytest.mark.parametrize("record", ["other", "injection", "absent"])
+    def test_no_cross_scope_support(self, run, record):
+        case = self._case()
+        case["entries"]["root"] = self._entry(0, record=record)
+        states = run(case)["states"]
+        assert states["root"] == states["child"] == states["joint"] == "unknown"
+        assert states["dual"] == "supported"
+
+    def test_missing_revision_and_impossible_observation(self, run):
+        case = self._case()
+        root = case["entries"]["root"]
+        root["observed"] = "2025-01-01T00:00:00Z"
+        assert run(case)["states"]["root"] == "unknown"
+        root["observed"] = self.september
+        root["passage"]["revision"] = "b" * 64
+        assert run(case)["states"]["root"] == "unknown"
+        root["observed"] = None
+        assert "root" not in run(case)["states"]
+
+    def test_malformed_proofs(self, run):
+        case = self._case()
+        for row in (
+            dict(self._entry(0), reviewed=False),
+            self._entry(0, []),
+            self._entry(0, ["absent"]),
+            self._entry(1),
+        ):
+            case["entries"]["root"] = row
+            assert run(case, 1) == {"error": "local_evidence_unavailable"}
+        for raw in ('{"a":1,"a":2}', " " * 262145, dict(self._case(), known_at="2026-01-01")):
+            assert run(raw, 1) == {"error": "local_evidence_unavailable"}
+
+    def test_synthesis_needs_a_grounded_proof(self, run, corpus):
+        from atrium.record import Record
+        from atrium.store.write_conversation import write_conversation
+
+        db, project, _, _ = corpus
+        with db:
+            write_conversation(
+                db,
+                "derived",
+                [
+                    Record(
+                        "derived",
+                        "derived",
+                        "derived",
+                        "a" * 64,
+                        "fixture",
+                        "synthesis",
+                        "Summary",
+                        self.september,
+                        str(project),
+                        None,
+                        0,
+                    )
+                ],
+            )
+        case = self._case()
+        case["entries"]["summary"] = self._entry(0, record="derived")
+        assert run(case)["states"]["summary"] == "unknown"
+        case["entries"]["summary"]["alternatives"] = [["root"]]
+        assert run(case)["impact"]["summary"] == ["supported", "unsupported"]

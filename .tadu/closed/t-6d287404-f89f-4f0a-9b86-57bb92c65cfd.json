@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-6d287404-f89f-4f0a-9b86-57bb92c65cfd",
+  "title": "Include reviewed stop conditions in local procedure proposals",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Include reviewed stop conditions in local procedure proposals",
+  "evidence": [
+    "tests/test_local_reads.py verifies optional stop citations, rejects repeated or foreign references and preserves earlier reviews."
+  ]
+}

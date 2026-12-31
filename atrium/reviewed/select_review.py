@@ -16,7 +16,7 @@ def select_review(
     for row in rows:
         if (
             not isinstance(row, dict)
-            or set(row) != fields
+            or (set(row) != fields and (kind != "procedure" or set(row) != fields | {"stop"}))
             or not isinstance(row["project"], str)
             or not row["project"].strip()
         ):

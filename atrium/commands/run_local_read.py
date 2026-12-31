@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import sys
 from argparse import Namespace
 from contextlib import closing
 
@@ -12,14 +13,19 @@ from atrium.store.erasure_unfinished_error import ErasureUnfinishedError
 from atrium.store.incompatible_index_error import IncompatibleIndexError
 from atrium.store.open_admitted_store import open_admitted_store
 from atrium.store.read_snapshot import read_snapshot
+from atrium.temporal.read_inventory import read_inventory
+from atrium.temporal.support_report import support_report
 
 
 def run_local_read(args: Namespace) -> int:
     """Keep admission and lookup errors free of private input."""
     try:
+        inventory = read_inventory(sys.stdin) if args.command == "support" else None
         with closing(open_admitted_store(args.index)) as db, read_snapshot(db):
-            if args.command == "follow":
-                result = follow_link(db, args.parent, args.revision, args.target)
+            if inventory is not None:
+                result = support_report(db, require_workspace(args.project) or "", inventory)
+            elif args.command == "follow":
+                result = follow_link(db, args.parent, args.revision, args.target, page=args.page)
             else:
                 project = require_workspace(args.project)
                 result = {

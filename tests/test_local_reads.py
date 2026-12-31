@@ -110,6 +110,12 @@ class TestLocalReads:
             check=dict(span, start=14, end=21),
         )
         assert read([trial], "procedure")["review"]["evidence"]["failure"]["text"] == "mail"
+        stopped = dict(trial, stop=dict(span, start=22, end=26))
+        assert read([stopped], "procedure")["review"]["evidence"]["stop"]["text"] == "uses"
+        assert read([dict(trial, stop=span)], "procedure", code=1).get("error")
+        assert read([dict(trial, stop=dict(span, record_id="other"))], "procedure", code=1).get(
+            "error"
+        )
         assert read([dict(trial, failure=span)], "procedure")["review"] is None
         assert read([dict(trial, project="*")], "procedure")["review"] is None
         assert read(
@@ -194,3 +200,23 @@ class TestLocalReads:
         assert resolve(dict(local, withdrawn="2021-01-01T00:00:00Z"))["review"]["scope"] == "global"
         local["choice"]["revision"] = "c" * 64
         assert resolve(local, code=1).get("error")
+
+    def test_paged_menu(self, corpus, capsys):
+        db, _, _, index = corpus
+        root = self._note(db, "paged.md", "[[long]] [[short]]")
+        self._note(db, "long.md", "\n".join(f"# Part {i}\n\nbody" for i in range(50)))
+        child = self._note(db, "short.md", "last destination")
+        args = ("follow", root.record_id, root.source_sha256)
+        first = self._run(index, capsys, *args)
+        assert len(first["links"]) == 50 and first["next_page"] == 2
+        second = self._run(index, capsys, *args, "--page", "2")
+        assert [x["path"] for x in second["links"]] == ["short.md"]
+        assert "next_page" not in second
+        target = ("--target", child.record_id, child.source_sha256)
+        assert self._run(index, capsys, *args, *target, code=1).get("error")
+        assert (
+            self._run(index, capsys, *args, "--page", "2", *target)["evidence"][0]["text"]
+            == "last destination"
+        )
+        self._note(db, "short.md", "modified")
+        assert self._run(index, capsys, *args, "--page", "2", *target, code=1).get("error")

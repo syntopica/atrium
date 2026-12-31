@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-0e45bbb9-94b4-4d4b-9384-95fc637c57fc",
+  "title": "Integrate local historical passage support with separate observation and effective dates",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Integrate local historical passage support with separate observation and effective dates",
+  "evidence": [
+    "tests/test_support_command.py and tests/test_temporal_replay.py verify effective and knowledge boundaries, revision admission, unknown support and withdrawal."
+  ]
+}

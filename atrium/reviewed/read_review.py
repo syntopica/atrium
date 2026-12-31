@@ -32,9 +32,13 @@ def read_review(
     if item is None:
         return None
     fields = ("choice",) if kind == "preference" else ("success", "failure", "check")
+    if "stop" in item:
+        fields = (*fields, "stop")
     spans = {key: cited_span(db, item[key], item["project"], kind) for key in fields}
     if kind == "procedure" and spans["success"]["text"].strip() == spans["failure"]["text"].strip():
         return None
+    if "stop" in spans and any(spans["stop"] == spans[k] for k in ("success", "failure", "check")):
+        raise ValueError
     return {
         "review_id": record[0],
         "review_revision": record[3],

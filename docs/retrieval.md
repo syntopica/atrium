@@ -179,3 +179,5 @@ To reverse a correction, append the same fields with `withdraw` and a later effe
 ## Experimental local reads
 
 Use [reviewed topics and direct links](evaluations/2026-12-31-local-reads.md) for explicit local preference, procedure and link reads. These commands do not change ordinary context retrieval.
+
+Use [local support review](evaluations/2026-12-31-temporal-replay.md#local-support-review) to inspect dated evidence and preview the downstream effects of a correction without applying it.

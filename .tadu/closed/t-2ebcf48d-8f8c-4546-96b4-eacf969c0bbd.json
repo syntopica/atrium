@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-2ebcf48d-8f8c-4546-96b4-eacf969c0bbd",
+  "title": "Reach truncated direct link destinations with bounded menu pagination",
+  "state": "done",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Frozen repository Markdown replay read 91 of 92 direct destinations with one truncated menu. Preserve first-page ordering and require exact revision checks on later pages."
+  ],
+  "closed": "2026-12-31",
+  "result": "Reach truncated direct link destinations with bounded menu pagination",
+  "evidence": [
+    "Repository replay reaches 92 of 92 targets with one extra page. tests/test_local_reads.py verifies page membership and stale revision rejection."
+  ]
+}

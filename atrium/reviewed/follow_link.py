@@ -10,17 +10,20 @@ from atrium.reviewed.pinned_record import pinned_record
 
 
 def follow_link(
-    db: sqlite3.Connection, parent: str, revision: str, target: list[str] | None
+    db: sqlite3.Connection, parent: str, revision: str, target: list[str] | None, *, page: int = 1
 ) -> dict[str, Any]:
     """Rebuild the menu on every read so a stale edge cannot grant access."""
     root, _ = pinned_record(db, parent, revision)
-    if root.role != "note":
+    last_page = 10
+    if root.role != "note" or type(page) is not int or not 1 <= page <= last_page:
         raise ValueError
     warnings: set[str] = set()
     maximum = 50
-    links = root_links(db, root, maximum + 1, {parent}, warnings)
+    offset = (page - 1) * maximum
+    end = offset + maximum
+    links = root_links(db, root, end + 1, {parent}, warnings)
     menu = []
-    for index, (hit, _) in enumerate(islice(links, maximum + 1)):
+    for index, (hit, _) in enumerate(islice(links, offset, end + 1)):
         if index == maximum:
             warnings.add("menu_truncated")
             break
@@ -34,4 +37,7 @@ def follow_link(
         )
     if target is not None:
         raise ValueError
-    return {"links": menu, "warnings": sorted(warnings)}
+    result: dict[str, Any] = {"links": menu, "warnings": sorted(warnings)}
+    if "menu_truncated" in warnings and page < last_page:
+        result["next_page"] = page + 1
+    return result

@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-3e7d2d87-9616-49d0-bc67-f5ea7689b9f5",
+  "title": "Preview reviewed correction impact against pinned index revisions",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-31",
+  "started": "2026-12-31",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2026-12-31",
+  "result": "Preview reviewed correction impact against pinned index revisions",
+  "evidence": [
+    "tests/test_support_command.py verifies dependent losses, independent support, cycles, grounded synthesis and reversal without writes."
+  ]
+}

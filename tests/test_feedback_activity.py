@@ -40,6 +40,9 @@ class TestActivity:
             "primary_revisions": 4,
             "mixed_relevance": 1,
             "outdated_at_one": 1,
+            "outdated_revisions": 1,
+            "repeated_outdated_revisions": 0,
+            "outdated_and_helpful_revisions": 0,
             "ratings_at_one": {"helpful": 1, "irrelevant": 2, "outdated": 1},
             "requests_with_helpful_and_irrelevant": 1,
             "citations": 1,
@@ -50,3 +53,15 @@ class TestActivity:
         self._event(tmp_path, "2", "untrusted")
         with pytest.raises(ValueError):
             activity(tmp_path)
+
+    def test_outdated_reports_separate_revisions_and_repeated_flags(self, tmp_path):
+        self._event(tmp_path, "1", "outdated")
+        self._event(tmp_path, "2", "outdated", rank=2)
+        self._event(tmp_path, "3", "helpful")
+        self._event(tmp_path, "4", "outdated", revision="d")
+        self._event(tmp_path, "5", "helpful", record="c", revision="d")
+        self._event(tmp_path, "6", "cited", revision="d")
+        report = activity(tmp_path)
+        assert report["outdated_revisions"] == 2
+        assert report["repeated_outdated_revisions"] == 1
+        assert report["outdated_and_helpful_revisions"] == 1

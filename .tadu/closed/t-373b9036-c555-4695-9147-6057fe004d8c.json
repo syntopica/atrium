@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-373b9036-c555-4695-9147-6057fe004d8c",
+  "title": "Provide a disposable schema check for SQL plans without a local index",
+  "state": "done",
+  "category": "test-reliability",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "BDB406 is repeatedly skipped on checkouts with no index. Validate queries on the current empty schema in a temporary project and report the limits."
+  ],
+  "closed": "2027-01-01",
+  "result": "Provide a disposable schema check for SQL plans without a local index",
+  "evidence": [
+    "uv run --extra server python -m benchmarks.schema_gate passed without a missing database warning. tests/test_schema_gate.py verified failure propagation, schema readability and temporary directory cleanup. Row-count checks still require representative data."
+  ]
+}

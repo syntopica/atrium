@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-4ee3e7c8-b785-4802-bad9-572b6156b716",
+  "title": "Distinguish repeated stale flags from separate revisions in the feedback report",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Two outdated judgments now exist. Count exact revisions, repeated flags and overlap with positive ratings without disclosing identifiers."
+  ],
+  "closed": "2027-01-01",
+  "result": "Distinguish repeated stale flags from separate revisions in the feedback report",
+  "evidence": [
+    "uv run --extra server pytest -n0 -q tests/test_feedback_activity.py passed. Ran the updated aggregate read-only on the hosted directory with no identifiers in output."
+  ]
+}

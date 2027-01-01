@@ -34,6 +34,8 @@ Use the following command on the private host with its configured directory. It 
 uv run --extra server python -m benchmarks.feedback.activity "$ATRIUM_FEEDBACK_DIR"
 ```
 
+The report counts distinct record and revision pairs with outdated flags, pairs flagged by multiple requests, and flagged pairs that also received a helpful rating. The last two counts can overlap. Different requests may come from the same person or task. A helpful rating can refer to historical use or a different passage in the same revision.
+
 The denominator is requests with explicit judgments. It excludes silent requests and citation observations. A preference counts the primary target once. Mixed relevance requires both helpful and irrelevant judgments on the same record and revision. An outdated first result is a review candidate. None of these counts establishes task success, recall, or permission to replace a passage. Keep the aggregate private and use [independent paired tasks](2026-12-31-memory-experiments.md) to evaluate task effects.
 
 ## Local support review

@@ -6,7 +6,7 @@
   "category": "integrations",
   "type": "chore",
   "priority": "normal",
-  "kind": "decision",
+  "kind": "waiting",
   "labels": [
     "decision-record"
   ],
@@ -29,7 +29,8 @@
     "2026-12-26: Referenced in this checkout: `docs/evaluations/mac-mini-codex-check-2026-10-21.md`.",
     "2026-12-30: the owner agreed to run /hooks on each Mac.",
     "2026-12-30: the 20:00 local sync-all-safe run reported HOME_LINK twice, MERGE_FAILED for the configuration repository and CONVERGENCE_FAILED. The local trust checker emitted no warning but is silent for zero hooks too. Require explicit verification on both computers and a clean daily run.",
-    "2026-12-30: direct hooks/list counts from a fresh client on each machine: six trusted on the desktop, six modified on the laptop. The owner only needs to review the laptop now. Its 14:00 daily run also reported untrusted hooks. Both daily logs still contain other convergence errors."
+    "2026-12-30: direct hooks/list counts from a fresh client on each machine: six trusted on the desktop, six modified on the laptop. The owner only needs to review the laptop now. Its 14:00 daily run also reported untrusted hooks. Both daily logs still contain other convergence errors.",
+    "2027-01-01: Fresh hooks/list on both computers returned six trusted Atrium hooks each. No owner trust action remains at this snapshot. Last completed daily logs on 2026-12-31 at 14:00 and 20:00 still reported CODEX_HOOKS_UNTRUSTED and CONVERGENCE_FAILED. Check the next scheduled run on both machines before closing."
   ],
   "done_when": [
     "Record the chosen option, who approved it and which follow-up it enables."

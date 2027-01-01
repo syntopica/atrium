@@ -12,7 +12,8 @@
   "blocker": "Need the disputed span and authoritative replacement for operator review.",
   "notes": [
     "An outdated judgment can flag the first result. Inspect the matching revision in the private review queue and verify original support before considering any replacement. Do not treat feedback as a correction.",
-    "The validated hosted event identifies a revision but provides no disputed span, query or replacement. No second judgment on that revision or default operator ledger was available."
+    "The validated hosted event identifies a revision but provides no disputed span, query or replacement. No second judgment on that revision or default operator ledger was available.",
+    "2027-01-01: Aggregate review confirmed distinct flagged revisions and helpful overlap on one of them. No repeated stale flag for the same record and revision. Still need reviewed passage boundaries and replacement evidence. See benchmarks.feedback.activity."
   ],
   "done_when": [
     "Record a verified disposition or the missing evidence needed to decide, without copying private data."

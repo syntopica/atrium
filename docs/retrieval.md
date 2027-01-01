@@ -136,6 +136,7 @@ For a PATH install from Git, uv also accepts the project source `git+https://git
 The checkout pins Python 3.14 in `.python-version` for uv runs. Keep the pin in deployed checkouts. A newer system Python can lack an ONNX Runtime wheel and stop MCP startup. See [the project configuration](../pyproject.toml) for the runtime, extras and quality dependencies.
 
 Use pytest for the suite and Ruff for lint and format checks. The [quality workflow](../.github/workflows/quality.yml) installs all extras and groups from the lockfile. [The project guidance](../AGENTS.md) records the measurements behind the model and search choices. Repeat those measurements before changing them.
+When no local index is available, run `uv run --extra server python -m benchmarks.schema_gate` from the checkout. It runs the pinned database gate on a temporary copy of the SQL resources and baseline with a fresh, empty Atrium schema. This checks compatibility with the current schema. Checks that depend on table size or real data distributions still need a populated index. The temporary directory is removed on exit.
 
 [The context protocol test](../tests/test_context_protocol.py) needs the MCP extra and quality group. It runs the CLI and a fresh MCP process against synthetic project history, a note without a workspace and a linked runbook. It checks provenance and the text budget, and excludes unrelated history and third-party instructions. See [agent integration checks](agents.md#integration-checks) for the hook tests.
 

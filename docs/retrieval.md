@@ -198,6 +198,24 @@ To reverse a correction, append the same fields with `withdraw` and a later effe
 
 ## Experimental local reads
 
+### Find a reviewed procedure by a past failure
+
+Run the command below and type one non-sensitive phrase followed by Enter. Use an indexed directory of [reviewed procedure notes](evaluations/2026-12-31-local-reads.md#read-a-reviewed-topic). Omit the trailing slash. The directory includes nested notes.
+
+```sh
+atrium mistakes --project . --directory reviews
+```
+
+For example, enter `mail routing` to find procedures whose cited failure contains that phrase. Search reads one line of up to 500 characters from stdin, ignores case and collapses whitespace. Only the redacted failure interval is searched. Every citation, including an optional stop condition, must pass the same checks as a direct read. The command uses the local index and never reads the feedback journal or creates embeddings.
+
+Each match supplies a note path, topic, review ID and revision. Select a match and inspect the full procedure with its topic and path. Compare the returned review revision to the one you selected. Multiple matches remain separate. Their frequency carries no weight.
+
+```sh
+atrium reviewed procedure delivery --project . --note reviews/sub/mail.md
+```
+
+Search checks up to 256 indexed note chunks in path order. The warning `incomplete_review_search` means a larger directory, fragmented note, malformed review or invalid citation prevented complete inspection. Narrow the directory or check the source. Conflicting entries in one note, inactive reviews and reviews belonging to other projects cannot produce a match. An empty list covers only eligible reviewed evidence in the selected directory.
+
 Use [reviewed topics and direct links](evaluations/2026-12-31-local-reads.md) for explicit local preference, procedure and link reads. These commands do not change ordinary context retrieval.
 
 Use [local support review](evaluations/2026-12-31-temporal-replay.md#local-support-review) to inspect dated evidence and preview the downstream effects of a correction without applying it.

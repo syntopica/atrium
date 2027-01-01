@@ -1,7 +1,9 @@
 """Integration checks with a real local index and CLI."""
 
 import hashlib
+import io
 import json
+import sys
 from datetime import UTC, datetime
 
 import pytest
@@ -220,3 +222,94 @@ class TestLocalReads:
         )
         self._note(db, "short.md", "modified")
         assert self._run(index, capsys, *args, "--page", "2", *target, code=1).get("error")
+
+    def test_find_mistakes(self, corpus, capsys, monkeypatch):
+        db, project, _, index = corpus
+        row = self._row(project)
+        span = row.pop("choice")
+        row.update(
+            success=span, failure=dict(span, start=9, end=21), check=dict(span, start=22, end=26)
+        )
+
+        def store(name, entries, role="note"):
+            data = {"kind": "procedure", "topic": "delivery", "entries": entries}
+            return self._note(db, name, json.dumps(data), role)
+
+        def search(phrase, directory="reviews", code=0):
+            monkeypatch.setattr(sys, "stdin", io.StringIO(phrase))
+            return self._run(
+                index,
+                capsys,
+                "mistakes",
+                "--project",
+                str(project),
+                "--directory",
+                directory,
+                code=code,
+            )
+
+        record = store("reviews/sub/mail.md", [row])
+        store("reviews2/outside.md", [row])
+        store("reviews/source.md", [row], "source")
+        store("reviews/global.md", [dict(row, project="*")])
+        store("reviews/other.md", [dict(row, project="elsewhere")])
+        store("reviews/ambiguous.md", [row, row])
+        store("reviews/expired.md", [dict(row, expires="2021-01-01T00:00:00Z")])
+        store("reviews/draft.md", [dict(row, reviewed=False)])
+        found = search(" MAIL   Routing\n")
+        assert found["matches"] == [
+            {
+                "note": "reviews/sub/mail.md",
+                "topic": "delivery",
+                "review_id": record.record_id,
+                "review_revision": record.source_sha256,
+            }
+        ]
+        assert found["warnings"] == []
+        store("reviews/second.md", [row])
+        assert [hit["note"] for hit in search("mail")["matches"]] == [
+            "reviews/second.md",
+            "reviews/sub/mail.md",
+        ]
+        store("reviews/second.md", [dict(row, reviewed=False)])
+        for term in ("Server-a", "uses", "delivery", "other"):
+            assert search(term)["matches"] == []
+        for change in ({"record_id": "other"}, {"record_id": "injection"}, {"revision": "b" * 64}):
+            store("reviews/sub/mail.md", [dict(row, check={**row["check"], **change})])
+            result = search("mail")
+            assert result["matches"] == []
+            assert result["warnings"] == ["incomplete_review_search"]
+        for phrase, directory in ((" ", "reviews"), ("x" * 501, "reviews"), ("mail", "../reviews")):
+            assert search(phrase, directory, 1) == {"error": "local_evidence_unavailable"}
+
+    def test_partial_mistake_search(self, corpus, capsys, monkeypatch):
+        db, project, _, index = corpus
+
+        def search():
+            monkeypatch.setattr(sys, "stdin", io.StringIO("mail"))
+            return self._run(
+                index, capsys, "mistakes", "--project", str(project), "--directory", "cases"
+            )
+
+        preference = json.dumps({"kind": "preference", "topic": "routing", "entries": []})
+        for i in range(256):
+            self._note(db, f"cases/{i:03}.md", preference)
+        assert search()["warnings"] == []
+        self._note(db, "cases/256.md", preference)
+        assert search()["warnings"] == ["incomplete_review_search"]
+
+    def test_fragmented_mistake_search(self, corpus, capsys, monkeypatch):
+        db, project, _, index = corpus
+        row = self._row(project)
+        span = row.pop("choice")
+        row.update(
+            success=span, failure=dict(span, start=9, end=21), check=dict(span, start=22, end=26)
+        )
+        procedure = json.dumps({"kind": "procedure", "topic": "routing", "entries": [row]})
+        self._note(db, "cases/mail.md", procedure + "\n\n" + "x" * 2000)
+        monkeypatch.setattr(sys, "stdin", io.StringIO("mail"))
+        result = self._run(
+            index, capsys, "mistakes", "--project", str(project), "--directory", "cases"
+        )
+        assert result["warnings"] == ["incomplete_review_search"]
+        assert result["matches"] == []

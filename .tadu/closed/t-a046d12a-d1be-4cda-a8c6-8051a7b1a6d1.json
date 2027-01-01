@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-a046d12a-d1be-4cda-a8c6-8051a7b1a6d1",
+  "title": "Find reviewed procedures by a cited failure phrase within one project",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Find reviewed procedures by a cited failure phrase within one project",
+  "evidence": [
+    "14 tests passed with uv run --extra server pytest -n0 -q tests/test_local_reads.py tests/test_build_parser.py. Covers scoped phrase search, repeated matches, invalid citations, fragmentation and the 256-chunk boundary. Disposable schema gate passed."
+  ]
+}

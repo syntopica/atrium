@@ -8,6 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from atrium.context.require_workspace import require_workspace
+from atrium.reviewed.find_mistakes import find_mistakes
 from atrium.reviewed.follow_link import follow_link
 from atrium.reviewed.read_review import read_review
 from atrium.store.erasure_unfinished_error import ErasureUnfinishedError
@@ -26,6 +27,7 @@ def run_local_read(args: Namespace, state: Path) -> int:
 
             return run_context_plus(args, state)
         inventory = read_inventory(sys.stdin) if args.command == "support" else None
+        phrase = sys.stdin.readline(502) if args.command == "mistakes" else None
         with closing(open_admitted_store(args.index)) as db, read_snapshot(db):
             if inventory is not None:
                 result = support_report(
@@ -34,6 +36,10 @@ def run_local_read(args: Namespace, state: Path) -> int:
                     inventory,
                     explain=args.explain,
                     timeline=args.timeline,
+                )
+            elif phrase is not None:
+                result = find_mistakes(
+                    db, require_workspace(args.project) or "", args.directory, phrase
                 )
             elif args.command == "follow":
                 result = follow_link(db, args.parent, args.revision, args.target, page=args.page)

@@ -14,7 +14,12 @@ def add_remember_parser(subcommands: SubParsers) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         description=REMEMBER_CONTRACT,
     )
-    remember.add_argument("--project", required=True, metavar="DIR")
+    remember.add_argument(
+        "--project",
+        required=True,
+        metavar="DIR",
+        help="Directory inside the project to use for this request",
+    )
     remember.add_argument(
         "--supersedes",
         action="append",

@@ -17,6 +17,15 @@ def add_recall_parser(subcommands: SubParsers, archive: Path, refresh_stamp: Pat
         default=Path.cwd(),
         help="Directory whose project to recall (default: the working directory)",
     )
-    recall.add_argument("--limit", type=positive_limit, default=12)
-    recall.add_argument("--archive", type=Path, default=archive)
-    recall.add_argument("--refresh-stamp", type=Path, default=refresh_stamp)
+    recall.add_argument(
+        "--limit", type=positive_limit, default=12, help="Maximum results (default: %(default)s)"
+    )
+    recall.add_argument(
+        "--archive", type=Path, default=archive, help="Canonical conversation archive path"
+    )
+    recall.add_argument(
+        "--refresh-stamp",
+        type=Path,
+        default=refresh_stamp,
+        help="Path to the last refresh timestamp",
+    )

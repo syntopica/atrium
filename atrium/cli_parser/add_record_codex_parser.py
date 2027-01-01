@@ -11,4 +11,9 @@ def add_record_codex_parser(subcommands: SubParsers) -> None:
         description="Requires CODEX_THREAD_ID and JSON on stdin with title and summary. "
         "Optional facts and open_ends are lists of strings. No transcript or model call.",
     )
-    command.add_argument("--project", required=True, metavar="DIR")
+    command.add_argument(
+        "--project",
+        required=True,
+        metavar="DIR",
+        help="Directory inside the project to use for this request",
+    )

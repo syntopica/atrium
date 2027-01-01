@@ -14,7 +14,9 @@ def add_record_session_parser(subcommands: SubParsers) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         description=RECORD_SESSION_CONTRACT,
     )
-    record_session.add_argument("--checkpoint", required=True, metavar="ID")
+    record_session.add_argument(
+        "--checkpoint", required=True, metavar="ID", help="Pending checkpoint ID from the Stop hook"
+    )
     record_session.add_argument(
         "--nothing-durable",
         action="store_true",

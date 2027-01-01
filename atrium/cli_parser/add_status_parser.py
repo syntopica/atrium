@@ -8,9 +8,18 @@ from atrium.cli_parser.sub_parsers import SubParsers
 def add_status_parser(subcommands: SubParsers, archive: Path, refresh_stamp: Path) -> None:
     """Register `status` and its flags."""
     status = subcommands.add_parser("status", help="Show what the index holds, and how stale")
-    status.add_argument("--archive", type=Path, default=archive)
-    status.add_argument("--refresh-stamp", type=Path, default=refresh_stamp)
-    status.add_argument("--synthesis-registry", type=Path, default=None)
+    status.add_argument(
+        "--archive", type=Path, default=archive, help="Canonical conversation archive path"
+    )
+    status.add_argument(
+        "--refresh-stamp",
+        type=Path,
+        default=refresh_stamp,
+        help="Path to the last refresh timestamp",
+    )
+    status.add_argument(
+        "--synthesis-registry", type=Path, default=None, help="Override the synthesis registry path"
+    )
     status.add_argument(
         "--generation-only",
         action="store_true",

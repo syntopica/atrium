@@ -1,6 +1,31 @@
 # Connect an agent
 
-Start with [a local index](operations.md). Decide who can see your notes and history before you connect a client. A client can include tool results and hook output in requests to its model provider. A project filter limits history, while shared notes can still come from anywhere in the selected index.
+Start with [a local index](operations.md) or [a hosted server](#ask-a-hosted-server). Decide who can see your notes and history before you connect a client. A client can include tool results and hook output in requests to its model provider. A project filter limits history, while shared notes can still come from anywhere in the selected index.
+
+## Choose a command
+
+For prior decisions, start with the resident context tool and the project directory. Verify cited claims against the current system. If the tool is unavailable, the CLI can retrieve project context. Check the [CLI reference](cli.md) for all arguments and inspect the installed version before using optional features.
+
+```sh
+atrium --version
+atrium --help
+atrium context --help
+atrium context "Which sources support this decision?" --project . --json
+```
+
+| Question | What to use | How to interpret the result |
+| --- | --- | --- |
+| Where did this phrase or file appear? | [search](cli.md#atrium-search) or [file-context](cli.md#atrium-file-context) | Inspect passage sources or episodes naming the file. Verify the file's current contents separately. |
+| Is the index available? | [status](cli.md#atrium-status) with `--json` | Check local diagnostics and the serving path of the original request. A hosted response can work without a local index. |
+| Did linked notes displace relevant history? | [context-plus](evaluations/2026-12-31-local-reads.md#keep-the-linked-page-and-inspect-displaced-history) | Set `--history-chars` from 1 to 2000. Inspect the optional `history_supplement` separately from `context`. |
+| Which preference or procedure applies? | [topics](retrieval.md#discover-reviewed-project-topics), then [reviewed](cli.md#atrium-reviewed) | Use the exact kind, topic and note. Pass `review_revision` as `--revision`. Rediscover changed notes. A null review gives no unique eligible answer. |
+| Has a similar failure been reviewed? | [mistakes](retrieval.md#find-a-reviewed-procedure-by-a-past-failure) | Send a non-sensitive phrase on stdin. With `--all-lines`, every fragment must occur in the same cited failure. Read the selected procedure and its checks before acting. |
+| Where does a cited link lead? | [follow](evaluations/2026-12-31-local-reads.md#verify-a-path-across-multiple-notes) | List the menu first. Select up to three intermediate entries with `--via` and the final one with `--target`. Preserve the revision and page of each selection. |
+| Would a correction change a claim? | [support](evaluations/2026-12-31-temporal-replay.md#local-support-review) | Feed the reviewed JSON inventory on stdin. Use `--explain LABEL` for the proposed change. Add `--timeline known` for observation dates or `--timeline effective` for applicability. Timelines exclude the proposal. |
+
+The last five rows require the local index. For discovery, follow `next_page` until absent and report any `incomplete_review_search` warning. An empty list covers only the eligible material searched. Exit 1 with `local_evidence_unavailable` means the request failed. Check index availability, selectors, revisions and input format before retrying. For `context-plus`, check `context.index_status`. On a hosted-only computer, use the authorized index host for these reads. Never copy a live index between machines.
+
+To [rate evidence](retrieval.md#hosted-feedback), use the same MCP server and its returned request ID. Keep ratings separate from CLI results. For an authorized write, choose [remember](cli.md#atrium-remember) for a project statement, [record-session](cli.md#atrium-record-session) for a pending checkpoint or [record-codex](cli.md#atrium-record-codex) for an active thread. Follow the selected command's stdin contract and verify its receipt.
 
 ## Local MCP
 

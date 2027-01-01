@@ -11,9 +11,15 @@ def add_synthesize_parser(subcommands: SubParsers) -> None:
     synthesize = subcommands.add_parser(
         "synthesize", help="Synthesize archive episodes into the registry (agy by default)"
     )
-    synthesize.add_argument("archive", type=Path)
-    synthesize.add_argument("--limit", type=positive_limit, default=None)
-    synthesize.add_argument("--dry-run", action="store_true")
+    synthesize.add_argument("archive", type=Path, help="Canonical conversation archive path")
+    synthesize.add_argument(
+        "--limit", type=positive_limit, default=None, help="Maximum conversations to process"
+    )
+    synthesize.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview the workload without synthesizing conversations",
+    )
     synthesize.add_argument(
         "--producer",
         choices=("agy", "claude", "codex", "local", "max", "task"),
@@ -25,7 +31,12 @@ def add_synthesize_parser(subcommands: SubParsers) -> None:
         "quota; max: the Claude Max OAuth lane; task: agy through the worker's "
         "atrium.tasks queue, --model names the worker profile",
     )
-    synthesize.add_argument("--workers", type=positive_limit, default=3)
+    synthesize.add_argument(
+        "--workers",
+        type=positive_limit,
+        default=3,
+        help="Concurrent workers (default: %(default)s)",
+    )
     synthesize.add_argument(
         "--model",
         default=None,

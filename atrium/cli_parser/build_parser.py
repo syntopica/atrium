@@ -38,15 +38,27 @@ from atrium.cli_parser.add_status_parser import add_status_parser
 from atrium.cli_parser.add_sync_parser import add_sync_parser
 from atrium.cli_parser.add_synthesis_parser import add_synthesis_parser
 from atrium.cli_parser.add_synthesize_parser import add_synthesize_parser
+from atrium.cli_parser.describe_commands import describe_commands
 
 
 def build_parser(
     state: Path, archive: Path, refresh_stamp: Path, description: str | None
 ) -> argparse.ArgumentParser:
     """Build the parser every adapter shares; paths are resolved by the caller."""
-    parser = argparse.ArgumentParser(prog="atrium", description=description)
+    parser = argparse.ArgumentParser(
+        prog="atrium",
+        description=description,
+        epilog="Start with atrium context for project evidence. Run atrium COMMAND --help "
+        "for inputs or atrium server key --help for nested actions. "
+        "See docs/cli.md for the full reference and docs/agents.md for workflows.",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {version('atrium')}")
-    parser.add_argument("--index", type=Path, default=state / "index.sqlite3")
+    parser.add_argument(
+        "--index",
+        type=Path,
+        default=state / "index.sqlite3",
+        help="SQLite index for local operations. Place before the command",
+    )
     subcommands = parser.add_subparsers(dest="command", required=True)
     add_ingest_parser(subcommands)
     add_ingest_notes_parser(subcommands)
@@ -62,7 +74,7 @@ def build_parser(
         "curate-evidence",
         help="Check one screened claim against its indexed sources and latest correction",
     )
-    evidence.add_argument("candidate_id")
+    evidence.add_argument("candidate_id", help="Claim identifier from the screening ledger")
     evidence.add_argument(
         "--as-of", help="ISO timestamp with timezone for the correction comparison"
     )
@@ -104,4 +116,5 @@ def build_parser(
     add_review_parser(subcommands)
     add_connect_parser(subcommands)
     add_sync_parser(subcommands)
+    describe_commands(parser)
     return parser

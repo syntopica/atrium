@@ -10,5 +10,12 @@ def add_gaps_parser(subcommands: SubParsers) -> None:
         "gaps",
         help="Report, from the query log, what was asked and not answered, and what was served",
     )
-    gaps.add_argument("--days", type=positive_limit, default=14)
-    gaps.add_argument("--top", type=positive_limit, default=25)
+    gaps.add_argument(
+        "--days", type=positive_limit, default=14, help="Window in days (default: %(default)s)"
+    )
+    gaps.add_argument(
+        "--top",
+        type=positive_limit,
+        default=25,
+        help="Maximum entries per list (default: %(default)s)",
+    )

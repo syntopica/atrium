@@ -8,8 +8,10 @@ from atrium.cli_parser.sub_parsers import SubParsers
 def add_ingest_notes_parser(subcommands: SubParsers) -> None:
     """Register `ingest-notes` and its flags."""
     notes = subcommands.add_parser("ingest-notes", help="Index a tree of curated markdown notes")
-    notes.add_argument("root", type=Path)
-    notes.add_argument("--provider", default="brain")
+    notes.add_argument("root", type=Path, help="Root directory of Markdown notes")
+    notes.add_argument(
+        "--provider", default="brain", help="Source label for this tree (default: brain)"
+    )
     notes.add_argument(
         "--exclude",
         action="append",

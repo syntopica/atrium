@@ -17,4 +17,6 @@ def add_rekey_synthesis_parser(subcommands: SubParsers, archive: Path) -> None:
         action="store_true",
         help="Ask the archive which rule each record's ids follow, rather than trusting its stamp",
     )
-    rekey.add_argument("--archive", type=Path, default=archive)
+    rekey.add_argument(
+        "--archive", type=Path, default=archive, help="Canonical conversation archive path"
+    )

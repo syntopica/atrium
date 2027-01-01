@@ -92,6 +92,7 @@ Atrium works alone with Markdown files or an existing compatible export. [Scribe
 | Guide | What you can do |
 | --- | --- |
 | [Import and refresh](https://github.com/syntopica/atrium/blob/main/docs/operations.md) | Choose a data directory, index notes and chats, manage backups and apply erasures |
+| [CLI reference](https://github.com/syntopica/atrium/blob/main/docs/cli.md) | Find every command, nested action, argument and stdin contract |
 | [Search and context](https://github.com/syntopica/atrium/blob/main/docs/retrieval.md) | Choose a search mode, check sources, read JSON results and save decisions |
 | [Connect an agent](https://github.com/syntopica/atrium/blob/main/docs/agents.md) | Set up local MCP or hooks for Claude Code and Codex |
 | [Monitor an index](https://github.com/syntopica/atrium/blob/main/docs/monitoring.md) | Diagnose stale results, missing records and failed jobs |

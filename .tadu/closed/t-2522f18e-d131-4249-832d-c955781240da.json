@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-2522f18e-d131-4249-832d-c955781240da",
+  "title": "Keep the CLI reference and argument explanations aligned with every parser",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Keep the CLI reference and argument explanations aligned with every parser",
+  "evidence": [
+    "All 57 help screens returned successfully, internal links resolved, and the parser-generated reference matched on Python 3.11, 3.13 and 3.14. The documented context example returned eight results."
+  ]
+}

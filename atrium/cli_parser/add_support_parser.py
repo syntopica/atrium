@@ -10,8 +10,18 @@ def add_support_parser(subcommands: SubParsers) -> None:
     support = subcommands.add_parser(
         "support",
         help="Check dated passage support and correction impact from reviewed JSON on stdin",
+        description="Preview a correction against the local index without applying it. "
+        "Supply one reviewed JSON object on stdin with known_at, effective_at, entries, "
+        "corrections and proposal. See docs/evaluations/2026-12-31-temporal-replay.md "
+        "for the input schema. Use --timeline with --explain to trace when evidence "
+        "became known or took effect.",
     )
-    support.add_argument("--project", type=Path, required=True)
+    support.add_argument(
+        "--project",
+        type=Path,
+        required=True,
+        help="Directory inside the project to use for this request",
+    )
     support.add_argument(
         "--explain",
         metavar="LABEL",

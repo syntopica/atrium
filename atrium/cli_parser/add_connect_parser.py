@@ -10,7 +10,7 @@ def add_connect_parser(subcommands: SubParsers) -> None:
         help="Remember a memory server; the key is read from standard input, "
         "or taken from ATRIUM_SERVER_KEY and not stored",
     )
-    connect.add_argument("url")
+    connect.add_argument("url", help="Base URL of the memory server")
     connect.add_argument(
         "--pages",
         action="append",

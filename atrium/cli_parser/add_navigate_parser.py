@@ -8,7 +8,7 @@ from atrium.cli_parser.sub_parsers import SubParsers
 def add_navigate_parser(subcommands: SubParsers) -> None:
     """Require the caller to choose the external provider before sending any data."""
     command = subcommands.add_parser("navigate", help="Rank curated notes using an external model")
-    command.add_argument("query")
+    command.add_argument("query", help="Question or terms to retrieve")
     command.add_argument("--project", type=Path, help="Use this project's name as a ranking hint")
     command.add_argument(
         "--provider",

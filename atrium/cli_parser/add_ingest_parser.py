@@ -8,7 +8,7 @@ from atrium.cli_parser.sub_parsers import SubParsers
 def add_ingest_parser(subcommands: SubParsers) -> None:
     """Register `ingest` and its flags."""
     ingest = subcommands.add_parser("ingest", help="Index a canonical archive")
-    ingest.add_argument("archive", type=Path)
+    ingest.add_argument("archive", type=Path, help="Canonical conversation archive path")
     ingest.add_argument(
         "--partial",
         action="store_true",

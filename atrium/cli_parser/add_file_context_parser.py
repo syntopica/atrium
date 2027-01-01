@@ -12,5 +12,7 @@ def add_file_context_parser(subcommands: SubParsers) -> None:
         "file-context",
         help="Print, as JSON, this project's newest episodes that name one file",
     )
-    file_context.add_argument("path", type=Path)
-    file_context.add_argument("--limit", type=positive_limit, default=3)
+    file_context.add_argument("path", type=Path, help="File whose project history to inspect")
+    file_context.add_argument(
+        "--limit", type=positive_limit, default=3, help="Maximum results (default: %(default)s)"
+    )

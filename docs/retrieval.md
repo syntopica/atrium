@@ -1,5 +1,7 @@
 # Search and context
 
+Use the [agent guide](agents.md#choose-a-command) to choose a workflow and the [CLI reference](cli.md) to check exact arguments and stdin requirements.
+
 Use `search` to inspect matches in a terminal. Use `context` when you need the sources and limits behind an answer. Both read the [index you selected](operations.md#where-state-lives).
 
 ## Choose a search mode

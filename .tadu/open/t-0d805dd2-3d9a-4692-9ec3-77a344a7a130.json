@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-0d805dd2-3d9a-4692-9ec3-77a344a7a130",
+  "title": "Verify client retention before enabling repeated passage references",
+  "state": "pending",
+  "category": "measurement",
+  "type": "test",
+  "priority": "low",
+  "kind": "later",
+  "created": "2027-01-01",
+  "notes": [
+    "A session reset left 12/23 complete sets and a necessary rank-eight passage broke the six-slot heuristic. See docs/evaluations/2027-01-01-session-cost.md. Revisit only with a client that can attest to exact retained passages and fall back to full text on eviction. Start with a forced reset and verify every required citation is readable."
+  ]
+}

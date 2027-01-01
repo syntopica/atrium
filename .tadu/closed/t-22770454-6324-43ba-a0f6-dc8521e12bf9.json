@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-22770454-6324-43ba-a0f6-dc8521e12bf9",
+  "title": "Measure repeated passage costs and evidence loss across retained project sessions",
+  "state": "done",
+  "category": "measurement",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Measure repeated passage costs and evidence loss across retained project sessions",
+  "evidence": [
+    "17 tests passed with uv run --extra server pytest -n0 -q tests/test_session_cost.py tests/test_capability_replay.py tests/test_capability_controls.py. Offline session_replay compared 28 frozen queries and 100 permutations. The rank-eight control lost evidence after reset. Retain full output."
+  ]
+}

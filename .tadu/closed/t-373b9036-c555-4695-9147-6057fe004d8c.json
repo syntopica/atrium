@@ -13,11 +13,16 @@
     "agent:codex"
   ],
   "notes": [
-    "BDB406 is repeatedly skipped on checkouts with no index. Validate queries on the current empty schema in a temporary project and report the limits."
+    "BDB406 is repeatedly skipped on checkouts with no index. Validate queries on the current empty schema in a temporary project and report the limits.",
+    "",
+    "Reopened 2027-01-01: Twice reproduced exit zero despite is not a readable SQLite database and BDB406 was skipped from uv run --extra server python -m benchmarks.schema_gate. Detect skipped checks and verify with the installed client.",
+    "- Was done, closed 2027-01-01.",
+    "- Result: Provide a disposable schema check for SQL plans without a local index",
+    "- Evidence: uv run --extra server python -m benchmarks.schema_gate passed without a missing database warning. tests/test_schema_gate.py verified failure propagation, schema readability and temporary directory cleanup. Row-count checks still require representative data."
   ],
   "closed": "2027-01-01",
   "result": "Provide a disposable schema check for SQL plans without a local index",
   "evidence": [
-    "uv run --extra server python -m benchmarks.schema_gate passed without a missing database warning. tests/test_schema_gate.py verified failure propagation, schema readability and temporary directory cleanup. Row-count checks still require representative data."
+    "System SQLite read-only probe failed after the final WAL connection closed and succeeded while open. uv run --extra server python -m benchmarks.schema_gate completed without a BDB406 skip. uv run --extra server pytest -n0 -q tests/test_schema_gate.py passed 3 cases including a false-green skip."
   ]
 }

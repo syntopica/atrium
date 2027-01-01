@@ -2,6 +2,8 @@
 
 import shutil
 import subprocess
+import sys
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -16,12 +18,19 @@ def schema_gate() -> int:
         for name in ("codeality-db.json", ".codeality-db-baseline.json"):
             shutil.copyfile(root / name, project / name)
         shutil.copytree(root / "atrium/sql", project / "atrium/sql")
-        open_store(project / ".atrium-index.sqlite3").close()
-        return subprocess.run(
-            ["pnpm", "dlx", "@syntopica/db-quality@0.6.0", "gate"],
-            cwd=project,
-            check=False,
-        ).returncode
+        # Some read-only clients need the WAL sidecars kept by the last connection.
+        with closing(open_store(project / ".atrium-index.sqlite3")):
+            result = subprocess.run(
+                ["pnpm", "dlx", "@syntopica/db-quality@0.6.0", "gate"],
+                cwd=project,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        sys.stdout.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        skipped = "BDB406 was skipped" in result.stdout + result.stderr
+        return result.returncode or int(skipped)
 
 
 if __name__ == "__main__":

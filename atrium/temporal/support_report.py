@@ -5,14 +5,17 @@ import sqlite3
 from datetime import datetime
 from typing import Any
 
+from atrium.temporal.downstream_impact import downstream_impact
 from atrium.temporal.passage import Passage
-from atrium.temporal.preview import preview
+from atrium.temporal.proof_graph import proof_graph
 from atrium.temporal.reviewed_correction import reviewed_correction
 from atrium.temporal.reviewed_evidence import reviewed_evidence
 from atrium.temporal.snapshot import snapshot
 
 
-def support_report(db: sqlite3.Connection, project: str, data: dict[str, Any]) -> dict[str, Any]:
+def support_report(
+    db: sqlite3.Connection, project: str, data: dict[str, Any], *, explain: str | None = None
+) -> dict[str, Any]:
     """Return only the caller's observed labels and support classifications."""
     known = datetime.fromisoformat(data["known_at"])
     effective = datetime.fromisoformat(data["effective_at"])
@@ -27,12 +30,34 @@ def support_report(db: sqlite3.Connection, project: str, data: dict[str, Any]) -
         raise ValueError
     rows = tuple(reviewed_evidence(db, project, known, keys, entry) for entry in entries.items())
     existing = tuple(reviewed_correction(item, keys) for item in data["corrections"])
-    states = snapshot(rows, existing, effective_at=effective, known_at=known)
+    before: dict[Passage, frozenset[Passage]] = {}
+    states = snapshot(
+        rows,
+        existing,
+        effective_at=effective,
+        known_at=known,
+        witnesses=before if explain is not None else None,
+    )
+    proof = {}
+    if explain is not None:
+        proof["before"] = proof_graph(keys, explain, before)
     changes = {}
     if data["proposal"] is not None:
         proposal = reviewed_correction(data["proposal"], keys)
-        changes = preview(rows, proposal, effective_at=effective, known_at=known, existing=existing)
+        after: dict[Passage, frozenset[Passage]] = {}
+        proposed = snapshot(
+            rows,
+            (*existing, proposal),
+            effective_at=effective,
+            known_at=known,
+            witnesses=after if explain is not None else None,
+        )
+        if proposal.target in states and proposal.applies(effective, known):
+            changes = downstream_impact(rows, proposal.target, known, states, proposed)
+        if explain is not None:
+            proof["after"] = proof_graph(keys, explain, after)
     return {
+        **({"proof": proof} if proof else {}),
         "states": {name: states[key] for name, key in keys.items() if key in states},
         "impact": {name: changes[key] for name, key in keys.items() if key in changes},
     }

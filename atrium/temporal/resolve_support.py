@@ -5,7 +5,10 @@ from atrium.temporal.passage import Passage
 
 
 def resolve_support(
-    visible: dict[Passage, Evidence], unavailable: set[Passage]
+    visible: dict[Passage, Evidence],
+    unavailable: set[Passage],
+    *,
+    witnesses: dict[Passage, frozenset[Passage]] | None = None,
 ) -> dict[Passage, str]:
     """Resolve proofs to a fixed point, leaving missing revisions and ungrounded cycles unknown."""
     status = dict.fromkeys(unavailable, "unsupported")
@@ -13,14 +16,23 @@ def resolve_support(
     for key, row in visible.items():
         if key in unavailable or not row.alternatives:
             status.setdefault(key, "supported")
+            if witnesses is not None and key not in unavailable:
+                witnesses[key] = frozenset()
             del pending[key]
     while pending:
         resolved = {}
         for key, row in pending.items():
-            if any(
-                all(status.get(source) == "supported" for source in group)
-                for group in row.alternatives
-            ):
+            proof = next(
+                (
+                    group
+                    for group in row.alternatives
+                    if all(status.get(source) == "supported" for source in group)
+                ),
+                None,
+            )
+            if proof is not None:
+                if witnesses is not None:
+                    witnesses[key] = proof
                 resolved[key] = "supported"
             elif all(
                 any(status.get(source) == "unsupported" for source in group)

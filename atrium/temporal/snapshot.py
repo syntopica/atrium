@@ -14,6 +14,7 @@ def snapshot(
     *,
     effective_at: datetime,
     known_at: datetime,
+    witnesses: dict[Passage, frozenset[Passage]] | None = None,
 ) -> dict[Passage, str]:
     """Return review states only for observed passages, never the text of future records."""
     if effective_at.utcoffset() is None or known_at.utcoffset() is None:
@@ -38,5 +39,5 @@ def snapshot(
         c.target for c in corrections if c.target in visible and c.applies(effective_at, known_at)
     )
     eligible = {key: row for key, row in visible.items() if row.effective is not None}
-    states = resolve_support(eligible, unavailable & eligible.keys())
+    states = resolve_support(eligible, unavailable & eligible.keys(), witnesses=witnesses)
     return {key: states.get(key, "unknown") for key in visible}

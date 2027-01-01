@@ -57,11 +57,14 @@ class TestSupportCommand:
     def run(self, corpus, capsys, monkeypatch):
         _, project, _, index = corpus
 
-        def invoke(case, code=0):
+        def invoke(case, code=0, *, explain=None):
             monkeypatch.setattr(
                 sys, "stdin", io.StringIO(case if isinstance(case, str) else json.dumps(case))
             )
-            assert main(["--index", str(index), "support", "--project", str(project)]) == code
+            args = ["--index", str(index), "support", "--project", str(project)]
+            if explain is not None:
+                args.extend(["--explain", explain])
+            assert main(args) == code
             result = capsys.readouterr()
             assert not result.err
             assert "history" not in result.out and "Server-a" not in result.out
@@ -149,3 +152,35 @@ class TestSupportCommand:
         assert run(case)["states"]["summary"] == "unknown"
         case["entries"]["summary"]["alternatives"] = [["root"]]
         assert run(case)["impact"]["summary"] == ["supported", "unsupported"]
+
+    def test_source_switch_without_status_change(self, run):
+        case = self._case()
+        report = run(case, explain="dual")
+        assert report.pop("proof") == {
+            "before": {"dual": ["root"], "root": []},
+            "after": {"dual": ["sibling"], "sibling": []},
+        }
+        assert report == run(case)
+        assert run(case, explain="joint")["proof"] == {
+            "before": {"joint": ["child", "sibling"], "child": ["root"], "root": [], "sibling": []},
+            "after": None,
+        }
+
+    def test_proof_requires_grounding(self, run):
+        case = self._case()
+        case["proposal"] = None
+        for label in ("loop", "later", "missing"):
+            assert run(case, explain=label)["proof"] == {"before": None}
+        case["entries"]["loop"]["alternatives"] = [["loop"], ["child"]]
+        assert run(case, explain="loop")["proof"] == {
+            "before": {"loop": ["child"], "child": ["root"], "root": []}
+        }
+        case["entries"]["root"] = self._entry(0, record="other")
+        assert run(case, explain="loop")["proof"] == {"before": None}
+
+    def test_shared_sources_and_withdrawn_proposal(self, run):
+        case = self._case()
+        case["known_at"] = self.november
+        case["entries"]["joint"]["alternatives"] = [["child", "dual"]]
+        expected = {"joint": ["child", "dual"], "child": ["root"], "dual": ["root"], "root": []}
+        assert run(case, explain="joint")["proof"] == {"before": expected, "after": expected}

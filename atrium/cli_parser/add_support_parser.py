@@ -12,3 +12,8 @@ def add_support_parser(subcommands: SubParsers) -> None:
         help="Check dated passage support and correction impact from reviewed JSON on stdin",
     )
     support.add_argument("--project", type=Path, required=True)
+    support.add_argument(
+        "--explain",
+        metavar="LABEL",
+        help="Show one grounded source chain before and after a proposal",
+    )

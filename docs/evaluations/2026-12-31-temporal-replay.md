@@ -74,3 +74,18 @@ Use short lowercase labels beginning with a letter, followed by letters, digits 
 For each derived entry, `[["original", "check"], ["backup"]]` means both original and check are required unless backup independently supports it. Each label must have an entry. Use null for an unknown observation or effective start. Unknown or future observations are omitted. Missing revisions, inadmissible roles, an impossible authorship date, out-of-project history, invalid spans, unsupported provenance for a synthesis and ungrounded cycles cannot establish support. Curated notes are shared. History requires the exact project workspace. This tool cannot recover missing historical revisions or independently verify the supplied dates.
 
 The output includes the baseline states and an impact map of downstream labels to pairs of before and after states. The target itself is excluded from impact. With only the example entry the impact map is empty. No evidence text is returned. The tool writes no corrections and does not change retrieval.
+
+### Which source keeps a claim supported?
+
+Use `atrium support --project . --explain dual < inventory.json` with a reviewed entry named `dual`. This applies the [source tracking idea from LightRAG](../studies/2026-12-31-memory-capabilities.md#4-show-which-other-statements-a-correction-affects) to exact reviewed passages. If `dual` has alternatives `[["root"], ["sibling"]]` and the proposal invalidates the first of two eligible direct sources, its status stays supported. The added `proof` field shows the switch.
+
+```json
+{
+  "before": {"dual": ["root"], "root": []},
+  "after": {"dual": ["sibling"], "sibling": []}
+}
+```
+
+Each list names all jointly required sources for that step. An empty list marks direct evidence. Follow the labels in the supplied inventory to see the exact revisions and spans. Shared sources appear once. The resolver selects one proof with the fewest dependency levels, breaking ties by input alternative order. It does not infer causation or rank source quality.
+
+A null proof means no grounded proof was available for that label. Check `states` and `impact` for classifications. Unknown labels and future observations also return null. Without a proposal there is no `after`. Without `--explain` the report keeps its original shape.

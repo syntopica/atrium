@@ -28,7 +28,9 @@ def run_local_read(args: Namespace, state: Path) -> int:
         inventory = read_inventory(sys.stdin) if args.command == "support" else None
         with closing(open_admitted_store(args.index)) as db, read_snapshot(db):
             if inventory is not None:
-                result = support_report(db, require_workspace(args.project) or "", inventory)
+                result = support_report(
+                    db, require_workspace(args.project) or "", inventory, explain=args.explain
+                )
             elif args.command == "follow":
                 result = follow_link(db, args.parent, args.revision, args.target, page=args.page)
             else:

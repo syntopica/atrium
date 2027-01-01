@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-6b0d136a-5fc3-4c16-9938-35ec8e1027f8",
+  "title": "Explain which reviewed sources support a claim before and after a correction",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Explain which reviewed sources support a claim before and after a correction",
+  "evidence": [
+    "uv run --extra server pytest -n0 -q tests/test_support_command.py tests/test_temporal_replay.py passed 15 tests, including a supported-to-supported source change, joint loss, withdrawal, cycles and scope isolation."
+  ]
+}

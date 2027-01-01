@@ -9,6 +9,7 @@ def add_backlinks_parser(subcommands: SubParsers) -> None:
         "backlinks",
         help="Find local note chunks linking to a pinned note",
         description="List incoming Markdown and wiki links in one indexed directory. "
+        "Markdown queries and fragments are ignored for lookup. "
         "Use the destination record_id and source_sha256 from evidence. "
         "Follow next_page even on an empty page. To read a source, repeat the "
         "request on the same page with --source and the selected ID and revision.",
@@ -26,7 +27,7 @@ def add_backlinks_parser(subcommands: SubParsers) -> None:
     parser.add_argument(
         "--suggest",
         action="store_true",
-        help="Flag English or Spanish requirements, dependencies, attributed findings "
+        help="Flag English or Spanish setup instructions, requirements, dependencies, attributed findings "
         "and parenthesized evidence or measurement links. "
         "Returns unreviewed spans in the redacted source chunk. Use --source to check them.",
     )

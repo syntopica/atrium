@@ -220,6 +220,8 @@ Follow `next_page` even when the current menu is empty. Each page inspects 256 s
 
 The [forward resolver](evaluations/2026-12-31-local-reads.md#follow-one-curated-link) determines which Markdown and wiki links qualify. Only curated notes in the same provider count. Self-links, unlinked mentions and third-party sources do not count. Code fences spanning multiple chunks can still produce spurious matches. No ranking or index changes occur.
 
+Local Markdown links such as `[setup](guide.md?ref=course#steps)` resolve to `guide.md` in retrieval, `follow` and `backlinks`. The original link stays in the source passage. For a literal question mark in a filename, use `%3F` in Markdown. Wiki links retain literal question marks. Query-only links have no destination. If a link is missing, verify the relative path and indexed provider first.
+
 ### Suggest dependencies for review
 
 Use the destination selectors and source directory from [incoming links](#find-incoming-links). Add `--suggest` when preparing a correction review. The command keeps all ordinary backlinks and adds a separate `suggestions` list without source text.
@@ -233,6 +235,7 @@ Each suggestion identifies the source chunk with `record_id` and `revision`, rep
 | Reason | Example wording |
 | --- | --- |
 | `requires` | `Release requires [[approval]].` |
+| `setup_instruction` | `Siga la [configuración](guide.md?ref=course).` |
 | `depends_on` | `El envío depende de [[aprobación]].` |
 | `based_on` | `The rule is based on [[policy]].` |
 | `reported_finding` | `El [[estudio]] midió 2.5 segundos.` |

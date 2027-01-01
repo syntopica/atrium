@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-a94bc792-6032-44a7-a3bf-e08604d33932",
+  "title": "Measure frozen citation rules on fresh multilingual documentation",
+  "state": "done",
+  "category": "measurement",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Measure frozen citation rules on fresh multilingual documentation",
+  "evidence": [
+    "Pinned course replay recovered 52 English and 32 Spanish query links from zero. Frozen suggestions missed all six setup examples. Tuned rules found six with no flags on six navigation controls. Prior replays, 59 focused tests, 58 help screens and CLI examples passed."
+  ]
+}

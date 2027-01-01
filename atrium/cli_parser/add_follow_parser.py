@@ -8,7 +8,8 @@ def add_follow_parser(subcommands: SubParsers) -> None:
     follow = subcommands.add_parser(
         "follow",
         help="List local note links or verify a revision-pinned path",
-        description="List links from a local note. Copy IDs and revisions from the menu. "
+        description="List links from a local note. Markdown queries and fragments are ignored "
+        "for lookup. Copy IDs and revisions from the menu. "
         "Repeat --via for intermediate selections with their original page numbers. "
         "Use --page for the final menu and --target to read a destination.",
     )

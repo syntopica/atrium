@@ -5,6 +5,7 @@ import re
 from atrium.reviewed.citation_prefix import citation_prefix
 from atrium.reviewed.parenthetical_citation import parenthetical_citation
 from atrium.reviewed.reported_finding import reported_finding
+from atrium.reviewed.setup_instruction import setup_instruction
 
 
 def dependency_span(text: str, start: int, end: int) -> dict[str, int | str] | None:
@@ -15,6 +16,8 @@ def dependency_span(text: str, start: int, end: int) -> dict[str, int | str] | N
         right = len(text)
     if "\n" in text[start:end]:
         return None
+    if instruction := setup_instruction(text, start, end):
+        return instruction
     if text[end:right].strip() not in ("", "."):
         return parenthetical_citation(text, start, end) or reported_finding(text, start, end)
     prefix = text[left:start]

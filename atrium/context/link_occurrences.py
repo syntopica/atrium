@@ -21,7 +21,8 @@ def link_occurrences(
     pattern = r"\[\[([^\]\n]+)\]\](?!\()|(?<!!)\[[^\]\n]*\]\(<?([^\s)>]+)>?(?:\s+[^)]*)?\)"
     matches = re.finditer(pattern, _FENCED.sub(lambda fenced: " " * len(fenced[0]), text))
     for match in islice(matches, 50):
-        target = unquote((match.group(1) or match.group(2)).split("|", 1)[0].split("#", 1)[0])
+        raw = match.group(1) or match.group(2).partition("?")[0]
+        target = unquote(raw.split("|", 1)[0].split("#", 1)[0])
         if not target:
             continue
         if ":" in target or "\\" in target or target.startswith("/") or "\x00" in target:

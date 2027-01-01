@@ -86,6 +86,23 @@ Each case uses an in-memory index with the original paragraph and a placeholder 
 
 Revision `3d49c0a` matched 0 of 7 positives. After tuning on these misses, the rules matched 7 of 7 with the expected reasons. Both runs left all 17 controls unflagged. The original 92-link replay still produced six attributed findings. These are development results on selected examples. The labels lack independent human review and the external sample does not measure Spanish coverage.
 
+### English and Spanish course links
+
+The [course replay](../../benchmarks/capabilities/course_links.py) reads 44 lesson READMEs from [Microsoft's pinned course revision](https://github.com/microsoft/generative-ai-for-beginners/tree/899f0de456385848e639b37ec639ad6ea097f97a). From Atrium, pass the path to a local Git checkout containing that revision. If Git cannot read the commit, fetch its history in the course checkout.
+
+```sh
+uv run --extra server python -m benchmarks.capabilities.course_links ../generative-ai-for-beginners
+```
+
+The replay checks each relative Markdown link with a query against the Git tree. It indexes placeholder destinations in memory and tests the actual resolver on the source line and up to three preceding lines. This isolates path handling from document chunking and page limits.
+
+| Language | Resolved at `7fd1b29` | Resolved after query handling | Setup hints before tuning | Setup hints after tuning | Navigation controls flagged after tuning |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| English | 0/52 | 52/52 | 0/3 | 3/3 | 0/3 |
+| Spanish | 0/32 | 32/32 | 0/3 | 3/3 | 0/3 |
+
+We measured the original suggestion rules after restoring path resolution. Then we added `setup_instruction` using the missed examples. The labels cover three translated pairs of setup directions and three pairs of navigation controls. The other 72 links count only toward resolution. These small, related development samples cannot establish general precision or recall.
+
 ## Keep the linked page and inspect displaced history
 
 ```sh

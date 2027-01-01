@@ -11,6 +11,25 @@ from atrium.store.write_conversation import write_conversation
 
 
 class TestBacklinks:
+    def test_query_preserves_citation_offsets(self, corpus, capsys):
+        db, _, _, index = corpus
+        note = write_local_note(db, "docs/key.md", "destination")
+        body = "El proceso necesita [permiso](key.md?ref=course#steps)."
+        write_local_note(db, "docs/ref.md", body)
+        menu = local_read(
+            index,
+            capsys,
+            "backlinks",
+            note.record_id,
+            note.source_sha256,
+            "--directory",
+            "docs",
+            "--suggest",
+        )
+        assert menu["suggestions"][0]["spans"] == [
+            {"start": 0, "end": len(body), "reason": "requires"}
+        ]
+
     def test_limit_and_untrusted_destination(self, corpus, capsys):
         db, _, _, index = corpus
         note = write_local_note(db, "goal.md", "destination")

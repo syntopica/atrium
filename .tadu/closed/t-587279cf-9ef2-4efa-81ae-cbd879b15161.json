@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-587279cf-9ef2-4efa-81ae-cbd879b15161",
+  "title": "Match separate error fragments within one cited procedure failure",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "A startup error can contain changing paths between stable fragments. Support explicit all-line matching on one admitted failure without changing the default phrase search."
+  ],
+  "closed": "2027-01-01",
+  "result": "Match separate error fragments within one cited procedure failure",
+  "evidence": [
+    "12 targeted tests passed including same-failure matching, default input, bounds and field isolation. Ruff and mypy clean."
+  ]
+}

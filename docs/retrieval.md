@@ -220,6 +220,12 @@ atrium mistakes --project . --directory reviews
 
 For example, enter `mail routing` to find procedures whose cited failure contains that phrase. Search reads one line of up to 500 characters from stdin, ignores case and collapses whitespace. Only the redacted failure interval is searched. Every citation, including an optional stop condition, must pass the same checks as a direct read. The command uses the local index and never reads the feedback journal or creates embeddings.
 
+When a path or identifier varies between messages, supply stable fragments with `--all-lines`. Every line must occur in the same cited failure, in any order. The command reads until EOF and rejects blank lines or more than 500 characters including internal line breaks.
+
+```sh
+printf '%s\n' 'thread/start' 'os error 2' | atrium mistakes --project . --directory reviews --all-lines
+```
+
 Each match supplies a note path, topic, review ID and revision. Select a match and inspect the full procedure with its topic and path. Pin the revision you selected with `--revision`. Multiple matches remain separate. Their frequency carries no weight.
 
 ```sh

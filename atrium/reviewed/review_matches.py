@@ -12,7 +12,7 @@ from atrium.session.redact_sensitive_text import redact_sensitive_text
 
 
 def review_matches(
-    db: sqlite3.Connection, project: str, directory: str, page: int, phrase: str | None = None
+    db: sqlite3.Connection, project: str, directory: str, page: int, phrases: tuple[str, ...] = ()
 ) -> dict[str, Any]:
     """Apply one observation time and keep private passage text out of every result."""
     if not project or project == "*":
@@ -24,13 +24,13 @@ def review_matches(
         try:
             data = review_document(text)
             kind, topic = data["kind"], data["topic"]
-            if phrase is not None and kind != "procedure":
+            if phrases and kind != "procedure":
                 continue
             review = review_evidence(db, project, kind, data["entries"], now)
             if (
                 review is None
                 or review["scope"] != "project"
-                or (phrase is not None and not failure_match(review, phrase))
+                or (phrases and not failure_match(review, phrases))
             ):
                 continue
             if redact_sensitive_text(topic) != topic:
@@ -39,7 +39,7 @@ def review_matches(
             result["warnings"] = ["incomplete_review_search"]
             continue
         item = {"note": path, "topic": topic, "review_id": key, "review_revision": revision}
-        if phrase is None:
+        if not phrases:
             item["kind"] = kind
         matches.append(item)
     return {**result, "matches": matches}

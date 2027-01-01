@@ -15,3 +15,8 @@ def add_mistakes_parser(subcommands: SubParsers) -> None:
         "--directory", required=True, help="Indexed review directory, including subdirectories"
     )
     parser.add_argument("--page", type=int, default=1)
+    parser.add_argument(
+        "--all-lines",
+        action="store_true",
+        help="Require every stdin line in one failure (read to EOF)",
+    )

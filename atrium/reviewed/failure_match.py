@@ -3,7 +3,8 @@
 from typing import Any
 
 
-def failure_match(review: dict[str, Any], phrase: str) -> bool:
+def failure_match(review: dict[str, Any], phrases: tuple[str, ...]) -> bool:
     """Ignore case and whitespace without searching other cited fields."""
     failure = review["evidence"]["failure"]["text"]
-    return phrase in " ".join(failure.casefold().split())
+    normalized = " ".join(failure.casefold().split())
+    return all(phrase in normalized for phrase in phrases)

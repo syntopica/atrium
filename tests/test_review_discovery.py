@@ -70,6 +70,37 @@ class TestReviewDiscovery:
         for phrase, directory in ((" ", "reviews"), ("x" * 501, "reviews"), ("mail", "../reviews")):
             assert search(phrase, directory, 1) == {"error": "local_evidence_unavailable"}
 
+    def test_all_lines_in_one_failure(self, corpus, capsys, monkeypatch):
+        db, project, _, index = corpus
+        row = review_row(project)
+        span = row.pop("choice")
+        for name, start, end in (("both", 9, 21), ("first", 9, 13), ("second", 14, 21)):
+            entry = dict(row, success=span, failure=dict(span, start=start, end=end), check=span)
+            data = {"kind": "procedure", "topic": name, "entries": [entry]}
+            write_local_note(db, f"reviews/{name}.md", json.dumps(data))
+
+        def search(text, *flags, code=0):
+            monkeypatch.setattr(sys, "stdin", io.StringIO(text))
+            return local_read(
+                index,
+                capsys,
+                "mistakes",
+                "--project",
+                str(project),
+                "--directory",
+                "reviews",
+                *flags,
+                code=code,
+            )
+
+        query = "ROUTING\n mail \n"
+        assert len(search(query)["matches"]) == 2
+        found = search(query, "--all-lines")
+        assert [hit["topic"] for hit in found["matches"]] == ["both"]
+        assert search("mail\nServer-a", "--all-lines")["matches"] == []
+        for invalid in ("", "mail\n \n", "mail\n" + "x" * 496, "mail\n" * 110):
+            assert search(invalid, "--all-lines", code=1) == {"error": "local_evidence_unavailable"}
+
     def test_partial_mistake_search(self, corpus, capsys, monkeypatch):
         db, project, _, index = corpus
 

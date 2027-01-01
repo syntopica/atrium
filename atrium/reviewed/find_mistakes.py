@@ -11,6 +11,8 @@ def find_mistakes(
 ) -> dict[str, Any]:
     """Reject empty and oversized failure phrases before opening the directory."""
     phrase_limit = 500
-    if len(phrase.rstrip("\n")) > phrase_limit or not phrase.strip():
+    query = phrase.removesuffix("\n")
+    phrases = tuple(" ".join(line.casefold().split()) for line in query.split("\n"))
+    if len(query) > phrase_limit or not all(phrases):
         raise ValueError
-    return review_matches(db, project, directory, page, " ".join(phrase.casefold().split()))
+    return review_matches(db, project, directory, page, phrases)

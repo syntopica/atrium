@@ -29,7 +29,9 @@ def run_local_read(args: Namespace, state: Path) -> int:
 
             return run_context_plus(args, state)
         inventory = read_inventory(sys.stdin) if args.command == "support" else None
-        phrase = sys.stdin.readline(502) if args.command == "mistakes" else None
+        phrase = None
+        if args.command == "mistakes":
+            phrase = sys.stdin.read(502) if args.all_lines else sys.stdin.readline(502)
         with closing(open_admitted_store(args.index)) as db, read_snapshot(db):
             if inventory is not None:
                 result = support_report(

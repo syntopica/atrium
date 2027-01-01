@@ -28,6 +28,13 @@ def add_support_parser(subcommands: SubParsers) -> None:
         help="Show one grounded source chain before and after a proposal",
     )
     support.add_argument(
+        "--review-plan",
+        action="store_true",
+        help="Group downstream claims by support loss and flag other reviewed chunks "
+        "linking to the target note. Requires an active proposal against a supported "
+        "passage for a non-null plan. No changes are applied.",
+    )
+    support.add_argument(
         "--timeline",
         choices=("known", "effective"),
         help="Trace changes for --explain LABEL along one clock, excluding the proposal",

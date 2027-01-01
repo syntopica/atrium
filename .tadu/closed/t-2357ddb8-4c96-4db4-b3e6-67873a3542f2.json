@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-2357ddb8-4c96-4db4-b3e6-67873a3542f2",
+  "title": "Prioritize unsupported claims and separate note references in correction previews",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "A link alone cannot establish loss of support. Derive a review plan from the admitted inventory and the proposal, rejecting future and stale references."
+  ],
+  "closed": "2027-01-01",
+  "result": "Prioritize unsupported claims and separate note references in correction previews",
+  "evidence": [
+    "28 targeted checks, documentation example, all 58 help screens and SQL gate passed. Frozen link replay classified 276 synthetic dependency cases correctly and reported zero false losses."
+  ]
+}

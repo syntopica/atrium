@@ -6,6 +6,7 @@ import sys
 
 import pytest
 from context_corpus import corpus as corpus  # noqa: PLC0414
+from write_local_note import write_local_note
 
 from atrium.cli import main
 
@@ -57,7 +58,7 @@ class TestSupportCommand:
     def run(self, corpus, capsys, monkeypatch):
         _, project, _, index = corpus
 
-        def invoke(case, code=0, *, explain=None, timeline=None):
+        def invoke(case, code=0, *, explain=None, timeline=None, plan=False):
             monkeypatch.setattr(
                 sys, "stdin", io.StringIO(case if isinstance(case, str) else json.dumps(case))
             )
@@ -66,6 +67,8 @@ class TestSupportCommand:
                 args.extend(["--explain", explain])
             if timeline is not None:
                 args.extend(["--timeline", timeline])
+            if plan:
+                args.append("--review-plan")
             assert main(args) == code
             result = capsys.readouterr()
             assert not result.err
@@ -73,6 +76,56 @@ class TestSupportCommand:
             return json.loads(result.out)
 
         return invoke
+
+    def test_review_plan(self, run):
+        case = self._case()
+        case["entries"]["uncertain"] = self._entry(7, ["root"], ["later"])
+        case["entries"]["stale"] = self._entry(8, ["root"], record="missing")
+        original = run(case, explain="dual", timeline="known")
+        result = run(case, plan=True, explain="dual", timeline="known")
+        assert result.pop("review_plan") == {
+            "lost_support": ["child", "joint"],
+            "needs_evidence": ["uncertain"],
+            "still_supported": ["dual"],
+            "previously_unresolved": ["stale"],
+            "linked_chunks_only": [],
+            "warnings": [],
+        }
+        assert result == original
+        assert "later" not in json.dumps(result)
+        for date in (self.september, self.november):
+            case["known_at"] = date
+            assert run(case, plan=True)["review_plan"] is None
+        case["known_at"] = self.october
+        case["proposal"] = None
+        assert run(case, plan=True)["review_plan"] is None
+
+    def test_review_plan_links(self, run, corpus):
+        db, _, _, _ = corpus
+        case = self._case()
+        for label, body in (
+            ("root", "original policy"),
+            ("child", "derived [[root]]"),
+            ("mention", "private text [[root]]"),
+            ("later", "future [[root]]"),
+            ("plain", "no reference"),
+            ("shadow", "other [[root]]"),
+        ):
+            path = "docs/sub/shadow.md" if label == "shadow" else f"docs/{label}.md"
+            note = write_local_note(db, path, body)
+            entry = case["entries"].setdefault(label, self._entry(0))
+            entry["passage"].update(record_id=note.record_id, revision=note.source_sha256)
+        write_local_note(db, "docs/sub/root.md", "local")
+        result = run(case, plan=True)
+        assert result["review_plan"]["linked_chunks_only"] == ["mention"]
+        assert result["review_plan"]["lost_support"] == ["child", "joint"]
+        assert "mention" not in result["impact"]
+        for hidden in ("private text", "docs/", "later", note.record_id):
+            assert hidden not in json.dumps(result)
+        write_local_note(db, "docs/mention.md", "changed [[root]]")
+        assert run(case, plan=True)["review_plan"]["linked_chunks_only"] == []
+        write_local_note(db, "docs/root.md", "stale")
+        assert run(case, plan=True)["review_plan"] is None
 
     def test_preview_and_reversal(self, run):
         case = self._case()

@@ -260,6 +260,8 @@ Use [reviewed topics and direct links](evaluations/2026-12-31-local-reads.md) fo
 
 Use [local support review](evaluations/2026-12-31-temporal-replay.md#local-support-review) to inspect dated evidence and preview the downstream effects of a correction without applying it.
 
+For multiple claims, use the [correction review plan](evaluations/2026-12-31-temporal-replay.md#prioritize-a-proposed-correction) to prioritize checks. The plan considers only labels in your inventory. Use [backlinks](#find-incoming-links) to discover additional references before deciding which dependencies to include.
+
 The optional local [context-plus command](evaluations/2026-12-31-local-reads.md#keep-the-linked-page-and-inspect-displaced-history) keeps the original evidence and allows one separately budgeted conversation when sibling links occupy the last slots.
 
 ## Keep retired tools searchable

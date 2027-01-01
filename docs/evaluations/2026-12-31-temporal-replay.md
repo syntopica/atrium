@@ -75,6 +75,30 @@ For each derived entry, `[["original", "check"], ["backup"]]` means both origina
 
 The output includes the baseline states and an impact map of downstream labels to pairs of before and after states. The target itself is excluded from impact. With only the example entry the impact map is empty. No evidence text is returned. The tool writes no corrections and does not change retrieval.
 
+### Prioritize a proposed correction
+
+Use the [local support inventory](#local-support-review) above with a non-null proposal. Start in the project directory on a machine with the local index. Set the observation and effective dates for the decision you need to review. The command reads JSON from stdin and leaves the index and inventory unchanged.
+
+```sh
+atrium support --project . --review-plan < inventory.json
+```
+
+The optional `review_plan` groups labels alphabetically within each category. A null plan means the proposal is missing, inactive at the selected dates or aimed at a passage without established support. Check the target's baseline state and dates. An active plan with empty lists means the inventory yielded no candidates.
+
+| Group | Reason to inspect it |
+| --- | --- |
+| `lost_support` | All previously valid routes now fail. Verify the claim before reusing it. Loss of support alone cannot establish that the claim is false. |
+| `needs_evidence` | A supported claim becomes uncertain. Investigate missing revisions or unresolved alternatives. |
+| `still_supported` | Another route keeps the claim grounded. Inspect the remaining sources with `--explain LABEL`. |
+| `previously_unresolved` | The downstream claim was already unsupported or unknown. Check the original evidence separately. |
+| `linked_chunks_only` | A supported inventory entry lies in a chunk linking to the target note, outside the declared dependency graph for this correction. Read the source before adding a dependency. |
+
+For example, if a procedure requires a decision and a checklist requires the procedure, both can lose support. A second procedure with an independent valid source stays supported. A note that merely links to the decision can appear in the last group without affecting either procedure.
+
+Link checks use the current local snapshot, even for historical dates. They examine the whole citing chunk and destination note within one provider. A link can fall outside the labeled span. Only observed, supported inventory entries can appear as link-only candidates. A non-note target yields no link suggestions. The `warnings` list reports invalid source paths or the 50-link scan limit. Use [backlinks](../retrieval.md#find-incoming-links) to discover notes outside the inventory. No passage text or paths appear in the plan.
+
+The [repository replay](2026-12-31-local-reads.md#repository-link-replay) keeps each of 92 real links fixed and supplies three synthetic dependency graphs per link. The claim requires the target, has a second independent source, or has no declared dependency. All 276 classifications matched, including zero false losses among the 184 controls. This measures classification given reviewed relationships. It does not evaluate automatic extraction of dependencies.
+
 ### Which source keeps a claim supported?
 
 Use `atrium support --project . --explain dual < inventory.json` with a reviewed entry named `dual`. This applies the [source tracking idea from LightRAG](../studies/2026-12-31-memory-capabilities.md#4-show-which-other-statements-a-correction-affects) to exact reviewed passages. If `dual` has alternatives `[["root"], ["sibling"]]` and the proposal invalidates the first of two eligible direct sources, its status stays supported. The added `proof` field shows the switch.

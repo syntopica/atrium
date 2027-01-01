@@ -684,7 +684,8 @@ options:
 ## atrium support
 
 ```text
-usage: atrium support [-h] --project PROJECT [--explain LABEL] [--timeline {known,effective}]
+usage: atrium support [-h] --project PROJECT [--explain LABEL] [--review-plan]
+                      [--timeline {known,effective}]
 
 Preview a correction against the local index without applying it. Supply one reviewed JSON
 object on stdin with known_at, effective_at, entries, corrections and proposal. See
@@ -695,6 +696,9 @@ options:
   -h, --help            show this help message and exit
   --project PROJECT     Directory inside the project to use for this request
   --explain LABEL       Show one grounded source chain before and after a proposal
+  --review-plan         Group downstream claims by support loss and flag other reviewed chunks
+                        linking to the target note. Requires an active proposal against a
+                        supported passage for a non-null plan. No changes are applied.
   --timeline {known,effective}
                         Trace changes for --explain LABEL along one clock, excluding the
                         proposal

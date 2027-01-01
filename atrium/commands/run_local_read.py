@@ -41,6 +41,7 @@ def run_local_read(args: Namespace, state: Path) -> int:
                     inventory,
                     explain=args.explain,
                     timeline=args.timeline,
+                    review_plan=args.review_plan,
                 )
             elif phrase is not None:
                 result = find_mistakes(

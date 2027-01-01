@@ -134,6 +134,10 @@ def test_feedback_review(
             "staleness",
         ]
         assert [c for row in rows for c in row["corrections"]] == ([decision] if active else [])
+        assert review([*args, "--as-of", date, "--stale", "--revision", record, "c" * 32]) == 0
+        group = json.loads(capsys.readouterr().out)
+        assert group["ratings"] == {"outdated": 2}
+        assert group["flags"] == [row for row in rows if row["rating"] == "outdated"]
     assert review([str(tmp_path)]) == 0
     assert all(not json.loads(line)["corrections"] for line in capsys.readouterr().out.splitlines())
     assert before == {p: p.read_bytes() for p in tmp_path.iterdir()}

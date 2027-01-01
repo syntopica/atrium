@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-b5ee591b-9ad0-400a-bf46-626153249777",
+  "title": "Build a searchable offline queue of stale revisions and their conflicting votes",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Extend the operator CLI beyond anonymous counts. Preserve request-specific decisions and allow exact revision lookup without copying questions."
+  ],
+  "closed": "2027-01-01",
+  "result": "Build a searchable offline queue of stale revisions and their conflicting votes",
+  "evidence": [
+    "uv run --extra server pytest -n0 -q tests/test_stale_revisions.py tests/test_feedback_review.py passed 22 cases covering grouping, exact lookup, malformed input, dated corrections and withdrawal."
+  ]
+}

@@ -164,6 +164,17 @@ uv run --extra server python -m atrium.feedback.review "$ATRIUM_FEEDBACK_DIR" --
 
 Keep stdout private. Each local or hosted event produces one JSON line with its structured fields, a category and a list of active corrections. Helpful and irrelevant votes concern relevance. A preferred pair is a preference. A missing result is a miss or an unverified discovery if a reference was supplied. Outdated votes flag possible staleness. Repeated votes stay separate and never establish a correction. The command reads the original request-target JSON filenames and ignores non-JSON files. Discard partial output on a nonzero exit.
 
+To investigate repeated reports, run the private review with these filters.
+
+```sh
+uv run --extra server python -m atrium.feedback.review "$ATRIUM_FEEDBACK_DIR" --stale
+uv run --extra server python -m atrium.feedback.review "$ATRIUM_FEEDBACK_DIR" --revision "$RECORD_ID" "$SOURCE_SHA256"
+```
+
+By default the command streams individual events. With `--stale` it reads the whole directory before emitting one row per flagged record and revision, ordered by descending flag count and then by the two identifiers. Each row contains the original outdated events in `flags` and counts of outdated, helpful and irrelevant votes in `ratings`. Absent counts are zero. A helpful vote may concern a different passage or question. Even repeated reports can come from the same caller. Corrections stay attached to their own flags and never hide other reports.
+
+Use `--revision` alone to see all primary votes for that exact pair or combine it with `--stale` to isolate one group. Preference alternatives and unverified discoveries are secondary references. Both modes validate all event files. Neither reads questions or passage text. This adapts the [searchable feedback idea from icm](studies/2026-12-31-memory-capabilities.md) to exact identifiers.
+
 An operator checks the original passage and replacement against their exact revisions, then appends one object per line to a private JSONL file. Use only these fields.
 
 | Field | Value |

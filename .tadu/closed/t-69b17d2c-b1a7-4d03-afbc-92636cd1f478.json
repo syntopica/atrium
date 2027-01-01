@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-69b17d2c-b1a7-4d03-afbc-92636cd1f478",
+  "title": "Handle every retired tool in a single context result",
+  "state": "done",
+  "category": "retrieval",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "retired_mentions stops at the first match. Test two retirement dates and a named alias in both declaration orders."
+  ],
+  "closed": "2027-01-01",
+  "result": "Handle every retired tool in a single context result",
+  "evidence": [
+    "All four regressions failed before the fix. uv run pytest -q tests/test_multiple_retirements.py tests/test_rank_retired.py tests/test_retirements.py -n 0 passed 12 tests including both declaration orders, alias queries and full replacement metadata."
+  ]
+}

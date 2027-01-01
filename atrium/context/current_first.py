@@ -12,7 +12,7 @@ from atrium.retrieve.hit import Hit
 def current_first(
     connection: sqlite3.Connection,
     candidates: list[tuple[Hit, str, str | None]],
-    mentions: dict[str, Retirement],
+    mentions: dict[str, list[Retirement]],
     query: str,
 ) -> tuple[list[tuple[Hit, str, str | None]], set[str]]:
     """Return the candidates reordered; nothing is dropped.

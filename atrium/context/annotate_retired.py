@@ -9,7 +9,7 @@ from atrium.context.retirement import Retirement
 
 def annotate_retired(
     response: dict[str, Any],
-    mentions: dict[str, Retirement],
+    mentions: dict[str, list[Retirement]],
     retirements: list[Retirement],
     forgotten: Callable[[], Mapping[str, int]],
 ) -> None:
@@ -24,12 +24,14 @@ def annotate_retired(
     touched = list(asked)
     counts = forgotten() if asked else {}
     for item in response["evidence"]:
-        retirement = mentions.get(item["record_id"])
-        if retirement is None:
+        named = mentions.get(item["record_id"])
+        if not named:
             continue
-        item["retired"] = retirement.terms[0]
-        if retirement not in touched:
-            touched.append(retirement)
+        primary = next((one for one in named if one in asked), named[0])
+        item["retired"] = primary.terms[0]
+        for retirement in named:
+            if retirement not in touched:
+                touched.append(retirement)
     response["retired"] = []
     for one in touched:
         entry: dict[str, Any] = {

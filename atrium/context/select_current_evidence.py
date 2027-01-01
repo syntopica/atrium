@@ -41,7 +41,9 @@ def select_current_evidence(  # noqa: PLR0913 -- link budget is independent of r
     mentions = retired_mentions(candidates, retirements)
     passages = {}
     for hit, _, _ in candidates if rank_retired(forget_ledger_file()) else ():
-        if hit.record_id in mentions and (span := current_passage(hit, query, retirements)):
+        if hit.record_id in mentions and (
+            span := current_passage(hit, query, mentions[hit.record_id])
+        ):
             passages[hit.record_id] = span
             del mentions[hit.record_id]
     ordered, excluded = current_first(connection, candidates, mentions, query)

@@ -11,11 +11,10 @@ from atrium.retrieve.hit import Hit
 from atrium.session.redact_sensitive_text import redact_sensitive_text
 
 
-def current_passage(hit: Hit, query: str, retirements: list[Retirement]) -> tuple[int, int] | None:
+def current_passage(hit: Hit, query: str, named: list[Retirement]) -> tuple[int, int] | None:
     """Keep the original ranking only for a matched line free of retired terms."""
     if hit.role not in ("assistant", "user", "synthesis") or "\n" not in hit.text:
         return None
-    named = [one for one in retirements if names_retirement(hit.text, one)]
     if not any(is_outdated_mention(hit, one) for one in named) or any(
         names_retirement(query, one) for one in named
     ):
@@ -30,9 +29,7 @@ def current_passage(hit: Hit, query: str, retirements: list[Retirement]) -> tupl
     pattern = re.compile(rf"(?<!\w){anchor}(?!\w)", re.IGNORECASE)
     start = 0
     for line in text.split("\n"):
-        if pattern.search(fold(line)) and not any(
-            names_retirement(line, one) for one in retirements
-        ):
+        if pattern.search(fold(line)) and not any(names_retirement(line, one) for one in named):
             return start, start + len(line)
         start += len(line) + 1
     return None

@@ -11,6 +11,30 @@ from atrium.store.write_conversation import write_conversation
 
 
 class TestBacklinks:
+    def test_setup_directory_is_distinct_from_sibling_file(self, corpus, capsys):
+        db, _, _, index = corpus
+        directory = write_local_note(db, "docs/sdk/index.md", "installation")
+        sibling = write_local_note(db, "docs/sdk.md", "overview")
+        body = "Después de [instalar el SDK](sdk/?lang=es#steps), ejecuta el ejemplo."
+        write_local_note(db, "docs/example.md", body)
+        for note in (directory, sibling):
+            menu = local_read(
+                index,
+                capsys,
+                "backlinks",
+                note.record_id,
+                note.source_sha256,
+                "--directory",
+                "docs",
+                "--suggest",
+            )
+            if note is sibling:
+                assert menu["backlinks"] == []
+            else:
+                assert menu["suggestions"][0]["spans"] == [
+                    {"start": 0, "end": body.index(","), "reason": "setup_instruction"}
+                ]
+
     def test_query_preserves_citation_offsets(self, corpus, capsys):
         db, _, _, index = corpus
         note = write_local_note(db, "docs/key.md", "destination")

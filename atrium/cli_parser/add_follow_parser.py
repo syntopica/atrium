@@ -9,7 +9,7 @@ def add_follow_parser(subcommands: SubParsers) -> None:
         "follow",
         help="List local note links or verify a revision-pinned path",
         description="List links from a local note. Markdown queries and fragments are ignored "
-        "for lookup. Copy IDs and revisions from the menu. "
+        "for lookup. A trailing slash selects index.md. Copy IDs and revisions from the menu. "
         "Repeat --via for intermediate selections with their original page numbers. "
         "Use --page for the final menu and --target to read a destination.",
     )

@@ -639,9 +639,10 @@ usage: atrium follow [-h] [--page {1,2,3,4,5,6,7,8,9,10}] [--target RECORD_ID RE
                      [--via RECORD_ID REVISION PAGE]
                      parent revision
 
-List links from a local note. Markdown queries and fragments are ignored for lookup. Copy IDs
-and revisions from the menu. Repeat --via for intermediate selections with their original page
-numbers. Use --page for the final menu and --target to read a destination.
+List links from a local note. Markdown queries and fragments are ignored for lookup. A
+trailing slash selects index.md. Copy IDs and revisions from the menu. Repeat --via for
+intermediate selections with their original page numbers. Use --page for the final menu and
+--target to read a destination.
 
 positional arguments:
   parent                Starting note record ID from retrieved evidence
@@ -665,9 +666,9 @@ usage: atrium backlinks [-h] --directory DIRECTORY [--page PAGE] [--suggest]
                         record_id revision
 
 List incoming Markdown and wiki links in one indexed directory. Markdown queries and fragments
-are ignored for lookup. Use the destination record_id and source_sha256 from evidence. Follow
-next_page even on an empty page. To read a source, repeat the request on the same page with
---source and the selected ID and revision.
+are ignored for lookup. A trailing slash selects index.md. Use the destination record_id and
+source_sha256 from evidence. Follow next_page even on an empty page. To read a source, repeat
+the request on the same page with --source and the selected ID and revision.
 
 positional arguments:
   record_id             Record ID of any chunk in the destination note
@@ -681,9 +682,10 @@ options:
   --page PAGE           Page of 256 source chunks, 1 to 64 (default: 1)
   --suggest             Flag English or Spanish setup instructions, requirements,
                         dependencies, attributed findings and parenthesized evidence or
-                        measurement links. Setup cues include 'Before starting, follow' and
-                        'Para empezar, completa'. Returns unreviewed spans in the redacted
-                        source chunk. Use --source to check them.
+                        measurement links. Setup cues include 'Before starting, follow', 'Para
+                        empezar, completa' and linked steps such as 'After installing'.
+                        Returns unreviewed spans in the redacted source chunk. Use --source to
+                        check them.
   --source RECORD_ID REVISION
                         Recheck the link and return a bounded source excerpt
 ```

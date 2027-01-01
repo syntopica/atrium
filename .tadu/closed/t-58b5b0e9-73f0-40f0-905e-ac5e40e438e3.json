@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-58b5b0e9-73f0-40f0-905e-ac5e40e438e3",
+  "title": "Evaluate frozen setup hints outside the original course family",
+  "state": "done",
+  "category": "measurement",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Evaluate frozen setup hints outside the original course family",
+  "evidence": [
+    "Frozen rules resolved 21/23 installation links and missed four instructions across FastAPI and Transformers. Revised resolver and hints matched 23/23 links, 4/4 instructions and left 19 controls silent. All prior replays, 92 focused tests, 58 command screens and CLI examples passed."
+  ]
+}

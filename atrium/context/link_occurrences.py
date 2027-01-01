@@ -28,7 +28,9 @@ def link_occurrences(
         if ":" in target or "\\" in target or target.startswith("/") or "\x00" in target:
             targets.append((*match.span(), ()))
             continue
-        if not PurePosixPath(target).suffix:
+        if match.group(2) and target.endswith("/"):
+            target += "index.md"
+        elif not PurePosixPath(target).suffix:
             target += ".md"
         relative = note_path(posixpath.normpath(str(PurePosixPath(origin).parent / target)))
         root = note_path(posixpath.normpath(target))

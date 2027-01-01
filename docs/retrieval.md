@@ -220,7 +220,7 @@ Follow `next_page` even when the current menu is empty. Each page inspects 256 s
 
 The [forward resolver](evaluations/2026-12-31-local-reads.md#follow-one-curated-link) determines which Markdown and wiki links qualify. Only curated notes in the same provider count. Self-links, unlinked mentions and third-party sources do not count. Code fences spanning multiple chunks can still produce spurious matches. No ranking or index changes occur.
 
-Local Markdown links such as `[setup](guide.md?ref=course#steps)` resolve to `guide.md` in retrieval, `follow` and `backlinks`. The original link stays in the source passage. For a literal question mark in a filename, use `%3F` in Markdown. Wiki links retain literal question marks. Query-only links have no destination. If a link is missing, verify the relative path and indexed provider first.
+Local Markdown links such as `[setup](guide.md?ref=course#steps)` resolve to `guide.md` in retrieval, `follow` and `backlinks`. A trailing slash in a Markdown path selects the directory index. For example, `[setup](guide/#steps)` looks for `guide/index.md`, while `[overview](guide)` looks for `guide.md`. If the directory only has a README, link to that file explicitly. The original link stays in the source passage. For a literal question mark in a filename, use `%3F` in Markdown. Wiki links retain literal question marks. Query-only links have no destination. If a link is missing, verify the relative path and indexed provider first.
 
 ### Suggest dependencies for review
 
@@ -242,7 +242,7 @@ Each suggestion identifies the source chunk with `record_id` and `revision`, rep
 | `evidence_citation` | `The test reproduced the error ([evidence](audit.md)).` |
 | `measurement_source` | `La mediana fue de 3 ms ([tabla](results.md)).` |
 
-Setup hints can follow an introduction such as `Before running the demo, complete the [setup](install.md).` or `Para empezar, sigue las [instrucciones de configuración](install.md).` The range starts at the action verb. Read the preceding clause for scope, especially when it links to a different notebook. A missing hint can still hide a prerequisite. Inspect the remaining backlinks manually. See the [full lesson replay](evaluations/2026-12-31-local-reads.md#full-lesson-replay) for measured coverage.
+Setup hints can follow an introduction such as `Before running the demo, complete the [setup](install.md).` or `Para empezar, sigue las [instrucciones de configuración](install.md).` For these introductions the range starts at the action verb. In `After [installing the SDK](sdk/), run the demo.` and `Después de [instalar el SDK](sdk/), ejecuta el ejemplo.`, the range includes the time clause through the closing parenthesis. Check the following action before treating the installation as required. Read the preceding clause for scope, especially when it links to a different notebook. A missing hint can still hide a prerequisite. Inspect the remaining backlinks manually. See the [full lesson replay](evaluations/2026-12-31-local-reads.md#full-lesson-replay) for measured coverage.
 
 Use the suggestion's source selectors and the same page number to recheck the link. Inspect `evidence[0].text` at each range from `start` inclusive to `end` exclusive. If a revision or path changed, request a fresh menu.
 

@@ -9,7 +9,7 @@ def add_backlinks_parser(subcommands: SubParsers) -> None:
         "backlinks",
         help="Find local note chunks linking to a pinned note",
         description="List incoming Markdown and wiki links in one indexed directory. "
-        "Markdown queries and fragments are ignored for lookup. "
+        "Markdown queries and fragments are ignored for lookup. A trailing slash selects index.md. "
         "Use the destination record_id and source_sha256 from evidence. "
         "Follow next_page even on an empty page. To read a source, repeat the "
         "request on the same page with --source and the selected ID and revision.",
@@ -29,7 +29,8 @@ def add_backlinks_parser(subcommands: SubParsers) -> None:
         action="store_true",
         help="Flag English or Spanish setup instructions, requirements, dependencies, attributed findings "
         "and parenthesized evidence or measurement links. "
-        "Setup cues include 'Before starting, follow' and 'Para empezar, completa'. "
+        "Setup cues include 'Before starting, follow', 'Para empezar, completa' "
+        "and linked steps such as 'After installing'. "
         "Returns unreviewed spans in the redacted source chunk. Use --source to check them.",
     )
     parser.add_argument(

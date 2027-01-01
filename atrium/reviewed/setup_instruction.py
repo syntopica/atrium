@@ -3,14 +3,13 @@
 import re
 
 from atrium.reviewed.citation_prefix import citation_prefix
+from atrium.reviewed.installation_step import installation_step
 
 
 def setup_instruction(text: str, start: int, end: int) -> dict[str, int | str] | None:
     """Require a setup label and a nearby imperative before the link."""
     label = re.match(r"\[([^\]]+)\]\(", text[start:end])
-    if not label or not re.search(
-        r"\b(setup|installation|configuración|instalación)\b", label[1], re.I
-    ):
+    if not label:
         return None
     tail = text[end:].split("\n", 1)[0]
     if re.search(
@@ -20,6 +19,10 @@ def setup_instruction(text: str, start: int, end: int) -> dict[str, int | str] |
     ):
         return None
     prefix = citation_prefix(text, start)
+    if installation_step(prefix, label[1], tail):
+        return {"start": start - len(prefix), "end": end, "reason": "setup_instruction"}
+    if not re.search(r"\b(setup|installation|configuración|instalación)\b", label[1], re.I):
+        return None
     cue = re.search(
         r"(?:^(?:(?:before|for|to run|antes de|para) [^,\n?!]{1,200}, +)?| - )"
         r"_?(?P<action>(?:follow|complete|siga|sigue|completa)"

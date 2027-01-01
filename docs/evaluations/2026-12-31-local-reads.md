@@ -122,6 +122,24 @@ We labeled ten paired directions to complete setup or configure a project and tw
 
 Only the baseline used unseen documents. The revised rules used these examples during development. The labels have no independent human review and the translations share source material.
 
+### Installation replay
+
+The [installation replay](../../benchmarks/capabilities/installation_replay.py) tests links to installation steps outside the course repositories. Use local Git checkouts named `fastapi` and `transformers` beside Atrium with the pinned [FastAPI](https://github.com/fastapi/fastapi/tree/f36b866a78e6593d2d29ea61cf679a543ea81cb7) and [Transformers](https://github.com/huggingface/transformers/tree/bca8e2bce57fcb10b418a54c37b8585d35449c16) revisions available. From Atrium run
+
+```sh
+uv run --extra server python -m benchmarks.capabilities.installation_replay ..
+```
+
+The [manifest](../../benchmarks/capabilities/installation_cases.json) labels each reference before scoring. The replay indexes complete source and destination documents in memory, reopens each backlink by revision and checks its redacted offsets. Output groups file and line numbers by label and outcome. A missing link counts separately from a resolved control that stayed silent. If Git cannot read a revision, fetch the pinned history. If a fixture fails, check the selected line and chunk boundaries before interpreting scores.
+
+| Sample | Resolved at `f2884e4` | Resolved after fix | Installation hints before | Installation hints after | Controls flagged after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FastAPI English | 6/7 | 7/7 | 0/1 | 1/1 | 0/6 |
+| FastAPI Spanish | 6/7 | 7/7 | 0/1 | 1/1 | 0/6 |
+| Transformers English | 9/9 | 9/9 | 0/2 | 2/2 | 0/7 |
+
+Both missing references pointed to `tutorial/`. The baseline left all 17 resolved controls silent. The revised rules recognize linked installation actions and explicit install directives. The four positives include one translation pair. We used the misses for tuning, so only the baseline measures the frozen rules on fresh examples. The labels have no independent human review.
+
 ## Keep the linked page and inspect displaced history
 
 ```sh

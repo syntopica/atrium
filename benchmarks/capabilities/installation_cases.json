@@ -1,0 +1,30 @@
+{
+  "fastapi": {
+    "revision": "f36b866a78e6593d2d29ea61cf679a543ea81cb7",
+    "roots": ["docs/en/docs", "docs/es/docs"],
+    "destination": "tutorial/index.md",
+    "sources": {
+      "ai-development.md": {"7": true},
+      "index.md": {"193": false},
+      "advanced/index.md": {"5": false, "19": false},
+      "how-to/index.md": {"11": false},
+      "python-types.md": {"294": false, "340": false}
+    }
+  },
+  "transformers": {
+    "revision": "bca8e2bce57fcb10b418a54c37b8585d35449c16",
+    "roots": ["docs/source/en"],
+    "destination": "installation.md",
+    "sources": {
+      "conversations.md": {"27": true},
+      "add_new_model.md": {"121": true},
+      "troubleshooting.md": {"46": false},
+      "model_sharing.md": {"25": false},
+      "reference/environment_variables.md": {"27": false},
+      "kernel_doc/overview.md": {"30": false},
+      "nvidia_gpu.md": {"23": false},
+      "index.md": {"87": false},
+      "community_integrations/candle.md": {"37": false}
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-e26f43dd-cdbf-49e2-be1b-817c340c4165",
+  "title": "Evaluate dependency suggestions on independently labeled documentation",
+  "state": "done",
+  "category": "measurement",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Freeze passages and expected dependency labels from external docs before measuring. Keep development and held-out comparisons separate."
+  ],
+  "closed": "2027-01-01",
+  "result": "Evaluate dependency suggestions on independently labeled documentation",
+  "evidence": [
+    "Pinned external citation replay went from 0/7 to 7/7 with no flags on 17 controls. Labels preceded scoring but were used for tuning and lack independent human review. Verified 92 backlinks, 204 paths, 276 review cases, 47 focused tests, 58 help screens and four CLI examples."
+  ]
+}

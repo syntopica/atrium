@@ -26,7 +26,8 @@ def add_backlinks_parser(subcommands: SubParsers) -> None:
     parser.add_argument(
         "--suggest",
         action="store_true",
-        help="Flag explicit English or Spanish dependencies and attributed findings beside verified links. "
+        help="Flag English or Spanish requirements, dependencies, attributed findings "
+        "and parenthesized evidence or measurement links. "
         "Returns unreviewed spans in the redacted source chunk. Use --source to check them.",
     )
     parser.add_argument(

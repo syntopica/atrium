@@ -8,6 +8,65 @@ from write_local_note import write_local_note
 
 
 class TestDependencySuggestions:
+    def test_wrapped_citations(self, corpus, capsys):
+        db, _, _, index = corpus
+        note = write_local_note(db, "docs/key.md", "destination")
+        statements = [
+            "El proceso\nnecesita una [[key]].",
+            "It\nneeds a [workspace](key.md).",
+            "Measured latency did not\nchange ([evidence](key.md))",
+            "La mediana fue de 3 ms\n([tabla](key.md))",
+            "Storage fell (12 MB vs 8 MB,\n  [table](key.md))",
+        ]
+        body = "Earlier. " + ".\n".join(s.rstrip(".") for s in statements)
+        write_local_note(db, "docs/ref.md", body)
+        menu = local_read(
+            index,
+            capsys,
+            "backlinks",
+            note.record_id,
+            note.source_sha256,
+            "--directory",
+            "docs",
+            "--suggest",
+        )
+        spans = menu["suggestions"][0]["spans"]
+        assert [s["reason"] for s in spans] == [
+            "requires",
+            "requires",
+            "evidence_citation",
+            "measurement_source",
+            "measurement_source",
+        ]
+        assert [body[s["start"] : s["end"]] for s in spans] == statements
+
+    def test_unrelated_citations(self, corpus, capsys):
+        db, _, _, index = corpus
+        note = write_local_note(db, "docs/key.md", "destination")
+        cases = [
+            "It does not\nneed a [workspace](key.md).",
+            "El proceso no\nnecesita una [[key]].",
+            "It\n\nneeds a [[key]].",
+            "See also ([evidence](key.md)).",
+            "The median fell ([table](key.md))?",
+            "The mean fell. More details ([table](key.md)).",
+            "Measured in seconds.\n\n([table](key.md))",
+            "Example: a median of 3 ms ([table](key.md))",
+            "The median fell ([table](key.md)",
+        ]
+        write_local_note(db, "docs/ref.md", "\n\n".join(cases))
+        menu = local_read(
+            index,
+            capsys,
+            "backlinks",
+            note.record_id,
+            note.source_sha256,
+            "--directory",
+            "docs",
+            "--suggest",
+        )
+        assert menu["suggestions"] == []
+
     def test_attributed_findings(self, corpus, capsys):
         db, _, _, index = corpus
         note = write_local_note(db, "docs/key.md", "destination")

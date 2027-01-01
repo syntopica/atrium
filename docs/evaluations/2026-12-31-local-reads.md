@@ -72,6 +72,20 @@ The [suggestion pass](../retrieval.md#suggest-dependencies-for-review) tests the
 
 Run `uv run --extra server pytest -n0 -q tests/test_dependency_suggestions.py` for bilingual cues, redacted positions, stale selectors, negation, questions, code fences, the link limit and a shadowed destination. Run the [repository replay](#repository-link-replay) to compare suggestions with verified links.
 
+### External citation replay
+
+On 2027-01-01 we labeled 24 English links in seven documents from Tadu and Codeality before running the baseline. The [manifest](../../benchmarks/capabilities/citation_cases.json) pins Git revisions, paths, line numbers and expected reasons. A null label marks a control. The sample includes one wrapped requirement, two evidence citations and four measurement sources.
+
+With local Git checkouts named `tadu` and `codeality` beside Atrium, run the following from the Atrium root.
+
+```sh
+uv run --extra server python -m benchmarks.capabilities.citation_replay ..
+```
+
+Each case uses an in-memory index with the original paragraph and a placeholder at the verified destination path. A match requires the correct reason and a span containing the exact resolved link in the redacted chunk. If a revision is unavailable, fetch the pinned history into the corresponding checkout. An unresolved or ambiguous link stops the run.
+
+Revision `3d49c0a` matched 0 of 7 positives. After tuning on these misses, the rules matched 7 of 7 with the expected reasons. Both runs left all 17 controls unflagged. The original 92-link replay still produced six attributed findings. These are development results on selected examples. The labels lack independent human review and the external sample does not measure Spanish coverage.
+
 ## Keep the linked page and inspect displaced history
 
 ```sh

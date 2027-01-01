@@ -1,0 +1,37 @@
+{
+  "tadu": {
+    "revision": "da59cb72eeeaa4ffc7db153081a4e1b7e4e0a892",
+    "files": {
+      "bench/format-study/REPORT.md": {
+        "12": null,
+        "98": "measurement_source",
+        "144": null,
+        "169": null,
+        "199": null,
+        "394": null,
+        "410": "measurement_source",
+        "429": null,
+        "563": "measurement_source",
+        "581": "measurement_source"
+      },
+      "docs/commands.md": {
+        "964": "requires",
+        "1103": null,
+        "1138": null,
+        "1176": null,
+        "1358": null,
+        "1364": null
+      },
+      "docs/guides.md": {"56": null, "80": null, "163": null, "218": null}
+    }
+  },
+  "codeality": {
+    "revision": "b0bad76c350585f1e61ba8c14e5c1202bf818603",
+    "files": {
+      "docs/standards/code-quality.md": {"378": "evidence_citation"},
+      "packages/eslint-config/README.md": {"104": "evidence_citation"},
+      "docs/standards/eslint.md": {"114": null},
+      "docs/migration.md": {"11": null}
+    }
+  }
+}

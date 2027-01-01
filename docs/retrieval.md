@@ -236,6 +236,8 @@ Each suggestion identifies the source chunk with `record_id` and `revision`, rep
 | `depends_on` | `El envío depende de [[aprobación]].` |
 | `based_on` | `The rule is based on [[policy]].` |
 | `reported_finding` | `El [[estudio]] midió 2.5 segundos.` |
+| `evidence_citation` | `The test reproduced the error ([evidence](audit.md)).` |
+| `measurement_source` | `La mediana fue de 3 ms ([tabla](results.md)).` |
 
 Use the suggestion's source selectors and the same page number to recheck the link. Inspect `evidence[0].text` at each range from `start` inclusive to `end` exclusive. If a revision or path changed, request a fresh menu.
 
@@ -245,7 +247,9 @@ atrium backlinks "$DEST_ID" "$DEST_REV" --directory docs --page "$PAGE" --sugges
 
 Check which passage in the destination actually supports the statement, whether another source suffices, and when each passage applied. Only then add the reviewed spans and dates to the [support inventory](evaluations/2026-12-31-temporal-replay.md#local-support-review). The command never marks a claim supported or writes an inventory.
 
-The rules recognize a limited set of single-line phrases beside resolved links. They can miss paraphrases, split sentences, unsupported languages and links beyond the scan limit. Quoted examples or code split across chunks can still trigger suggestions. An empty list means no pattern matched on this page. Check all remaining pages and read other backlinks when coverage matters.
+Requirements can wrap before a verb such as `needs` or `necesita`. Parenthesized Markdown citations look for evidence labels or a table label next to a measurement cue such as a median or a size in MB. These rules look back up to 400 characters and three line breaks within a paragraph. Check the original table for the units and comparison group.
+
+The rules can miss paraphrases, other line breaks, unsupported languages and links beyond the scan limit. Quoted examples or code split across chunks can still trigger suggestions. An empty list means no pattern matched on this page. Check all remaining pages and read other backlinks when coverage matters.
 
 ### Discover reviewed project topics
 

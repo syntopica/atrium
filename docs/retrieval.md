@@ -220,6 +220,33 @@ Follow `next_page` even when the current menu is empty. Each page inspects 256 s
 
 The [forward resolver](evaluations/2026-12-31-local-reads.md#follow-one-curated-link) determines which Markdown and wiki links qualify. Only curated notes in the same provider count. Self-links, unlinked mentions and third-party sources do not count. Code fences spanning multiple chunks can still produce spurious matches. No ranking or index changes occur.
 
+### Suggest dependencies for review
+
+Use the destination selectors and source directory from [incoming links](#find-incoming-links). Add `--suggest` when preparing a correction review. The command keeps all ordinary backlinks and adds a separate `suggestions` list without source text.
+
+```sh
+atrium backlinks "$DEST_ID" "$DEST_REV" --directory docs --suggest
+```
+
+Each suggestion identifies the source chunk with `record_id` and `revision`, repeats the destination selector and sets `reviewed` to false. Its `spans` list gives half-open character offsets in the redacted source chunk. The `reason` describes the wording that triggered the suggestion.
+
+| Reason | Example wording |
+| --- | --- |
+| `requires` | `Release requires [[approval]].` |
+| `depends_on` | `El envío depende de [[aprobación]].` |
+| `based_on` | `The rule is based on [[policy]].` |
+| `reported_finding` | `El [[estudio]] midió 2.5 segundos.` |
+
+Use the suggestion's source selectors and the same page number to recheck the link. Inspect `evidence[0].text` at each range from `start` inclusive to `end` exclusive. If a revision or path changed, request a fresh menu.
+
+```sh
+atrium backlinks "$DEST_ID" "$DEST_REV" --directory docs --page "$PAGE" --suggest --source "$SRC_ID" "$SRC_REV"
+```
+
+Check which passage in the destination actually supports the statement, whether another source suffices, and when each passage applied. Only then add the reviewed spans and dates to the [support inventory](evaluations/2026-12-31-temporal-replay.md#local-support-review). The command never marks a claim supported or writes an inventory.
+
+The rules recognize a limited set of single-line phrases beside resolved links. They can miss paraphrases, split sentences, unsupported languages and links beyond the scan limit. Quoted examples or code split across chunks can still trigger suggestions. An empty list means no pattern matched on this page. Check all remaining pages and read other backlinks when coverage matters.
+
 ### Discover reviewed project topics
 
 Use the indexed directory name without a trailing slash. The catalog groups active project reviews by kind and exact topic within each page. It returns paths, IDs and revisions without evidence text. Multiple notes remain separate even when their topics match. Review the alternatives before choosing one. Global preferences are available only by direct lookup.

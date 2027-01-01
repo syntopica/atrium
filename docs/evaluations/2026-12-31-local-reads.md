@@ -66,6 +66,12 @@ The [backlinks command](../retrieval.md#find-incoming-links) adapts [Obsidian's 
 
 The sample measures literal links within one documentation tree. It cannot establish whether a citing note endorses the decision or whether an agent chooses the right source. Run `uv run --extra server pytest -n0 -q tests/test_backlinks.py` for repeated links, directory boundaries, shadowed paths, third-party exclusions, pagination and stale revisions.
 
+### Dependency suggestions
+
+The [suggestion pass](../retrieval.md#suggest-dependencies-for-review) tests the explicit language approach from the [capability study](../studies/2026-12-31-memory-capabilities.md) alongside revision-checked links. The first dependency phrases matched none of the 92 frozen references. Inspection showed that some reports use the linked study as the subject of a sentence. Adding an attribution rule highlighted six source and destination pairs, all reported findings. All six links resolved again. The same documents informed the rule, so this measures coverage on development examples. It gives no independent estimate of precision or recall.
+
+Run `uv run --extra server pytest -n0 -q tests/test_dependency_suggestions.py` for bilingual cues, redacted positions, stale selectors, negation, questions, code fences, the link limit and a shadowed destination. Run the [repository replay](#repository-link-replay) to compare suggestions with verified links.
+
 ## Keep the linked page and inspect displaced history
 
 ```sh

@@ -1,0 +1,35 @@
+"""Recognize narrow bilingual wording adjacent to a verified link."""
+
+import re
+
+from atrium.reviewed.reported_finding import reported_finding
+
+
+def dependency_span(text: str, start: int, end: int) -> dict[str, int | str] | None:
+    """Return a review position without copying source text or asserting support."""
+    left = text.rfind("\n", 0, start) + 1
+    right = text.find("\n", end)
+    if right == -1:
+        right = len(text)
+    if "\n" in text[start:end]:
+        return None
+    if text[end:right].strip() not in ("", "."):
+        return reported_finding(text, start, end)
+    prefix = text[left:start]
+    match = re.fullmatch(
+        r" {0,3}(?:[-*+]\s+)?(?P<subject>\w[\w \t-]{0,119}?)\s+"
+        r"(?:(?P<requires>requires?|requieren?)|"
+        r"(?P<depends_on>depends? on|relies on|rely on|dependen? de)|"
+        r"(?P<based_on>is based on|are based on|se basan? en))\s+",
+        prefix,
+        re.IGNORECASE,
+    )
+    if not match or re.search(
+        r"\b(no|not|never|neither|without|may|might|could|if|unless|does|do|"
+        r"cannot|would|should|can|will|possibly|sin|nunca|ni|tampoco|"
+        r"quizás|si|puede|podría|example|ejemplo)\b",
+        match["subject"],
+        re.IGNORECASE,
+    ):
+        return None
+    return {"start": left + match.start("subject"), "end": right, "reason": match.lastgroup or ""}

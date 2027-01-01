@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-5bad2b74-9d1c-4e39-9e4f-9d25ec510938",
+  "title": "Suggest exact dependency passages for review from resolved note links",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Use explicit bilingual dependency cues beside verified links. Preserve neutral links and require operator review before declaring proof."
+  ],
+  "closed": "2027-01-01",
+  "result": "Suggest exact dependency passages for review from resolved note links",
+  "evidence": [
+    "45 focused tests, 58 help screens, four CLI examples and the SQL gate passed. Six attributed findings among 92 frozen linked pairs, zero outside verified links. These development cases are not a holdout."
+  ]
+}

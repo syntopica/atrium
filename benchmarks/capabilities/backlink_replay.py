@@ -6,6 +6,7 @@ from time import perf_counter
 
 from atrium.record import Record
 from atrium.reviewed.backlinks import backlinks
+from atrium.reviewed.dependency_suggestions import dependency_suggestions
 
 
 def backlink_replay(
@@ -15,6 +16,8 @@ def backlink_replay(
     notes = {row.conversation_id: (row.record_id, row.source_sha256) for row in chunks}
     expected = {(key, path) for key, paths in targets.items() for path in paths}
     found = set()
+    suggested = set()
+    findings = 0
     times = []
     for path, destination in notes.items():
         start = perf_counter()
@@ -23,6 +26,9 @@ def backlink_replay(
             pages.append(backlinks(db, destination, "docs", pages[-1]["next_page"]))
         times.append((perf_counter() - start) * 1000)
         for page, menu in enumerate(pages, 1):
+            for candidate in dependency_suggestions(db, destination, menu):
+                suggested.add((candidate["record_id"], path))
+                findings += sum(s["reason"] == "reported_finding" for s in candidate["spans"])
             for entry in menu["backlinks"]:
                 source = [entry["record_id"], entry["revision"]]
                 result = backlinks(db, destination, "docs", page, source)
@@ -32,6 +38,9 @@ def backlink_replay(
     return {
         "backlinks_expected": len(expected),
         "backlinks_verified": len(found & expected),
+        "suggested_dependencies": len(suggested),
+        "attributed_findings": findings,
+        "suggestions_outside_verified_links": len(suggested - found),
         "backlinks_unlabeled": len(found - expected),
         "backlinks_median_ms": round(median(times), 3),
     }

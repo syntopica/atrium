@@ -24,6 +24,12 @@ def add_backlinks_parser(subcommands: SubParsers) -> None:
         "--page", type=int, default=1, help="Page of 256 source chunks, 1 to 64 (default: 1)"
     )
     parser.add_argument(
+        "--suggest",
+        action="store_true",
+        help="Flag explicit English or Spanish dependencies and attributed findings beside verified links. "
+        "Returns unreviewed spans in the redacted source chunk. Use --source to check them.",
+    )
+    parser.add_argument(
         "--source",
         nargs=2,
         metavar=("RECORD_ID", "REVISION"),

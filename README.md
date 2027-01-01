@@ -62,6 +62,7 @@ To try your own material, start with [a folder of notes or a Scribe export](http
 - **Give an agent the sources.** The `atrium_context` tool returns excerpts, revision hashes, dates and warnings. Limit conversation history to one Git repository and still find notes shared across projects.
 - **Follow a decision.** Context can follow a link from one indexed note to another. You set the maximum number of results and how much text reaches the agent.
 - **Check who cites a note.** Before changing a decision, use [backlinks](https://github.com/syntopica/atrium/blob/main/docs/retrieval.md#find-incoming-links) to list references in a local directory and inspect a selected source.
+- **Find claims to review.** [Backlink suggestions](https://github.com/syntopica/atrium/blob/main/docs/retrieval.md#suggest-dependencies-for-review) flag English and Spanish statements that explicitly depend on a linked note or attribute a finding to it. Inspect the marked passage before adding it to a support inventory.
 - **Prioritize a correction.** Run [support --review-plan](https://github.com/syntopica/atrium/blob/main/docs/evaluations/2026-12-31-temporal-replay.md#prioritize-a-proposed-correction) on a reviewed inventory to separate claims that lose support from those with another source and notes that merely link to the decision.
 - **Keep a correction.** Save a decision with `atrium_remember`. Mark the older session summary it replaces so later sessions can still find the history and see the correction.
 

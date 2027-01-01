@@ -660,7 +660,8 @@ options:
 ## atrium backlinks
 
 ```text
-usage: atrium backlinks [-h] --directory DIRECTORY [--page PAGE] [--source RECORD_ID REVISION]
+usage: atrium backlinks [-h] --directory DIRECTORY [--page PAGE] [--suggest]
+                        [--source RECORD_ID REVISION]
                         record_id revision
 
 List incoming Markdown and wiki links in one indexed directory. Use the destination record_id
@@ -677,6 +678,9 @@ options:
                         Indexed source directory without a trailing slash, including
                         subdirectories
   --page PAGE           Page of 256 source chunks, 1 to 64 (default: 1)
+  --suggest             Flag explicit English or Spanish dependencies and attributed findings
+                        beside verified links. Returns unreviewed spans in the redacted source
+                        chunk. Use --source to check them.
   --source RECORD_ID REVISION
                         Recheck the link and return a bounded source excerpt
 ```

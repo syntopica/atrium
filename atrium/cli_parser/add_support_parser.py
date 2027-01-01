@@ -17,3 +17,8 @@ def add_support_parser(subcommands: SubParsers) -> None:
         metavar="LABEL",
         help="Show one grounded source chain before and after a proposal",
     )
+    support.add_argument(
+        "--timeline",
+        choices=("known", "effective"),
+        help="Trace changes for --explain LABEL along one clock, excluding the proposal",
+    )

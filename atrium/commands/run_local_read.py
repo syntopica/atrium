@@ -29,7 +29,11 @@ def run_local_read(args: Namespace, state: Path) -> int:
         with closing(open_admitted_store(args.index)) as db, read_snapshot(db):
             if inventory is not None:
                 result = support_report(
-                    db, require_workspace(args.project) or "", inventory, explain=args.explain
+                    db,
+                    require_workspace(args.project) or "",
+                    inventory,
+                    explain=args.explain,
+                    timeline=args.timeline,
                 )
             elif args.command == "follow":
                 result = follow_link(db, args.parent, args.revision, args.target, page=args.page)

@@ -57,13 +57,15 @@ class TestSupportCommand:
     def run(self, corpus, capsys, monkeypatch):
         _, project, _, index = corpus
 
-        def invoke(case, code=0, *, explain=None):
+        def invoke(case, code=0, *, explain=None, timeline=None):
             monkeypatch.setattr(
                 sys, "stdin", io.StringIO(case if isinstance(case, str) else json.dumps(case))
             )
             args = ["--index", str(index), "support", "--project", str(project)]
             if explain is not None:
                 args.extend(["--explain", explain])
+            if timeline is not None:
+                args.extend(["--timeline", timeline])
             assert main(args) == code
             result = capsys.readouterr()
             assert not result.err
@@ -184,3 +186,70 @@ class TestSupportCommand:
         case["entries"]["joint"]["alternatives"] = [["child", "dual"]]
         expected = {"joint": ["child", "dual"], "child": ["root"], "dual": ["root"], "root": []}
         assert run(case, explain="joint")["proof"] == {"before": expected, "after": expected}
+
+    def test_knowledge_timeline(self, run):
+        case = self._case()
+        case["corrections"] = [case["proposal"]]
+        case["proposal"] = None
+        case["known_at"] = self.november
+        events = run(case, explain="dual", timeline="known")["timeline"]
+        assert events == [
+            {"at": "2026-09-01T00:00:00+00:00", "state": "supported", "sources": ["root"]},
+            {"at": "2026-10-01T00:00:00+00:00", "state": "supported", "sources": ["sibling"]},
+            {"at": "2026-11-01T00:00:00+00:00", "state": "supported", "sources": ["root"]},
+        ]
+        case["known_at"] = self.october
+        assert run(case, explain="dual", timeline="known")["timeline"] == events[:2]
+        case["corrections"] = []
+        case["proposal"] = self._case()["proposal"]
+        assert run(case, explain="dual", timeline="known")["timeline"] == events[:1]
+
+    def test_effective_timeline(self, run):
+        case = self._case()
+        case["corrections"] = [dict(case["proposal"], effective="2026-09-15T02:00:00+02:00")]
+        case["proposal"] = None
+        case["effective_at"] = self.november
+        case["entries"]["sibling"]["expires"] = self.october
+        events = run(case, explain="dual", timeline="effective")["timeline"]
+        assert events == [
+            {"at": "2026-09-01T00:00:00+00:00", "state": "supported", "sources": ["root"]},
+            {"at": "2026-09-15T00:00:00+00:00", "state": "supported", "sources": ["sibling"]},
+            {"at": "2026-10-01T00:00:00+00:00", "state": "unsupported", "sources": []},
+        ]
+        case["known_at"] = self.september
+        assert run(case, explain="dual", timeline="effective")["timeline"] == events[:1]
+
+    @pytest.mark.parametrize("axis", ["known", "effective"])
+    def test_timeline_bounds(self, run, axis):
+        case = self._case()
+        assert run(case, 1, timeline=axis) == {"error": "local_evidence_unavailable"}
+        for label in ("missing", "later"):
+            assert run(case, explain=label, timeline=axis)["timeline"] == []
+        case["entries"]["root"] = self._entry(0, record="other")
+        assert run(case, explain="joint", timeline=axis)["timeline"] == [
+            {"at": "2026-09-01T00:00:00+00:00", "state": "unknown", "sources": []},
+        ]
+
+    def test_timeline_waits_for_observed_support(self, run):
+        case = self._case()
+        case["entries"]["root"]["observed"] = self.october
+        case["entries"]["loop"]["alternatives"] = [["loop"], ["joint"]]
+        assert run(case, explain="loop", timeline="known")["timeline"] == [
+            {"at": "2026-09-01T00:00:00+00:00", "state": "unknown", "sources": []},
+            {
+                "at": "2026-10-01T00:00:00+00:00",
+                "state": "supported",
+                "sources": ["root", "sibling"],
+            },
+        ]
+
+    def test_timeline_skips_unrelated_boundaries(self, run):
+        from unittest.mock import patch
+
+        from atrium.temporal.snapshot import snapshot
+
+        case = self._case()
+        case["entries"]["sibling"]["observed"] = self.october
+        with patch("atrium.temporal.support_timeline.snapshot", wraps=snapshot) as replay:
+            run(case, explain="child", timeline="known")
+        assert replay.call_count == 1

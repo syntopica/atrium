@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-c914b5be-ed85-4708-9f9f-64023ca4e4c2",
+  "title": "Trace changes in reviewed support on the knowledge and effective timelines",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Trace changes in reviewed support on the knowledge and effective timelines",
+  "evidence": [
+    "21 passed with uv run --extra server pytest -n0 -q tests/test_support_command.py tests/test_temporal_replay.py. Both clocks cover retroactive changes, alternatives, withdrawal, future exclusions and unrelated boundaries."
+  ]
+}

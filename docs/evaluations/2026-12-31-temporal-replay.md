@@ -89,3 +89,21 @@ Use `atrium support --project . --explain dual < inventory.json` with a reviewed
 Each list names all jointly required sources for that step. An empty list marks direct evidence. Follow the labels in the supplied inventory to see the exact revisions and spans. Shared sources appear once. The resolver selects one proof with the fewest dependency levels, breaking ties by input alternative order. It does not infer causation or rank source quality.
 
 A null proof means no grounded proof was available for that label. Check `states` and `impact` for classifications. Unknown labels and future observations also return null. Without a proposal there is no `after`. Without `--explain` the report keeps its original shape.
+
+### When did the support change?
+
+The [Memvid and Memorx survey entries](../studies/2026-12-31-memory-capabilities.md#repository-inventory) suggested timeline inspection. Run either command with the reviewed inventory above and the label to inspect.
+
+```bash
+atrium support --project . --explain original --timeline known < inventory.json
+atrium support --project . --explain original --timeline effective < inventory.json
+```
+
+- **Known** holds `effective_at` fixed and follows observations, recorded corrections and withdrawals from the claim's first observation through `known_at`.
+- **Effective** holds `known_at` fixed and follows validity starts, expiries and applicable corrections from the claim's effective start through `effective_at`.
+
+For example, a correction recorded on October 1 with effect from September 15 can change a September 20 decision. The knowledge timeline shows the switch on October 1. The effective timeline viewed on October 1 shows it on September 15. A viewer with a September knowledge cutoff sees no correction on either timeline.
+
+The extra `timeline` array starts with the first in-range state and emits a row when the classification or the selected proof's direct evidence labels change. Each row has a UTC `at`, a `state` and sorted `sources`. Simultaneous events yield one row. An empty array means the label has no visible starting point in the requested interval. Only recorded corrections count. The separate proposal preview stays hypothetical.
+
+This replays the supplied dates against revisions admitted by the current local index. It cannot restore a past index or certify that the inventory contains every historical source.

@@ -11,12 +11,21 @@ from atrium.temporal.proof_graph import proof_graph
 from atrium.temporal.reviewed_correction import reviewed_correction
 from atrium.temporal.reviewed_evidence import reviewed_evidence
 from atrium.temporal.snapshot import snapshot
+from atrium.temporal.support_timeline import support_timeline
+from atrium.temporal.timeline_window import TimelineWindow
 
 
 def support_report(
-    db: sqlite3.Connection, project: str, data: dict[str, Any], *, explain: str | None = None
+    db: sqlite3.Connection,
+    project: str,
+    data: dict[str, Any],
+    *,
+    explain: str | None = None,
+    timeline: str | None = None,
 ) -> dict[str, Any]:
     """Return only the caller's observed labels and support classifications."""
+    if timeline is not None and (explain is None or timeline not in ("known", "effective")):
+        raise ValueError
     known = datetime.fromisoformat(data["known_at"])
     effective = datetime.fromisoformat(data["effective_at"])
     entries = data["entries"]
@@ -56,8 +65,14 @@ def support_report(
             changes = downstream_impact(rows, proposal.target, known, states, proposed)
         if explain is not None:
             proof["after"] = proof_graph(keys, explain, after)
-    return {
-        **({"proof": proof} if proof else {}),
+    result: dict[str, Any] = {
         "states": {name: states[key] for name, key in keys.items() if key in states},
         "impact": {name: changes[key] for name, key in keys.items() if key in changes},
     }
+    if proof:
+        result["proof"] = proof
+    if timeline is not None and explain is not None:
+        result["timeline"] = support_timeline(
+            rows, existing, keys, explain, TimelineWindow(timeline, known, effective)
+        )
+    return result

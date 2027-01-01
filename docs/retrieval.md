@@ -175,6 +175,14 @@ By default the command streams individual events. With `--stale` it reads the wh
 
 Use `--revision` alone to see all primary votes for that exact pair or combine it with `--stale` to isolate one group. Preference alternatives and unverified discoveries are secondary references. Both modes validate all event files. Neither reads questions or passage text. This adapts the [searchable feedback idea from icm](studies/2026-12-31-memory-capabilities.md) to exact identifiers.
 
+To check whether the flagged versions and their active replacements are still available locally, use the following command.
+
+```sh
+uv run --extra server python -m atrium.feedback.review "$ATRIUM_FEEDBACK_DIR" --stale --check-index --decisions "$ATRIUM_FEEDBACK_DIR/reviews.jsonl"
+```
+
+Omit `--decisions` if you have no ledger. The check reads only revision and role metadata from one read-only snapshot of the configured local index. Set `ATRIUM_STATE` to select another state directory. Each group gains `local_revision` and each active correction gains `local_replacement`. Status `exact` includes the source's trust classification, `different` means the same record now has another revision, and `absent` means the record is missing locally. A local index can lag the hosted service. Even an exact match leaves passage boundaries and factual accuracy for the operator to verify. Third-party sources remain untrusted. An unavailable or inadmissible index fails the check before any rows are printed. Without `--check-index` the review stays independent of the index.
+
 An operator checks the original passage and replacement against their exact revisions, then appends one object per line to a private JSONL file. Use only these fields.
 
 | Field | Value |
@@ -186,7 +194,7 @@ An operator checks the original passage and replacement against their exact revi
 | `action` | `replace` or `withdraw` |
 | `effective_date` | First applicable UTC calendar day, YYYY-MM-DD. |
 
-To reverse a correction, append the same fields with `withdraw` and a later effective date. Withdraw before replacing the same passage again. Dates must increase for each passage on each event. The optional `--as-of` date selects which corrections apply, defaulting to today in UTC. All observations remain visible, even for an earlier date. The tool checks references against the feedback directory only. It never fetches passage text, edits the input, changes ranking or supersedes a record.
+To reverse a correction, append the same fields with `withdraw` and a later effective date. Withdraw before replacing the same passage again. Dates must increase for each passage on each event. The optional `--as-of` date selects which corrections apply, defaulting to today in UTC. All observations remain visible, even for an earlier date. By default the tool checks references against the feedback directory only. It never fetches passage text, edits the input, changes ranking or supersedes a record.
 
 ## Experimental local reads
 

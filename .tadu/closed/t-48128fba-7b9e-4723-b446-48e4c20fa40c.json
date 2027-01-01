@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-48128fba-7b9e-4723-b446-48e4c20fa40c",
+  "title": "Check availability of flagged revisions and active replacements in a local snapshot",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Extend private stale feedback review with opt-in metadata checks. Never expose source text or treat revision identity as a correction."
+  ],
+  "closed": "2027-01-01",
+  "result": "Check availability of flagged revisions and active replacements in a local snapshot",
+  "evidence": [
+    "uv run --extra server pytest -n0 -q tests/test_feedback_snapshot*.py tests/test_feedback_review.py tests/test_stale_revisions.py passed 27 cases including concurrent revision change, source trust, erasure, missing and corrupt indexes. uv run --extra server python -m benchmarks.schema_gate passed."
+  ]
+}

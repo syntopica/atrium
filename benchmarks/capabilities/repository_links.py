@@ -14,6 +14,7 @@ from atrium.ingest.to_note_records import to_note_records
 from atrium.reviewed.follow_link import follow_link
 from atrium.store.open_store import open_store
 from atrium.store.write_conversation import write_conversation
+from benchmarks.capabilities.path_replay import path_replay
 
 
 def repository_links() -> dict[str, int | float]:
@@ -34,6 +35,7 @@ def repository_links() -> dict[str, int | float]:
             chunks.extend(rows)
         expected = found = truncated = first = extra_pages = 0
         times = []
+        edges = {}
         for root in chunks:
             targets = {
                 posixpath.normpath(posixpath.join(posixpath.dirname(root.conversation_id), dest))
@@ -42,6 +44,7 @@ def repository_links() -> dict[str, int | float]:
                 )
             } & paths
             targets.discard(root.conversation_id)
+            edges[root.record_id] = targets
             if not targets:
                 continue
             expected += len(targets)
@@ -75,6 +78,7 @@ def repository_links() -> dict[str, int | float]:
                     first += success if page == 1 else 0
                     break
         return {
+            **path_replay(db, chunks, edges),
             "documents": len(paths),
             "chunks": len(chunks),
             "roots": len(times),

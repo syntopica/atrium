@@ -9,7 +9,7 @@ from pathlib import Path
 
 from atrium.context.require_workspace import require_workspace
 from atrium.reviewed.find_mistakes import find_mistakes
-from atrium.reviewed.follow_link import follow_link
+from atrium.reviewed.follow_path import follow_path
 from atrium.reviewed.read_review import read_review
 from atrium.reviewed.review_selector import ReviewSelector
 from atrium.reviewed.topic_catalog import topic_catalog
@@ -48,7 +48,9 @@ def run_local_read(args: Namespace, state: Path) -> int:
                     db, require_workspace(args.project) or "", args.directory, args.page
                 )
             elif args.command == "follow":
-                result = follow_link(db, args.parent, args.revision, args.target, page=args.page)
+                result = follow_path(
+                    db, (args.parent, args.revision), args.via, args.target, args.page
+                )
             else:
                 project = require_workspace(args.project)
                 result = {

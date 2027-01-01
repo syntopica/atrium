@@ -10,3 +10,11 @@ def add_follow_parser(subcommands: SubParsers) -> None:
     follow.add_argument("revision")
     follow.add_argument("--page", type=int, default=1, choices=range(1, 11))
     follow.add_argument("--target", nargs=2, metavar=("RECORD_ID", "REVISION"))
+    follow.add_argument(
+        "--via",
+        nargs=3,
+        action="append",
+        default=[],
+        metavar=("RECORD_ID", "REVISION", "PAGE"),
+        help="Verify an intermediate menu selection, up to three in order",
+    )

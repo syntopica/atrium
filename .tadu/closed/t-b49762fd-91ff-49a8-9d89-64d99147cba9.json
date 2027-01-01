@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-b49762fd-91ff-49a8-9d89-64d99147cba9",
+  "title": "Verify explicit paths through multiple pinned note revisions in one snapshot",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Verify explicit paths through multiple pinned note revisions in one snapshot",
+  "evidence": [
+    "19 focused CLI tests passed. uv run --extra server python -m benchmarks.capabilities.repository_links reached 92/92 direct destinations and 204/204 two-edge paths with known selections."
+  ]
+}

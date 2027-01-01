@@ -84,3 +84,16 @@ The [scoped comparison](2026-12-30-scoped-candidates.md) retained the original a
 This is an estimate of conversation reach on previously studied candidates. The files cannot establish whether the new excerpt answers the question. Keeping all original IDs guarantees no removal by construction, while adding a passage can still distract the reader. These results do not meet the independent promotion gate.
 
 On the synthetic seven-link fixture in tests/test_context_plus.py, 100 alternating pairs after two warmup pairs retained identical main evidence. With a 400-character allowance, the supplement contained 84 text characters and serialized to 672 bytes with Python's default JSON encoder. Median in-process time went from 1.583 to 1.776 ms and p95 from 1.692 to 1.868 ms. The run used words and fixed scores. It excludes inference, transport and process startup.
+
+### Verify a path across multiple notes
+
+The [ByteRover comparison](../studies/2026-12-31-memory-capabilities.md#repository-inventory) raised the cost of one additional level. A reader can now name an intermediate chunk without including its text in the answer. Starting with a root menu, select a chunk by ID, revision and the page that offered it. List its links, then read one destination.
+
+```sh
+atrium follow "$ROOT" "$ROOT_REV" --via "$MIDDLE" "$MIDDLE_REV" 1
+atrium follow "$ROOT" "$ROOT_REV" --via "$MIDDLE" "$MIDDLE_REV" 1 --target "$END" "$END_REV"
+```
+
+Repeat `--via` in order for up to three intermediate selections. Each takes its own page number. The separate `--page` selects the final menu. Every request rebuilds each named edge in one read snapshot. The response includes the intermediate selectors as `via`. An unlinked chunk, a repeated record, a stale revision or a wrong page fails the read. An intermediate menu omits already visited records. A root-only call keeps the direct behavior.
+
+On the same frozen documentation, `uv run --extra server python -m benchmarks.capabilities.repository_links` reached 92 of 92 direct destinations and 204 of 204 two-edge paths. Each path counts a root chunk, a particular linked intermediate chunk and a distinct final document outside the root and intermediate documents. Only 27 of the 204 final documents also had a direct link from that root chunk, counting each path separately. Median time for the final two-edge read was 1.89 ms in one in-memory run, including revalidation and excluding menu discovery. The replay supplies the right selections. It measures reachability only.

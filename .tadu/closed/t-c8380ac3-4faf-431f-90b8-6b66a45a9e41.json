@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-c8380ac3-4faf-431f-90b8-6b66a45a9e41",
+  "title": "Deploy and verify multi-tool retirement handling on the hosted reader",
+  "state": "done",
+  "category": "retrieval",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Verify the active source override, preserve the previous code for rollback and exercise the hosted reader."
+  ],
+  "closed": "2027-01-01",
+  "result": "Deploy and verify multi-tool retirement handling on the hosted reader",
+  "evidence": [
+    "Verified all 1249 source files against Git before switching the hosted override from 5a787c2 to f2727d7. Twelve local and four isolated server cases passed. Live context returned four marked historical results. With PrivateNetwork enabled check the listening socket in /proc/<MainPID>/net/unix and match its inode to a process descriptor. Host ss cannot see that listener. Prior release retained as rollback until the next verified deployment, for operator review."
+  ]
+}

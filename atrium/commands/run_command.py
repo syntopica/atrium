@@ -120,6 +120,7 @@ def run_command(  # noqa: PLR0911, PLR0912 -- one return per subcommand; a dispa
     if args.command in {
         "search",
         "navigate",
+        "topics",
         "mistakes",
         "reviewed",
         "follow",

@@ -11,6 +11,8 @@ from atrium.context.require_workspace import require_workspace
 from atrium.reviewed.find_mistakes import find_mistakes
 from atrium.reviewed.follow_link import follow_link
 from atrium.reviewed.read_review import read_review
+from atrium.reviewed.review_selector import ReviewSelector
+from atrium.reviewed.topic_catalog import topic_catalog
 from atrium.store.erasure_unfinished_error import ErasureUnfinishedError
 from atrium.store.incompatible_index_error import IncompatibleIndexError
 from atrium.store.open_admitted_store import open_admitted_store
@@ -39,14 +41,22 @@ def run_local_read(args: Namespace, state: Path) -> int:
                 )
             elif phrase is not None:
                 result = find_mistakes(
-                    db, require_workspace(args.project) or "", args.directory, phrase
+                    db, require_workspace(args.project) or "", args.directory, phrase, args.page
+                )
+            elif args.command == "topics":
+                result = topic_catalog(
+                    db, require_workspace(args.project) or "", args.directory, args.page
                 )
             elif args.command == "follow":
                 result = follow_link(db, args.parent, args.revision, args.target, page=args.page)
             else:
                 project = require_workspace(args.project)
                 result = {
-                    "review": read_review(db, project or "", args.kind, args.note, args.topic)
+                    "review": read_review(
+                        db,
+                        project or "",
+                        ReviewSelector(args.kind, args.note, args.topic, args.revision),
+                    )
                 }
     except (
         ValueError,

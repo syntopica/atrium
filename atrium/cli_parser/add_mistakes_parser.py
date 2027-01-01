@@ -14,3 +14,4 @@ def add_mistakes_parser(subcommands: SubParsers) -> None:
     parser.add_argument(
         "--directory", required=True, help="Indexed review directory, including subdirectories"
     )
+    parser.add_argument("--page", type=int, default=1)

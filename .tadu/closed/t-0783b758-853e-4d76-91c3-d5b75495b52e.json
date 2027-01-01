@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-0783b758-853e-4d76-91c3-d5b75495b52e",
+  "title": "Discover reviewed topics by project and pin selected revisions across paged reads",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Discover reviewed topics by project and pin selected revisions across paged reads",
+  "evidence": [
+    "16 passed with uv run --extra server pytest -n0 -q tests/test_local_reads.py tests/test_review_discovery.py tests/test_build_parser.py. Stale revision refused and boundary fragments suppressed. Disposable database gate passed."
+  ]
+}

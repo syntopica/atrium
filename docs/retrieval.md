@@ -198,6 +198,18 @@ To reverse a correction, append the same fields with `withdraw` and a later effe
 
 ## Experimental local reads
 
+### Discover reviewed project topics
+
+Use the indexed directory name without a trailing slash. The catalog groups active project reviews by kind and exact topic within each page. It returns paths, IDs and revisions without evidence text. Multiple notes remain separate even when their topics match. Review the alternatives before choosing one. Global preferences are available only by direct lookup.
+
+```sh
+atrium topics --project . --directory reviews
+atrium topics --project . --directory reviews --page 2
+atrium reviewed preference format --project . --note reviews/format.md --revision "$REVISION"
+```
+
+Set `REVISION` to the selected `review_revision`. The optional pin rejects a changed note before returning any evidence. The reader still checks current eligibility and every citation. A pin cannot freeze expiry or reconstruct an earlier index.
+
 ### Find a reviewed procedure by a past failure
 
 Run the command below and type one non-sensitive phrase followed by Enter. Use an indexed directory of [reviewed procedure notes](evaluations/2026-12-31-local-reads.md#read-a-reviewed-topic). Omit the trailing slash. The directory includes nested notes.
@@ -208,13 +220,13 @@ atrium mistakes --project . --directory reviews
 
 For example, enter `mail routing` to find procedures whose cited failure contains that phrase. Search reads one line of up to 500 characters from stdin, ignores case and collapses whitespace. Only the redacted failure interval is searched. Every citation, including an optional stop condition, must pass the same checks as a direct read. The command uses the local index and never reads the feedback journal or creates embeddings.
 
-Each match supplies a note path, topic, review ID and revision. Select a match and inspect the full procedure with its topic and path. Compare the returned review revision to the one you selected. Multiple matches remain separate. Their frequency carries no weight.
+Each match supplies a note path, topic, review ID and revision. Select a match and inspect the full procedure with its topic and path. Pin the revision you selected with `--revision`. Multiple matches remain separate. Their frequency carries no weight.
 
 ```sh
-atrium reviewed procedure delivery --project . --note reviews/sub/mail.md
+atrium reviewed procedure delivery --project . --note reviews/sub/mail.md --revision "$REVISION"
 ```
 
-Search checks up to 256 indexed note chunks in path order. The warning `incomplete_review_search` means a larger directory, fragmented note, malformed review or invalid citation prevented complete inspection. Narrow the directory or check the source. Conflicting entries in one note, inactive reviews and reviews belonging to other projects cannot produce a match. An empty list covers only eligible reviewed evidence in the selected directory.
+Both discovery commands check 256 indexed note chunks per page in path order. Pass the returned `next_page` as `--page` and repeat the same query. Each request opens a fresh snapshot. Restart if the directory changes. After page 64, narrow the directory. The warning `incomplete_review_search` means a larger directory, fragmented note, malformed review or invalid citation prevented complete inspection. Narrow the directory or check the source. Conflicting entries in one note, inactive reviews and reviews belonging to other projects cannot produce a match. An empty list covers only eligible reviewed evidence in the selected directory.
 
 Use [reviewed topics and direct links](evaluations/2026-12-31-local-reads.md) for explicit local preference, procedure and link reads. These commands do not change ordinary context retrieval.
 

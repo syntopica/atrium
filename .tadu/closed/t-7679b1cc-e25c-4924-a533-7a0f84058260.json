@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-7679b1cc-e25c-4924-a533-7a0f84058260",
+  "title": "Find notes linking to an exact local note revision",
+  "state": "done",
+  "category": "retrieval",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "Borrow explicit incoming link discovery from Obsidian. Verify the same provider and resolution order, show selectors before text and replay frozen repository links."
+  ],
+  "closed": "2027-01-01",
+  "result": "Find notes linking to an exact local note revision",
+  "evidence": [
+    "Repository replay rechecked all 92 incoming pairs across 822 chunks, zero unlabeled pairs and 204 forward paths. Verified a live local source, both documented examples, 58 help screens, 28 tests and a disposable SQL gate."
+  ]
+}

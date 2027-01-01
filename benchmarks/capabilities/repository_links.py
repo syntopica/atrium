@@ -14,6 +14,7 @@ from atrium.ingest.to_note_records import to_note_records
 from atrium.reviewed.follow_link import follow_link
 from atrium.store.open_store import open_store
 from atrium.store.write_conversation import write_conversation
+from benchmarks.capabilities.backlink_replay import backlink_replay
 from benchmarks.capabilities.path_replay import path_replay
 
 
@@ -78,6 +79,7 @@ def repository_links() -> dict[str, int | float]:
                     first += success if page == 1 else 0
                     break
         return {
+            **backlink_replay(db, chunks, edges),
             **path_replay(db, chunks, edges),
             "documents": len(paths),
             "chunks": len(chunks),

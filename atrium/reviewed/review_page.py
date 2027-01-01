@@ -22,8 +22,8 @@ def review_page(
     offset = (page - 1) * maximum - skip
     # In binary order "0" immediately follows "/", excluding sibling directories.
     rows = db.execute(
-        load_sql("context/review_directory"),
-        (directory + "/", directory + "0", maximum + skip + 1, offset),
+        load_sql("context/note_directory"),
+        (directory + "/", directory + "0", "brain", maximum + skip + 1, offset),
     ).fetchall()
     counts = Counter(row[2] for row in rows)
     more = len(rows) > maximum + skip

@@ -8,6 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from atrium.context.require_workspace import require_workspace
+from atrium.reviewed.backlinks import backlinks
 from atrium.reviewed.find_mistakes import find_mistakes
 from atrium.reviewed.follow_path import follow_path
 from atrium.reviewed.read_review import read_review
@@ -48,6 +49,10 @@ def run_local_read(args: Namespace, state: Path) -> int:
             elif args.command == "topics":
                 result = topic_catalog(
                     db, require_workspace(args.project) or "", args.directory, args.page
+                )
+            elif args.command == "backlinks":
+                result = backlinks(
+                    db, (args.record_id, args.revision), args.directory, args.page, args.source
                 )
             elif args.command == "follow":
                 result = follow_path(

@@ -61,6 +61,7 @@ To try your own material, start with [a folder of notes or a Scribe export](http
 - **Search by meaning.** Build local embeddings for notes and session summaries. You can combine word and semantic results or ask for either one alone.
 - **Give an agent the sources.** The `atrium_context` tool returns excerpts, revision hashes, dates and warnings. Limit conversation history to one Git repository and still find notes shared across projects.
 - **Follow a decision.** Context can follow a link from one indexed note to another. You set the maximum number of results and how much text reaches the agent.
+- **Check who cites a note.** Before changing a decision, use [backlinks](https://github.com/syntopica/atrium/blob/main/docs/retrieval.md#find-incoming-links) to list references in a local directory and inspect a selected source.
 - **Keep a correction.** Save a decision with `atrium_remember`. Mark the older session summary it replaces so later sessions can still find the history and see the correction.
 
 ## Status and limits

@@ -13,11 +13,14 @@ from atrium.context.note_path import note_path
 _FENCED = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[`~]*[ \t\r]*$", re.MULTILINE | re.DOTALL)
 
 
-def link_targets(text: str, origin: str) -> list[tuple[str, ...]]:
+def link_targets(
+    text: str, origin: str, *, warnings: set[str] | None = None
+) -> list[tuple[str, ...]]:
     """Return bounded relative/root candidate paths, with empty tuples for unsafe links."""
     targets: list[tuple[str, ...]] = []
     pattern = r"\[\[([^\]\n]+)\]\](?!\()|(?<!!)\[[^\]\n]*\]\(<?([^\s)>]+)>?(?:\s+[^)]*)?\)"
-    for match in islice(re.finditer(pattern, _FENCED.sub("", text)), 50):
+    matches = re.finditer(pattern, _FENCED.sub("", text))
+    for match in islice(matches, 50):
         target = unquote((match.group(1) or match.group(2)).split("|", 1)[0].split("#", 1)[0])
         if not target:
             continue
@@ -33,4 +36,6 @@ def link_targets(text: str, origin: str) -> list[tuple[str, ...]]:
         parts = PurePosixPath(origin).parts
         tree = note_path(posixpath.normpath(f"{parts[0]}/{target}")) if len(parts) > 1 else None
         targets.append(tuple(dict.fromkeys(path for path in (relative, root, tree) if path)))
+    if warnings is not None and next(matches, None) is not None:
+        warnings.add("link_limit_reached")
     return targets

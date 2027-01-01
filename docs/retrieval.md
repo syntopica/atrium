@@ -200,6 +200,26 @@ To reverse a correction, append the same fields with `withdraw` and a later effe
 
 ## Experimental local reads
 
+### Find incoming links
+
+Use `atrium backlinks` before revising a decision to see which notes may need review. Start with the `record_id` and `source_sha256` of a curated destination from local context. Set `DEST_ID` and `DEST_REV` to those values. Choose an indexed source directory such as `docs`, including its nested notes. Use the indexed relative path without a trailing slash. This command requires a local index.
+
+```sh
+atrium backlinks "$DEST_ID" "$DEST_REV" --directory docs
+```
+
+Each entry in `backlinks` identifies a citing chunk by `path`, `record_id` and `revision`. A link points to the destination note as a whole. Multiple references in one chunk count once. A reference can disagree with the destination. Read it before drawing a conclusion.
+
+Set `PAGE` to the page you selected, starting at 1. Set `SRC_ID` and `SRC_REV` to the entry's ID and revision. This returns up to 2,000 characters of redacted evidence after checking both revisions and resolving the link again.
+
+```sh
+atrium backlinks "$DEST_ID" "$DEST_REV" --directory docs --page "$PAGE" --source "$SRC_ID" "$SRC_REV"
+```
+
+Follow `next_page` even when the current menu is empty. Each page inspects 256 source chunks. Narrow the directory if `incomplete_backlink_search` indicates unsafe paths or more than 64 pages. A `link_limit_reached` warning means a chunk had more than 50 link matches. Check that note collection separately. If a selection returns `local_evidence_unavailable`, check the local index, refresh the destination citation and list the menu again. A new relative path can redirect an existing link even when both endpoint revisions still match.
+
+The [forward resolver](evaluations/2026-12-31-local-reads.md#follow-one-curated-link) determines which Markdown and wiki links qualify. Only curated notes in the same provider count. Self-links, unlinked mentions and third-party sources do not count. Code fences spanning multiple chunks can still produce spurious matches. No ranking or index changes occur.
+
 ### Discover reviewed project topics
 
 Use the indexed directory name without a trailing slash. The catalog groups active project reviews by kind and exact topic within each page. It returns paths, IDs and revisions without evidence text. Multiple notes remain separate even when their topics match. Review the alternatives before choosing one. Global preferences are available only by direct lookup.

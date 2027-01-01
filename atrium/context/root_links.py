@@ -5,8 +5,8 @@ from collections.abc import Iterator
 
 from atrium.context.link_targets import link_targets
 from atrium.context.note_path import note_path
+from atrium.context.resolve_note_link import resolve_note_link
 from atrium.retrieve.hit import Hit
-from atrium.sql.load_sql import load_sql
 
 
 def root_links(
@@ -21,14 +21,7 @@ def root_links(
         if not candidates:
             warnings.add("unsafe_link_ignored")
             continue
-        rows = []
-        for candidate in candidates:
-            rows = connection.execute(
-                load_sql("context/linked_notes"),
-                (root.provider, candidate, limit),
-            ).fetchall()
-            if rows:
-                break
+        rows = resolve_note_link(connection, root.provider, candidates, limit)
         if not rows:
             warnings.add("unresolved_indexed_link")
         for row in rows:

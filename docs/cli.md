@@ -5,7 +5,7 @@ Check the installed release with `atrium --version` and `atrium --help`. Append 
 | Goal | Start here |
 | --- | --- |
 | Find evidence or trace a file | [context](#atrium-context), [search](#atrium-search), [recall](#atrium-recall), [file-context](#atrium-file-context) |
-| Read reviewed evidence locally | [topics](#atrium-topics), [mistakes](#atrium-mistakes), [reviewed](#atrium-reviewed), [follow](#atrium-follow), [support](#atrium-support), [context-plus](#atrium-context-plus) |
+| Read reviewed evidence locally | [topics](#atrium-topics), [mistakes](#atrium-mistakes), [reviewed](#atrium-reviewed), [follow](#atrium-follow), [backlinks](#atrium-backlinks), [support](#atrium-support), [context-plus](#atrium-context-plus) |
 | Save a decision or session checkpoint | [remember](#atrium-remember), [record-session](#atrium-record-session), [record-codex](#atrium-record-codex) |
 | Check freshness, failures or unanswered queries | [status](#atrium-status), [doctor](#atrium-doctor), [gaps](#atrium-gaps) |
 | Build and maintain a local index | [ingest](#atrium-ingest), [ingest-pages](#atrium-ingest-pages), [embed](#atrium-embed), [operations](operations.md) |
@@ -24,10 +24,10 @@ Maintainers generate the sections below with `uv run python tests/cli_reference.
 
 ```text
 usage: atrium [-h] [--version] [--index INDEX]
-              {ingest,ingest-notes,ingest-pages,embed,synthesize,ingest-synthesis,curate-screen,curate-evidence,curate-extract,curate-reproject,curate-cluster,curate-neighbours,curate-publishable,curate-propose,session-stop,record-session,record-codex,remember,doctor,parity,rekey-synthesis,erase,forget,repair-index,compact,search,context-plus,mistakes,reviewed,follow,support,topics,navigate,prepare-context,context,serve-context,recall,file-context,gaps,status,synthesis,server,review,connect,sync} ...
+              {ingest,ingest-notes,ingest-pages,embed,synthesize,ingest-synthesis,curate-screen,curate-evidence,curate-extract,curate-reproject,curate-cluster,curate-neighbours,curate-publishable,curate-propose,session-stop,record-session,record-codex,remember,doctor,parity,rekey-synthesis,erase,forget,repair-index,compact,search,context-plus,mistakes,reviewed,follow,backlinks,support,topics,navigate,prepare-context,context,serve-context,recall,file-context,gaps,status,synthesis,server,review,connect,sync} ...
 
 positional arguments:
-  {ingest,ingest-notes,ingest-pages,embed,synthesize,ingest-synthesis,curate-screen,curate-evidence,curate-extract,curate-reproject,curate-cluster,curate-neighbours,curate-publishable,curate-propose,session-stop,record-session,record-codex,remember,doctor,parity,rekey-synthesis,erase,forget,repair-index,compact,search,context-plus,mistakes,reviewed,follow,support,topics,navigate,prepare-context,context,serve-context,recall,file-context,gaps,status,synthesis,server,review,connect,sync}
+  {ingest,ingest-notes,ingest-pages,embed,synthesize,ingest-synthesis,curate-screen,curate-evidence,curate-extract,curate-reproject,curate-cluster,curate-neighbours,curate-publishable,curate-propose,session-stop,record-session,record-codex,remember,doctor,parity,rekey-synthesis,erase,forget,repair-index,compact,search,context-plus,mistakes,reviewed,follow,backlinks,support,topics,navigate,prepare-context,context,serve-context,recall,file-context,gaps,status,synthesis,server,review,connect,sync}
     ingest              Index a canonical archive
     ingest-notes        Index a tree of curated markdown notes
     ingest-pages        Index the instance's brain.pages trees
@@ -72,6 +72,7 @@ positional arguments:
     mistakes            Find reviewed project procedures by a failure phrase from stdin
     reviewed            Read a reviewed project topic locally
     follow              List local note links or verify a revision-pinned path
+    backlinks           Find local note chunks linking to a pinned note
     support             Check dated passage support and correction impact from reviewed JSON
                         on stdin
     topics              List reviewed project topics without excerpts
@@ -654,6 +655,30 @@ options:
                         Read this entry from the selected page instead of listing links
   --via RECORD_ID REVISION PAGE
                         Verify an intermediate menu selection, up to three in order
+```
+
+## atrium backlinks
+
+```text
+usage: atrium backlinks [-h] --directory DIRECTORY [--page PAGE] [--source RECORD_ID REVISION]
+                        record_id revision
+
+List incoming Markdown and wiki links in one indexed directory. Use the destination record_id
+and source_sha256 from evidence. Follow next_page even on an empty page. To read a source,
+repeat the request on the same page with --source and the selected ID and revision.
+
+positional arguments:
+  record_id             Record ID of any chunk in the destination note
+  revision              Exact indexed revision of the destination note
+
+options:
+  -h, --help            show this help message and exit
+  --directory DIRECTORY
+                        Indexed source directory without a trailing slash, including
+                        subdirectories
+  --page PAGE           Page of 256 source chunks, 1 to 64 (default: 1)
+  --source RECORD_ID REVISION
+                        Recheck the link and return a bounded source excerpt
 ```
 
 ## atrium support

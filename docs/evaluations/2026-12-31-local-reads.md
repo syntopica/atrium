@@ -60,6 +60,12 @@ The private activity report now separates judgments at rank one and requests con
 
 Run `uv run --extra server python -m benchmarks.capabilities.repository_links` in a checkout containing commit `c5238f1`. The replay indexes that revision's 65 Markdown documents under docs in memory. An independent expression selects literal relative Markdown paths to existing documents, ignoring fragments and self-links. Each unique source chunk and target path counts once. Of 822 chunks, 61 contained eligible links. The first page allowed 91 of 92 destination reads. A single additional page recovered the missing evaluation from the December 28 retrieval plan. The matching rule knows the correct destination in advance. It tests reachability and revision consistency, not passage quality or answer selection.
 
+### Incoming link replay
+
+The [backlinks command](../retrieval.md#find-incoming-links) adapts [Obsidian's linked mentions](https://obsidian.md/help/plugins/backlinks) to a local, revision-checked menu. The same repository replay reverses the independently labeled edges and queries every destination, including those without incoming references. It reads each selected source again with both revisions pinned. All 92 source chunk and destination path pairs were recovered. No returned pair fell outside the labels. Scanning 822 chunks took a median of 64.4 ms per destination in memory on one run, excluding CLI startup and source reads. The replay still recovered 92 direct links and 204 two-edge paths in the forward direction.
+
+The sample measures literal links within one documentation tree. It cannot establish whether a citing note endorses the decision or whether an agent chooses the right source. Run `uv run --extra server pytest -n0 -q tests/test_backlinks.py` for repeated links, directory boundaries, shadowed paths, third-party exclusions, pagination and stale revisions.
+
 ## Keep the linked page and inspect displaced history
 
 ```sh

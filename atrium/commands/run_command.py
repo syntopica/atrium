@@ -124,6 +124,7 @@ def run_command(  # noqa: PLR0911, PLR0912 -- one return per subcommand; a dispa
         "mistakes",
         "reviewed",
         "follow",
+        "backlinks",
         "context-plus",
         "support",
         "prepare-context",

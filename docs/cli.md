@@ -681,8 +681,9 @@ options:
   --page PAGE           Page of 256 source chunks, 1 to 64 (default: 1)
   --suggest             Flag English or Spanish setup instructions, requirements,
                         dependencies, attributed findings and parenthesized evidence or
-                        measurement links. Returns unreviewed spans in the redacted source
-                        chunk. Use --source to check them.
+                        measurement links. Setup cues include 'Before starting, follow' and
+                        'Para empezar, completa'. Returns unreviewed spans in the redacted
+                        source chunk. Use --source to check them.
   --source RECORD_ID REVISION
                         Recheck the link and return a bounded source excerpt
 ```

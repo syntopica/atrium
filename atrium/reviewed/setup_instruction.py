@@ -13,18 +13,25 @@ def setup_instruction(text: str, start: int, end: int) -> dict[str, int | str] |
     ):
         return None
     tail = text[end:].split("\n", 1)[0]
-    if re.search(r"\?|\b(?:if|unless|optional|si|opcional)\b", label[1] + " " + tail, re.I):
+    if re.search(
+        r"\?|\b(?:if|unless|optional|si|opcional(?:es)?|only when|solo cuando)\b",
+        label[1] + " " + tail,
+        re.I,
+    ):
         return None
     prefix = citation_prefix(text, start)
     cue = re.search(
-        r"(?:^| - )_?(?P<action>(?:follow|complete|siga|sigue|completa)"
-        r" (?:the |la |los pasos de |las instrucciones de )?"
-        r"|(?:from [^,]*, |desde [^,]*, )?(?:create|activate|crea|cree|activa|active) "
-        r"[^.?!\[\]]{1,100} (?:using the|usando las?))\s*$",
+        r"(?:^(?:(?:before|for|to run|antes de|para) [^,\n?!]{1,200}, +)?| - )"
+        r"_?(?P<action>(?:follow|complete|siga|sigue|completa)"
+        r" (?:the |las? |los pasos de |las instrucciones de )?"
+        r"|(?:from [^,]*, |desde [^,]*, )?(?:create|activate|install|crea|cree|activa|active|instala) "
+        r"[^.?!\[\]]{1,150}\s(?:using the|usando las?|siguiendo las?))\s*$",
         prefix,
         re.I,
     )
-    if not cue or re.search(r"\b(?:if|si|not|no|never|unless|optional|opcional)\b", prefix, re.I):
+    if not cue or re.search(
+        r"\b(?:if|si|not|no|never|unless|optional|opcional(?:es)?)\b", prefix, re.I
+    ):
         return None
     return {
         "start": start - len(prefix) + cue.start("action"),

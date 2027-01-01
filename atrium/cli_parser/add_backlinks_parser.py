@@ -29,6 +29,7 @@ def add_backlinks_parser(subcommands: SubParsers) -> None:
         action="store_true",
         help="Flag English or Spanish setup instructions, requirements, dependencies, attributed findings "
         "and parenthesized evidence or measurement links. "
+        "Setup cues include 'Before starting, follow' and 'Para empezar, completa'. "
         "Returns unreviewed spans in the redacted source chunk. Use --source to check them.",
     )
     parser.add_argument(

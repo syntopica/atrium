@@ -103,6 +103,25 @@ The replay checks each relative Markdown link with a query against the Git tree.
 
 We measured the original suggestion rules after restoring path resolution. Then we added `setup_instruction` using the missed examples. The labels cover three translated pairs of setup directions and three pairs of navigation controls. The other 72 links count only toward resolution. These small, related development samples cannot establish general precision or recall.
 
+### Full lesson replay
+
+The [lesson replay](../../benchmarks/capabilities/lesson_replay.py) indexes 19 complete lesson READMEs per language from [a separate course revision](https://github.com/microsoft/AI-Agents-for-Beginners/tree/f0de570ad689264df1af32b379bc1c1fce498363). Run it from Atrium with a local Git checkout containing that commit.
+
+```sh
+uv run --extra server python -m benchmarks.capabilities.lesson_replay ../AI-Agents-for-Beginners
+```
+
+Each language gets a disposable in-memory index. The replay follows all backlink pages for the setup guide, reopens each source by revision and checks whether a `setup_instruction` span covers the exact occurrence. The JSON groups lesson and line numbers by label and outcome. A `missing` link failed resolution. A `silent` link resolved without a setup hint. A `flagged` link received a hint. Fetch missing Git history before retrying. Investigate incomplete selections or changed link order before comparing scores.
+
+| Language | Resolved occurrences | Instructions at `02fd788` | After tuning | Navigation flagged after tuning | Other references |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| English | 17/17 | 5/10 | 10/10 | 0/2 | 5 |
+| Spanish | 16/16 | 4/10 | 10/10 | 0/2 | 4 |
+
+We labeled ten paired directions to complete setup or configure a project and two paired navigation links before scoring. The nine other references include descriptions and conditional troubleshooting. We excluded them from both rates. The baseline missed introductory clauses, wrapped installation steps and the plural Spanish article `las`. A broader Spanish verb also flagged a description in lesson 11, so we left that verb out.
+
+Only the baseline used unseen documents. The revised rules used these examples during development. The labels have no independent human review and the translations share source material.
+
 ## Keep the linked page and inspect displaced history
 
 ```sh

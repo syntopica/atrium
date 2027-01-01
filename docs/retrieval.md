@@ -242,6 +242,8 @@ Each suggestion identifies the source chunk with `record_id` and `revision`, rep
 | `evidence_citation` | `The test reproduced the error ([evidence](audit.md)).` |
 | `measurement_source` | `La mediana fue de 3 ms ([tabla](results.md)).` |
 
+Setup hints can follow an introduction such as `Before running the demo, complete the [setup](install.md).` or `Para empezar, sigue las [instrucciones de configuración](install.md).` The range starts at the action verb. Read the preceding clause for scope, especially when it links to a different notebook. A missing hint can still hide a prerequisite. Inspect the remaining backlinks manually. See the [full lesson replay](evaluations/2026-12-31-local-reads.md#full-lesson-replay) for measured coverage.
+
 Use the suggestion's source selectors and the same page number to recheck the link. Inspect `evidence[0].text` at each range from `start` inclusive to `end` exclusive. If a revision or path changed, request a fresh menu.
 
 ```sh

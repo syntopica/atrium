@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-26e3a229-5e0f-497b-9bb8-bf75a75e6d70",
+  "title": "Validate frozen setup hints on unseen bilingual lessons end to end",
+  "state": "done",
+  "category": "measurement",
+  "type": "feature",
+  "priority": "normal",
+  "created": "2027-01-01",
+  "started": "2027-01-01",
+  "assignees": [
+    "agent:codex"
+  ],
+  "closed": "2027-01-01",
+  "result": "Validate frozen setup hints on unseen bilingual lessons end to end",
+  "evidence": [
+    "Replayed 38 complete lesson READMEs and reopened 33 links. Frozen rules matched 5/10 English and 4/10 Spanish directions. Tuning matched 10/10 per language and left four navigation links silent. Prior replays, 75 focused tests, 58 command screens and CLI examples passed."
+  ]
+}
